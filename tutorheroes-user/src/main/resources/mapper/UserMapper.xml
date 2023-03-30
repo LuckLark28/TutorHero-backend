@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.seahigh.tutorheroes.user.dao.UserDAO">
+    <insert id="create" parameterType="com.seahigh.tutorheroes.user.entity.User" keyProperty="id" useGeneratedKeys="true">
+        insert into user (user_uuid, `name`, password, phone, email, create_time, update_time)
+        values #{userUuid}, #{name}, #{password}, #{phone}, #{email}, #{createTime}, #{updateTime})
+    </insert>
+
+    <resultMap id="UserResultMap" type="com.seahigh.tutorheroes.user.model.User">
+        <result column="id" property="id" jdbcType="INTEGER"/>
+        <result column="user_uuid" property="userUuid" jdbcType="VARCHAR"/>
+        <result column="nickname" property="nickname" jdbcType="VARCHAR"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <select id="getUserByUuid" parameterType="java.lang.String" resultType="UserResultMap">
+        select * from user where userUuid = #{userUuid}
+    </select>
+</mapper>

@@ -1,0 +1,1000 @@
+2023-03-29 13:40:35 INFO main - rocketmqHome=/home/rocketmq/rocketmq-4.9.4
+2023-03-29 13:40:35 INFO main - kvConfigPath=/home/rocketmq/namesrv/kvConfig.json
+2023-03-29 13:40:35 INFO main - configStorePath=/home/rocketmq/namesrv/namesrv.properties
+2023-03-29 13:40:35 INFO main - productEnvName=center
+2023-03-29 13:40:35 INFO main - clusterTest=false
+2023-03-29 13:40:35 INFO main - orderMessageEnable=false
+2023-03-29 13:40:35 INFO main - listenPort=9876
+2023-03-29 13:40:35 INFO main - serverWorkerThreads=8
+2023-03-29 13:40:35 INFO main - serverCallbackExecutorThreads=0
+2023-03-29 13:40:35 INFO main - serverSelectorThreads=3
+2023-03-29 13:40:35 INFO main - serverOnewaySemaphoreValue=256
+2023-03-29 13:40:35 INFO main - serverAsyncSemaphoreValue=64
+2023-03-29 13:40:35 INFO main - serverChannelMaxIdleTimeSeconds=120
+2023-03-29 13:40:35 INFO main - serverSocketSndBufSize=0
+2023-03-29 13:40:35 INFO main - serverSocketRcvBufSize=0
+2023-03-29 13:40:35 INFO main - writeBufferHighWaterMark=0
+2023-03-29 13:40:35 INFO main - writeBufferLowWaterMark=0
+2023-03-29 13:40:35 INFO main - serverSocketBacklog=1024
+2023-03-29 13:40:35 INFO main - serverPooledByteBufAllocatorEnable=true
+2023-03-29 13:40:35 INFO main - useEpollNativeSelector=false
+2023-03-29 13:40:35 INFO main - Server is running in TLS permissive mode
+2023-03-29 13:40:35 INFO main - Tls config file doesn't exist, skip it
+2023-03-29 13:40:35 INFO main - Log the final used tls related configuration
+2023-03-29 13:40:35 INFO main - tls.test.mode.enable = true
+2023-03-29 13:40:35 INFO main - tls.server.need.client.auth = none
+2023-03-29 13:40:35 INFO main - tls.server.keyPath = null
+2023-03-29 13:40:35 INFO main - tls.server.keyPassword = null
+2023-03-29 13:40:35 INFO main - tls.server.certPath = null
+2023-03-29 13:40:35 INFO main - tls.server.authClient = false
+2023-03-29 13:40:35 INFO main - tls.server.trustCertPath = null
+2023-03-29 13:40:35 INFO main - tls.client.keyPath = null
+2023-03-29 13:40:35 INFO main - tls.client.keyPassword = null
+2023-03-29 13:40:35 INFO main - tls.client.certPath = null
+2023-03-29 13:40:35 INFO main - tls.client.authServer = false
+2023-03-29 13:40:35 INFO main - tls.client.trustCertPath = null
+2023-03-29 13:40:36 INFO main - Using JDK SSL provider
+2023-03-29 13:40:37 INFO main - SSLContext created for server
+2023-03-29 13:40:38 INFO main - Try to start service thread:FileWatchService started:false lastThread:null
+2023-03-29 13:40:38 INFO FileWatchService - FileWatchService service started
+2023-03-29 13:40:38 INFO NettyEventExecutor - NettyEventExecutor service started
+2023-03-29 13:40:38 INFO main - The Name Server boot success. serializeType=JSON
+2023-03-29 13:40:43 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.4:36084
+2023-03-29 13:40:43 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.4:36084]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - cluster [DefaultCluster] brokerName [broker-a] master address change from null to 192.168.3.15:10911
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new topic registered, SCHEDULE_TOPIC_XXXX QueueData [brokerName=broker-a, readQueueNums=18, writeQueueNums=18, perm=6, topicSysFlag=0]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new topic registered, DefaultCluster_REPLY_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new topic registered, BenchmarkTest QueueData [brokerName=broker-a, readQueueNums=1024, writeQueueNums=1024, perm=6, topicSysFlag=0]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new topic registered, OFFSET_MOVED_EVENT QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new topic registered, broker-a QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=7, topicSysFlag=0]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new topic registered, TBW102 QueueData [brokerName=broker-a, readQueueNums=4, writeQueueNums=4, perm=7, topicSysFlag=0]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new topic registered, SELF_TEST_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new topic registered, DefaultCluster QueueData [brokerName=broker-a, readQueueNums=16, writeQueueNums=16, perm=7, topicSysFlag=0]
+2023-03-29 13:40:43 INFO RemotingExecutorThread_1 - new broker registered, 192.168.3.15:10911 HAServer: 172.18.0.4:10912
+2023-03-29 13:40:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 13:41:00 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:58024
+2023-03-29 13:41:00 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:58024]
+2023-03-29 13:41:37 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 13:41:37 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 13:42:53 WARN NettyServerCodecThread_1 - NETTY SERVER PIPELINE: IDLE exception [172.18.0.4:36084]
+2023-03-29 13:42:53 INFO NettyServerNIOSelector_3_1 - closeChannel: close the connection to remote address[172.18.0.4:36084] result: true
+2023-03-29 13:42:53 INFO NettyEventExecutor - the broker's channel destroyed, 192.168.3.15:10911, clean it's data structure at once
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove brokerAddr[0, 192.168.3.15:10911] from brokerAddrTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove brokerName[broker-a] from brokerAddrTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove brokerName[broker-a], clusterName[DefaultCluster] from clusterAddrTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove the clusterName[DefaultCluster] from clusterAddrTable, because channel destroyed and no broker in this cluster
+2023-03-29 13:42:53 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.4:36084]
+2023-03-29 13:42:53 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.4:36084]
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[SCHEDULE_TOPIC_XXXX QueueData [brokerName=broker-a, readQueueNums=18, writeQueueNums=18, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[SCHEDULE_TOPIC_XXXX] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[broker-a QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=7, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[broker-a] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[SELF_TEST_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[SELF_TEST_TOPIC] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[TBW102 QueueData [brokerName=broker-a, readQueueNums=4, writeQueueNums=4, perm=7, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[TBW102] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[BenchmarkTest QueueData [brokerName=broker-a, readQueueNums=1024, writeQueueNums=1024, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[BenchmarkTest] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[DefaultCluster QueueData [brokerName=broker-a, readQueueNums=16, writeQueueNums=16, perm=7, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[DefaultCluster] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[DefaultCluster_REPLY_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[DefaultCluster_REPLY_TOPIC] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[OFFSET_MOVED_EVENT QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 13:42:53 INFO NettyEventExecutor - remove topic[OFFSET_MOVED_EVENT] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 13:43:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:58024]
+2023-03-29 13:43:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:58024]
+2023-03-29 13:43:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:48232
+2023-03-29 13:43:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:48232]
+2023-03-29 13:43:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:48232]
+2023-03-29 13:43:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:48232]
+2023-03-29 13:43:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36426
+2023-03-29 13:43:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36426]
+2023-03-29 13:44:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36426]
+2023-03-29 13:44:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36426]
+2023-03-29 13:44:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42732
+2023-03-29 13:44:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42732]
+2023-03-29 13:44:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42732]
+2023-03-29 13:44:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42732]
+2023-03-29 13:44:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:47600
+2023-03-29 13:44:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:47600]
+2023-03-29 13:45:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:47600]
+2023-03-29 13:45:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:47600]
+2023-03-29 13:45:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:33364
+2023-03-29 13:45:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:33364]
+2023-03-29 13:45:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:33364]
+2023-03-29 13:45:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:33364]
+2023-03-29 13:45:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:47754
+2023-03-29 13:45:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:47754]
+2023-03-29 13:46:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:47754]
+2023-03-29 13:46:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:47754]
+2023-03-29 13:46:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:56840
+2023-03-29 13:46:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:56840]
+2023-03-29 13:46:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:56840]
+2023-03-29 13:46:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:56840]
+2023-03-29 13:46:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:40772
+2023-03-29 13:46:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:40772]
+2023-03-29 13:47:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:40772]
+2023-03-29 13:47:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:40772]
+2023-03-29 13:47:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:34668
+2023-03-29 13:47:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:34668]
+2023-03-29 13:47:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:34668]
+2023-03-29 13:47:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:34668]
+2023-03-29 13:47:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:45570
+2023-03-29 13:47:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:45570]
+2023-03-29 13:48:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:45570]
+2023-03-29 13:48:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:45570]
+2023-03-29 13:48:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:46830
+2023-03-29 13:48:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:46830]
+2023-03-29 13:48:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:46830]
+2023-03-29 13:48:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:46830]
+2023-03-29 13:48:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:43242
+2023-03-29 13:48:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:43242]
+2023-03-29 13:49:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:43242]
+2023-03-29 13:49:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:43242]
+2023-03-29 13:49:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36864
+2023-03-29 13:49:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36864]
+2023-03-29 13:49:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36864]
+2023-03-29 13:49:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36864]
+2023-03-29 13:49:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:57542
+2023-03-29 13:49:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:57542]
+2023-03-29 13:50:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:57542]
+2023-03-29 13:50:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:57542]
+2023-03-29 13:50:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:51558
+2023-03-29 13:50:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:51558]
+2023-03-29 13:50:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:51558]
+2023-03-29 13:50:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:51558]
+2023-03-29 13:50:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42196
+2023-03-29 13:50:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42196]
+2023-03-29 13:51:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42196]
+2023-03-29 13:51:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42196]
+2023-03-29 13:51:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:60214
+2023-03-29 13:51:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:60214]
+2023-03-29 13:51:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:60214]
+2023-03-29 13:51:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:60214]
+2023-03-29 13:51:37 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 13:51:37 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 13:51:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:41278
+2023-03-29 13:51:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:41278]
+2023-03-29 13:52:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:41278]
+2023-03-29 13:52:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:41278]
+2023-03-29 13:52:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:33024
+2023-03-29 13:52:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:33024]
+2023-03-29 13:52:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:33024]
+2023-03-29 13:52:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:33024]
+2023-03-29 13:52:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:56526
+2023-03-29 13:52:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:56526]
+2023-03-29 13:53:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:56526]
+2023-03-29 13:53:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:56526]
+2023-03-29 13:53:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:53198
+2023-03-29 13:53:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:53198]
+2023-03-29 13:53:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:53198]
+2023-03-29 13:53:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:53198]
+2023-03-29 13:53:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:60500
+2023-03-29 13:53:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:60500]
+2023-03-29 13:54:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:60500]
+2023-03-29 13:54:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:60500]
+2023-03-29 13:54:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:52034
+2023-03-29 13:54:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:52034]
+2023-03-29 13:54:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:52034]
+2023-03-29 13:54:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:52034]
+2023-03-29 13:54:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39064
+2023-03-29 13:54:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39064]
+2023-03-29 13:55:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39064]
+2023-03-29 13:55:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39064]
+2023-03-29 13:55:30 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:40548
+2023-03-29 13:55:30 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:40548]
+2023-03-29 13:55:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:40548]
+2023-03-29 13:55:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:40548]
+2023-03-29 13:55:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:55916
+2023-03-29 13:55:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:55916]
+2023-03-29 13:56:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:55916]
+2023-03-29 13:56:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:55916]
+2023-03-29 13:56:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39416
+2023-03-29 13:56:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39416]
+2023-03-29 13:56:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39416]
+2023-03-29 13:56:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39416]
+2023-03-29 13:56:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37016
+2023-03-29 13:56:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37016]
+2023-03-29 13:57:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37016]
+2023-03-29 13:57:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37016]
+2023-03-29 13:57:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37288
+2023-03-29 13:57:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37288]
+2023-03-29 13:57:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37288]
+2023-03-29 13:57:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37288]
+2023-03-29 13:57:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39442
+2023-03-29 13:57:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39442]
+2023-03-29 13:58:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39442]
+2023-03-29 13:58:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39442]
+2023-03-29 13:58:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:58614
+2023-03-29 13:58:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:58614]
+2023-03-29 13:58:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:58614]
+2023-03-29 13:58:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:58614]
+2023-03-29 13:58:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:50352
+2023-03-29 13:58:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:50352]
+2023-03-29 13:59:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:50352]
+2023-03-29 13:59:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:50352]
+2023-03-29 13:59:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:50246
+2023-03-29 13:59:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:50246]
+2023-03-29 13:59:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:50246]
+2023-03-29 13:59:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:50246]
+2023-03-29 13:59:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:52652
+2023-03-29 13:59:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:52652]
+2023-03-29 14:00:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:52652]
+2023-03-29 14:00:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:52652]
+2023-03-29 14:00:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:56950
+2023-03-29 14:00:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:56950]
+2023-03-29 14:00:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:56950]
+2023-03-29 14:00:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:56950]
+2023-03-29 14:00:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:54316
+2023-03-29 14:00:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:54316]
+2023-03-29 14:01:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:54316]
+2023-03-29 14:01:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:54316]
+2023-03-29 14:01:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:40332
+2023-03-29 14:01:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:40332]
+2023-03-29 14:01:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:40332]
+2023-03-29 14:01:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:40332]
+2023-03-29 14:01:37 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 14:01:37 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 14:01:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:40888
+2023-03-29 14:01:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:40888]
+2023-03-29 14:02:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:40888]
+2023-03-29 14:02:12 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:40888]
+2023-03-29 14:02:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:56582
+2023-03-29 14:02:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:56582]
+2023-03-29 14:02:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:56582]
+2023-03-29 14:02:32 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:56582]
+2023-03-29 14:02:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37180
+2023-03-29 14:02:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37180]
+2023-03-29 14:03:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37180]
+2023-03-29 14:03:12 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37180]
+2023-03-29 14:03:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:40762
+2023-03-29 14:03:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:40762]
+2023-03-29 14:03:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:40762]
+2023-03-29 14:03:32 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:40762]
+2023-03-29 14:03:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:48202
+2023-03-29 14:03:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:48202]
+2023-03-29 14:04:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:48202]
+2023-03-29 14:04:12 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:48202]
+2023-03-29 14:04:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:55046
+2023-03-29 14:04:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:55046]
+2023-03-29 14:04:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:55046]
+2023-03-29 14:04:32 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:55046]
+2023-03-29 14:04:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:38050
+2023-03-29 14:04:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:38050]
+2023-03-29 14:05:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:38050]
+2023-03-29 14:05:12 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:38050]
+2023-03-29 14:05:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:60704
+2023-03-29 14:05:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:60704]
+2023-03-29 14:05:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:60704]
+2023-03-29 14:05:32 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:60704]
+2023-03-29 14:05:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:56214
+2023-03-29 14:05:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:56214]
+2023-03-29 14:06:11 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:56214]
+2023-03-29 14:06:11 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:56214]
+2023-03-29 14:06:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:53484
+2023-03-29 14:06:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:53484]
+2023-03-29 14:06:31 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:53484]
+2023-03-29 14:06:31 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:53484]
+2023-03-29 14:06:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:38178
+2023-03-29 14:06:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:38178]
+2023-03-29 14:07:11 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:38178]
+2023-03-29 14:07:11 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:38178]
+2023-03-29 14:07:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:59834
+2023-03-29 14:07:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:59834]
+2023-03-29 14:07:31 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:59834]
+2023-03-29 14:07:31 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:59834]
+2023-03-29 14:07:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:55484
+2023-03-29 14:07:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:55484]
+2023-03-29 14:08:11 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:55484]
+2023-03-29 14:08:11 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:55484]
+2023-03-29 14:08:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:46984
+2023-03-29 14:08:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:46984]
+2023-03-29 14:08:31 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:46984]
+2023-03-29 14:08:31 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:46984]
+2023-03-29 14:08:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:53568
+2023-03-29 14:08:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:53568]
+2023-03-29 14:09:11 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:53568]
+2023-03-29 14:09:11 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:53568]
+2023-03-29 14:09:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:50180
+2023-03-29 14:09:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:50180]
+2023-03-29 14:09:31 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:50180]
+2023-03-29 14:09:31 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:50180]
+2023-03-29 14:09:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:47346
+2023-03-29 14:09:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:47346]
+2023-03-29 14:10:11 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:47346]
+2023-03-29 14:10:11 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:47346]
+2023-03-29 14:10:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:48280
+2023-03-29 14:10:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:48280]
+2023-03-29 14:10:31 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:48280]
+2023-03-29 14:10:31 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:48280]
+2023-03-29 14:10:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:53950
+2023-03-29 14:10:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:53950]
+2023-03-29 14:11:11 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:53950]
+2023-03-29 14:11:11 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:53950]
+2023-03-29 14:11:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:55104
+2023-03-29 14:11:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:55104]
+2023-03-29 14:11:31 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:55104]
+2023-03-29 14:11:31 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:55104]
+2023-03-29 14:11:36 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 14:11:36 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 14:11:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37102
+2023-03-29 14:11:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37102]
+2023-03-29 14:12:11 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37102]
+2023-03-29 14:12:11 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37102]
+2023-03-29 14:12:30 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:46998
+2023-03-29 14:12:30 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:46998]
+2023-03-29 14:12:31 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:46998]
+2023-03-29 14:12:31 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:46998]
+2023-03-29 14:38:41 INFO main - rocketmqHome=/home/rocketmq/rocketmq-4.9.4
+2023-03-29 14:38:41 INFO main - kvConfigPath=/home/rocketmq/namesrv/kvConfig.json
+2023-03-29 14:38:41 INFO main - configStorePath=/home/rocketmq/namesrv/namesrv.properties
+2023-03-29 14:38:41 INFO main - productEnvName=center
+2023-03-29 14:38:41 INFO main - clusterTest=false
+2023-03-29 14:38:41 INFO main - orderMessageEnable=false
+2023-03-29 14:38:41 INFO main - listenPort=9876
+2023-03-29 14:38:41 INFO main - serverWorkerThreads=8
+2023-03-29 14:38:41 INFO main - serverCallbackExecutorThreads=0
+2023-03-29 14:38:41 INFO main - serverSelectorThreads=3
+2023-03-29 14:38:41 INFO main - serverOnewaySemaphoreValue=256
+2023-03-29 14:38:41 INFO main - serverAsyncSemaphoreValue=64
+2023-03-29 14:38:41 INFO main - serverChannelMaxIdleTimeSeconds=120
+2023-03-29 14:38:41 INFO main - serverSocketSndBufSize=0
+2023-03-29 14:38:41 INFO main - serverSocketRcvBufSize=0
+2023-03-29 14:38:41 INFO main - writeBufferHighWaterMark=0
+2023-03-29 14:38:41 INFO main - writeBufferLowWaterMark=0
+2023-03-29 14:38:41 INFO main - serverSocketBacklog=1024
+2023-03-29 14:38:41 INFO main - serverPooledByteBufAllocatorEnable=true
+2023-03-29 14:38:41 INFO main - useEpollNativeSelector=false
+2023-03-29 14:38:41 INFO main - Server is running in TLS permissive mode
+2023-03-29 14:38:41 INFO main - Tls config file doesn't exist, skip it
+2023-03-29 14:38:41 INFO main - Log the final used tls related configuration
+2023-03-29 14:38:41 INFO main - tls.test.mode.enable = true
+2023-03-29 14:38:41 INFO main - tls.server.need.client.auth = none
+2023-03-29 14:38:41 INFO main - tls.server.keyPath = null
+2023-03-29 14:38:41 INFO main - tls.server.keyPassword = null
+2023-03-29 14:38:41 INFO main - tls.server.certPath = null
+2023-03-29 14:38:41 INFO main - tls.server.authClient = false
+2023-03-29 14:38:41 INFO main - tls.server.trustCertPath = null
+2023-03-29 14:38:41 INFO main - tls.client.keyPath = null
+2023-03-29 14:38:41 INFO main - tls.client.keyPassword = null
+2023-03-29 14:38:41 INFO main - tls.client.certPath = null
+2023-03-29 14:38:41 INFO main - tls.client.authServer = false
+2023-03-29 14:38:41 INFO main - tls.client.trustCertPath = null
+2023-03-29 14:38:41 INFO main - Using JDK SSL provider
+2023-03-29 14:38:43 INFO main - SSLContext created for server
+2023-03-29 14:38:44 INFO main - Try to start service thread:FileWatchService started:false lastThread:null
+2023-03-29 14:38:44 INFO NettyEventExecutor - NettyEventExecutor service started
+2023-03-29 14:38:44 INFO FileWatchService - FileWatchService service started
+2023-03-29 14:38:44 INFO main - The Name Server boot success. serializeType=JSON
+2023-03-29 14:38:45 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.4:37056
+2023-03-29 14:38:45 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.4:37056]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - cluster [DefaultCluster] brokerName [broker-a] master address change from null to 192.168.3.15:10911
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new topic registered, SCHEDULE_TOPIC_XXXX QueueData [brokerName=broker-a, readQueueNums=18, writeQueueNums=18, perm=6, topicSysFlag=0]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new topic registered, DefaultCluster_REPLY_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new topic registered, BenchmarkTest QueueData [brokerName=broker-a, readQueueNums=1024, writeQueueNums=1024, perm=6, topicSysFlag=0]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new topic registered, OFFSET_MOVED_EVENT QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new topic registered, broker-a QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=7, topicSysFlag=0]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new topic registered, TBW102 QueueData [brokerName=broker-a, readQueueNums=4, writeQueueNums=4, perm=7, topicSysFlag=0]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new topic registered, SELF_TEST_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new topic registered, DefaultCluster QueueData [brokerName=broker-a, readQueueNums=16, writeQueueNums=16, perm=7, topicSysFlag=0]
+2023-03-29 14:38:45 INFO RemotingExecutorThread_1 - new broker registered, 192.168.3.15:10911 HAServer: 172.18.0.4:10912
+2023-03-29 14:38:55 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:39:00 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36340
+2023-03-29 14:39:00 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36340]
+2023-03-29 14:39:25 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:39:43 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 14:39:43 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 14:39:44 INFO RemotingExecutorThread_5 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:39:44 INFO RemotingExecutorThread_5 - new topic registered, RMQ_SYS_TRANS_HALF_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]
+2023-03-29 14:39:55 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:40:25 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:40:55 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:41:25 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:41:55 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:42:25 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:42:55 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:43:25 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:43:55 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:44:25 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:44:55 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:45:25 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:45:55 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:46:25 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:46:55 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:47:25 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:47:55 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:48:25 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:48:55 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:49:25 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:49:43 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 14:49:43 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 14:49:55 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:50:25 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:50:55 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:51:25 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:51:55 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:52:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:52:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:53:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:53:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:54:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:54:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:55:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:55:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:56:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:56:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:57:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:57:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:58:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:58:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:59:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 14:59:42 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 14:59:42 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 14:59:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:00:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:00:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:01:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:01:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:02:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:02:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:03:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:03:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:04:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:04:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:05:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:05:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:06:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:06:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:07:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:07:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:08:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:08:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:09:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:09:42 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 15:09:42 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 15:09:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:10:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:10:54 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:11:24 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:11:54 INFO RemotingExecutorThread_7 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:12:24 INFO RemotingExecutorThread_3 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:12:54 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:13:24 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:13:54 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:14:24 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:14:54 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:15:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:15:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:16:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:16:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:17:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:17:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:18:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:18:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:19:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:19:42 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 15:19:42 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 15:19:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:20:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:20:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:21:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:21:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:22:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:22:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:23:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:23:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:24:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:24:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:25:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:25:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:26:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:26:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:27:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:27:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:28:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:28:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:29:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:29:41 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 15:29:41 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 15:29:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:30:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:30:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:31:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:31:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:32:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:32:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:33:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:33:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:34:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:34:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:35:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:35:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:36:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:36:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:37:23 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:37:53 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:38:23 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:38:53 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:39:22 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:39:41 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 15:39:41 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 15:39:52 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:40:22 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:40:52 INFO RemotingExecutorThread_2 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:41:22 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:41:52 INFO RemotingExecutorThread_6 - cluster [DefaultCluster] brokerName [broker-a] master address change from 192.168.3.15:10911 to 192.168.3.15:10911
+2023-03-29 15:43:52 WARN NettyServerCodecThread_1 - NETTY SERVER PIPELINE: IDLE exception [172.18.0.4:37056]
+2023-03-29 15:43:52 INFO NettyEventExecutor - the broker's channel destroyed, 192.168.3.15:10911, clean it's data structure at once
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove brokerAddr[0, 192.168.3.15:10911] from brokerAddrTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove brokerName[broker-a] from brokerAddrTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove brokerName[broker-a], clusterName[DefaultCluster] from clusterAddrTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove the clusterName[DefaultCluster] from clusterAddrTable, because channel destroyed and no broker in this cluster
+2023-03-29 15:43:52 INFO NettyServerNIOSelector_3_1 - closeChannel: close the connection to remote address[172.18.0.4:37056] result: true
+2023-03-29 15:43:52 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.4:37056]
+2023-03-29 15:43:52 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.4:37056]
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[RMQ_SYS_TRANS_HALF_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[RMQ_SYS_TRANS_HALF_TOPIC] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[SCHEDULE_TOPIC_XXXX QueueData [brokerName=broker-a, readQueueNums=18, writeQueueNums=18, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[SCHEDULE_TOPIC_XXXX] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[broker-a QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=7, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[broker-a] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[SELF_TEST_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[SELF_TEST_TOPIC] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[TBW102 QueueData [brokerName=broker-a, readQueueNums=4, writeQueueNums=4, perm=7, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[TBW102] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[BenchmarkTest QueueData [brokerName=broker-a, readQueueNums=1024, writeQueueNums=1024, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[BenchmarkTest] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[DefaultCluster QueueData [brokerName=broker-a, readQueueNums=16, writeQueueNums=16, perm=7, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[DefaultCluster] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[DefaultCluster_REPLY_TOPIC QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[DefaultCluster_REPLY_TOPIC] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[OFFSET_MOVED_EVENT QueueData [brokerName=broker-a, readQueueNums=1, writeQueueNums=1, perm=6, topicSysFlag=0]], from topicQueueTable, because channel destroyed
+2023-03-29 15:43:52 INFO NettyEventExecutor - remove topic[OFFSET_MOVED_EVENT] all queue, from topicQueueTable, because channel destroyed
+2023-03-29 15:44:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36340]
+2023-03-29 15:44:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36340]
+2023-03-29 15:44:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:60800
+2023-03-29 15:44:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:60800]
+2023-03-29 15:44:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:60800]
+2023-03-29 15:44:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:60800]
+2023-03-29 15:44:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:43856
+2023-03-29 15:44:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:43856]
+2023-03-29 15:45:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:43856]
+2023-03-29 15:45:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:43856]
+2023-03-29 15:45:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:41676
+2023-03-29 15:45:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:41676]
+2023-03-29 15:45:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:41676]
+2023-03-29 15:45:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:41676]
+2023-03-29 15:45:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36618
+2023-03-29 15:45:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36618]
+2023-03-29 15:46:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36618]
+2023-03-29 15:46:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36618]
+2023-03-29 15:46:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:43220
+2023-03-29 15:46:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:43220]
+2023-03-29 15:46:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:43220]
+2023-03-29 15:46:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:43220]
+2023-03-29 15:46:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42460
+2023-03-29 15:46:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42460]
+2023-03-29 15:47:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42460]
+2023-03-29 15:47:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42460]
+2023-03-29 15:47:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:33084
+2023-03-29 15:47:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:33084]
+2023-03-29 15:47:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:33084]
+2023-03-29 15:47:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:33084]
+2023-03-29 15:47:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36274
+2023-03-29 15:47:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36274]
+2023-03-29 15:48:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36274]
+2023-03-29 15:48:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36274]
+2023-03-29 15:48:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:59596
+2023-03-29 15:48:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:59596]
+2023-03-29 15:48:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:59596]
+2023-03-29 15:48:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:59596]
+2023-03-29 15:48:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:40520
+2023-03-29 15:48:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:40520]
+2023-03-29 15:49:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:40520]
+2023-03-29 15:49:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:40520]
+2023-03-29 15:49:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:38472
+2023-03-29 15:49:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:38472]
+2023-03-29 15:49:40 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 15:49:40 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 15:49:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:38472]
+2023-03-29 15:49:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:38472]
+2023-03-29 15:49:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:34744
+2023-03-29 15:49:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:34744]
+2023-03-29 15:50:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:34744]
+2023-03-29 15:50:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:34744]
+2023-03-29 15:50:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36942
+2023-03-29 15:50:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36942]
+2023-03-29 15:50:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36942]
+2023-03-29 15:50:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36942]
+2023-03-29 15:50:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36776
+2023-03-29 15:50:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36776]
+2023-03-29 15:51:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36776]
+2023-03-29 15:51:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36776]
+2023-03-29 15:51:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:48272
+2023-03-29 15:51:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:48272]
+2023-03-29 15:51:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:48272]
+2023-03-29 15:51:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:48272]
+2023-03-29 15:51:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:47020
+2023-03-29 15:51:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:47020]
+2023-03-29 15:52:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:47020]
+2023-03-29 15:52:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:47020]
+2023-03-29 15:52:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42304
+2023-03-29 15:52:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42304]
+2023-03-29 15:52:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42304]
+2023-03-29 15:52:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42304]
+2023-03-29 15:52:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42816
+2023-03-29 15:52:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42816]
+2023-03-29 15:53:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42816]
+2023-03-29 15:53:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42816]
+2023-03-29 15:53:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:35562
+2023-03-29 15:53:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:35562]
+2023-03-29 15:53:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:35562]
+2023-03-29 15:53:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:35562]
+2023-03-29 15:53:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39416
+2023-03-29 15:53:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39416]
+2023-03-29 15:54:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39416]
+2023-03-29 15:54:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39416]
+2023-03-29 15:54:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:60534
+2023-03-29 15:54:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:60534]
+2023-03-29 15:54:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:60534]
+2023-03-29 15:54:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:60534]
+2023-03-29 15:54:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:52372
+2023-03-29 15:54:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:52372]
+2023-03-29 15:55:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:52372]
+2023-03-29 15:55:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:52372]
+2023-03-29 15:55:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:60174
+2023-03-29 15:55:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:60174]
+2023-03-29 15:55:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:60174]
+2023-03-29 15:55:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:60174]
+2023-03-29 15:55:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37232
+2023-03-29 15:55:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37232]
+2023-03-29 15:56:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37232]
+2023-03-29 15:56:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37232]
+2023-03-29 15:56:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:49570
+2023-03-29 15:56:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:49570]
+2023-03-29 15:56:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:49570]
+2023-03-29 15:56:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:49570]
+2023-03-29 15:56:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:43012
+2023-03-29 15:56:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:43012]
+2023-03-29 15:57:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:43012]
+2023-03-29 15:57:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:43012]
+2023-03-29 15:57:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39896
+2023-03-29 15:57:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39896]
+2023-03-29 15:57:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39896]
+2023-03-29 15:57:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39896]
+2023-03-29 15:57:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:56410
+2023-03-29 15:57:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:56410]
+2023-03-29 15:58:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:56410]
+2023-03-29 15:58:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:56410]
+2023-03-29 15:58:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:58192
+2023-03-29 15:58:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:58192]
+2023-03-29 15:58:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:58192]
+2023-03-29 15:58:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:58192]
+2023-03-29 15:58:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:32952
+2023-03-29 15:58:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:32952]
+2023-03-29 15:59:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:32952]
+2023-03-29 15:59:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:32952]
+2023-03-29 15:59:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39640
+2023-03-29 15:59:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39640]
+2023-03-29 15:59:40 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 15:59:40 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 15:59:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39640]
+2023-03-29 15:59:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39640]
+2023-03-29 15:59:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36602
+2023-03-29 15:59:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36602]
+2023-03-29 16:00:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36602]
+2023-03-29 16:00:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36602]
+2023-03-29 16:00:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:53270
+2023-03-29 16:00:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:53270]
+2023-03-29 16:00:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:53270]
+2023-03-29 16:00:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:53270]
+2023-03-29 16:00:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:51410
+2023-03-29 16:00:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:51410]
+2023-03-29 16:01:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:51410]
+2023-03-29 16:01:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:51410]
+2023-03-29 16:01:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:35178
+2023-03-29 16:01:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:35178]
+2023-03-29 16:01:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:35178]
+2023-03-29 16:01:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:35178]
+2023-03-29 16:01:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:49434
+2023-03-29 16:01:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:49434]
+2023-03-29 16:02:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:49434]
+2023-03-29 16:02:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:49434]
+2023-03-29 16:02:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:59408
+2023-03-29 16:02:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:59408]
+2023-03-29 16:02:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:59408]
+2023-03-29 16:02:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:59408]
+2023-03-29 16:02:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36684
+2023-03-29 16:02:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36684]
+2023-03-29 16:03:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36684]
+2023-03-29 16:03:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36684]
+2023-03-29 16:03:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:34118
+2023-03-29 16:03:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:34118]
+2023-03-29 16:03:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:34118]
+2023-03-29 16:03:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:34118]
+2023-03-29 16:03:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:38662
+2023-03-29 16:03:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:38662]
+2023-03-29 16:04:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:38662]
+2023-03-29 16:04:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:38662]
+2023-03-29 16:04:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37606
+2023-03-29 16:04:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37606]
+2023-03-29 16:04:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37606]
+2023-03-29 16:04:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37606]
+2023-03-29 16:04:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:51782
+2023-03-29 16:04:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:51782]
+2023-03-29 16:05:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:51782]
+2023-03-29 16:05:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:51782]
+2023-03-29 16:05:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39882
+2023-03-29 16:05:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39882]
+2023-03-29 16:05:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39882]
+2023-03-29 16:05:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39882]
+2023-03-29 16:05:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:33696
+2023-03-29 16:05:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:33696]
+2023-03-29 16:06:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:33696]
+2023-03-29 16:06:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:33696]
+2023-03-29 16:06:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:46468
+2023-03-29 16:06:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:46468]
+2023-03-29 16:06:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:46468]
+2023-03-29 16:06:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:46468]
+2023-03-29 16:06:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:45488
+2023-03-29 16:06:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:45488]
+2023-03-29 16:07:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:45488]
+2023-03-29 16:07:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:45488]
+2023-03-29 16:07:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:49390
+2023-03-29 16:07:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:49390]
+2023-03-29 16:07:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:49390]
+2023-03-29 16:07:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:49390]
+2023-03-29 16:07:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:57770
+2023-03-29 16:07:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:57770]
+2023-03-29 16:08:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:57770]
+2023-03-29 16:08:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:57770]
+2023-03-29 16:08:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:52094
+2023-03-29 16:08:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:52094]
+2023-03-29 16:08:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:52094]
+2023-03-29 16:08:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:52094]
+2023-03-29 16:08:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39094
+2023-03-29 16:08:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39094]
+2023-03-29 16:09:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39094]
+2023-03-29 16:09:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39094]
+2023-03-29 16:09:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:47116
+2023-03-29 16:09:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:47116]
+2023-03-29 16:09:40 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 16:09:40 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 16:09:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:47116]
+2023-03-29 16:09:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:47116]
+2023-03-29 16:09:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36806
+2023-03-29 16:09:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36806]
+2023-03-29 16:10:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36806]
+2023-03-29 16:10:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36806]
+2023-03-29 16:10:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:33242
+2023-03-29 16:10:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:33242]
+2023-03-29 16:10:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:33242]
+2023-03-29 16:10:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:33242]
+2023-03-29 16:10:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:54830
+2023-03-29 16:10:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:54830]
+2023-03-29 16:11:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:54830]
+2023-03-29 16:11:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:54830]
+2023-03-29 16:11:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37908
+2023-03-29 16:11:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37908]
+2023-03-29 16:11:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37908]
+2023-03-29 16:11:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37908]
+2023-03-29 16:11:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:50788
+2023-03-29 16:11:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:50788]
+2023-03-29 16:12:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:50788]
+2023-03-29 16:12:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:50788]
+2023-03-29 16:12:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:57144
+2023-03-29 16:12:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:57144]
+2023-03-29 16:12:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:57144]
+2023-03-29 16:12:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:57144]
+2023-03-29 16:12:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:49852
+2023-03-29 16:12:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:49852]
+2023-03-29 16:13:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:49852]
+2023-03-29 16:13:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:49852]
+2023-03-29 16:13:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:34414
+2023-03-29 16:13:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:34414]
+2023-03-29 16:13:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:34414]
+2023-03-29 16:13:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:34414]
+2023-03-29 16:13:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:46238
+2023-03-29 16:13:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:46238]
+2023-03-29 16:14:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:46238]
+2023-03-29 16:14:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:46238]
+2023-03-29 16:14:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42070
+2023-03-29 16:14:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42070]
+2023-03-29 16:14:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42070]
+2023-03-29 16:14:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42070]
+2023-03-29 16:14:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:45634
+2023-03-29 16:14:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:45634]
+2023-03-29 16:15:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:45634]
+2023-03-29 16:15:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:45634]
+2023-03-29 16:15:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42576
+2023-03-29 16:15:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42576]
+2023-03-29 16:15:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42576]
+2023-03-29 16:15:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42576]
+2023-03-29 16:15:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:47322
+2023-03-29 16:15:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:47322]
+2023-03-29 16:16:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:47322]
+2023-03-29 16:16:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:47322]
+2023-03-29 16:16:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42906
+2023-03-29 16:16:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42906]
+2023-03-29 16:16:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42906]
+2023-03-29 16:16:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42906]
+2023-03-29 16:16:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:38948
+2023-03-29 16:16:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:38948]
+2023-03-29 16:17:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:38948]
+2023-03-29 16:17:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:38948]
+2023-03-29 16:17:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:60266
+2023-03-29 16:17:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:60266]
+2023-03-29 16:17:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:60266]
+2023-03-29 16:17:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:60266]
+2023-03-29 16:17:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37516
+2023-03-29 16:17:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37516]
+2023-03-29 16:18:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37516]
+2023-03-29 16:18:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37516]
+2023-03-29 16:18:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:46736
+2023-03-29 16:18:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:46736]
+2023-03-29 16:18:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:46736]
+2023-03-29 16:18:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:46736]
+2023-03-29 16:18:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:37262
+2023-03-29 16:18:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:37262]
+2023-03-29 16:19:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:37262]
+2023-03-29 16:19:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:37262]
+2023-03-29 16:19:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:56184
+2023-03-29 16:19:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:56184]
+2023-03-29 16:19:39 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 16:19:39 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 16:19:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:56184]
+2023-03-29 16:19:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:56184]
+2023-03-29 16:19:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:45314
+2023-03-29 16:19:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:45314]
+2023-03-29 16:20:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:45314]
+2023-03-29 16:20:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:45314]
+2023-03-29 16:20:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:50752
+2023-03-29 16:20:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:50752]
+2023-03-29 16:20:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:50752]
+2023-03-29 16:20:48 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:50752]
+2023-03-29 16:20:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:35078
+2023-03-29 16:20:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:35078]
+2023-03-29 16:21:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:35078]
+2023-03-29 16:21:08 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:35078]
+2023-03-29 16:21:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:40976
+2023-03-29 16:21:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:40976]
+2023-03-29 16:21:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:40976]
+2023-03-29 16:21:48 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:40976]
+2023-03-29 16:21:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39926
+2023-03-29 16:21:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39926]
+2023-03-29 16:22:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39926]
+2023-03-29 16:22:08 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39926]
+2023-03-29 16:22:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:38376
+2023-03-29 16:22:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:38376]
+2023-03-29 16:22:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:38376]
+2023-03-29 16:22:48 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:38376]
+2023-03-29 16:22:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:43756
+2023-03-29 16:22:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:43756]
+2023-03-29 16:23:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:43756]
+2023-03-29 16:23:08 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:43756]
+2023-03-29 16:23:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:56088
+2023-03-29 16:23:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:56088]
+2023-03-29 16:23:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:56088]
+2023-03-29 16:23:48 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:56088]
+2023-03-29 16:23:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:39616
+2023-03-29 16:23:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:39616]
+2023-03-29 16:24:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:39616]
+2023-03-29 16:24:08 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:39616]
+2023-03-29 16:24:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:44696
+2023-03-29 16:24:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:44696]
+2023-03-29 16:24:47 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:44696]
+2023-03-29 16:24:47 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:44696]
+2023-03-29 16:24:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:42244
+2023-03-29 16:24:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:42244]
+2023-03-29 16:25:07 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:42244]
+2023-03-29 16:25:07 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:42244]
+2023-03-29 16:25:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:50392
+2023-03-29 16:25:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:50392]
+2023-03-29 16:25:47 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:50392]
+2023-03-29 16:25:47 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:50392]
+2023-03-29 16:25:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:48814
+2023-03-29 16:25:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:48814]
+2023-03-29 16:26:07 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:48814]
+2023-03-29 16:26:07 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:48814]
+2023-03-29 16:26:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:58398
+2023-03-29 16:26:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:58398]
+2023-03-29 16:26:47 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:58398]
+2023-03-29 16:26:47 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:58398]
+2023-03-29 16:26:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:33952
+2023-03-29 16:26:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:33952]
+2023-03-29 16:27:07 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:33952]
+2023-03-29 16:27:07 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:33952]
+2023-03-29 16:27:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:48428
+2023-03-29 16:27:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:48428]
+2023-03-29 16:27:47 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:48428]
+2023-03-29 16:27:47 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:48428]
+2023-03-29 16:27:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:49178
+2023-03-29 16:27:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:49178]
+2023-03-29 16:28:07 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:49178]
+2023-03-29 16:28:07 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:49178]
+2023-03-29 16:28:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:60428
+2023-03-29 16:28:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:60428]
+2023-03-29 16:28:47 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:60428]
+2023-03-29 16:28:47 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:60428]
+2023-03-29 16:28:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:38892
+2023-03-29 16:28:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:38892]
+2023-03-29 16:29:07 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:38892]
+2023-03-29 16:29:07 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:38892]
+2023-03-29 16:29:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:45952
+2023-03-29 16:29:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:45952]
+2023-03-29 16:29:39 INFO NSScheduledThread1 - --------------------------------------------------------
+2023-03-29 16:29:39 INFO NSScheduledThread1 - configTable SIZE: 0
+2023-03-29 16:29:47 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:45952]
+2023-03-29 16:29:47 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:45952]
+2023-03-29 16:29:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:53422
+2023-03-29 16:29:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:53422]
+2023-03-29 16:30:07 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:53422]
+2023-03-29 16:30:07 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:53422]
+2023-03-29 16:30:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:44178
+2023-03-29 16:30:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:44178]
+2023-03-29 16:30:47 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:44178]
+2023-03-29 16:30:47 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:44178]
+2023-03-29 16:30:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:50988
+2023-03-29 16:30:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:50988]
+2023-03-29 16:31:07 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:50988]
+2023-03-29 16:31:07 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:50988]
+2023-03-29 16:31:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:58470
+2023-03-29 16:31:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:58470]
+2023-03-29 16:31:47 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:58470]
+2023-03-29 16:31:47 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:58470]
+2023-03-29 16:31:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:59020
+2023-03-29 16:31:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:59020]
+2023-03-29 16:32:07 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:59020]
+2023-03-29 16:32:07 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:59020]
+2023-03-29 16:32:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:59656
+2023-03-29 16:32:29 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:59656]
+2023-03-29 16:32:47 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:59656]
+2023-03-29 16:32:47 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:59656]
+2023-03-29 16:32:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:55096
+2023-03-29 16:32:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:55096]
+2023-03-29 16:33:07 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:55096]
+2023-03-29 16:33:07 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:55096]
+2023-03-29 16:33:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:53156
+2023-03-29 16:33:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:53156]
+2023-03-29 16:33:47 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:53156]
+2023-03-29 16:33:47 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:53156]
+2023-03-29 16:33:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:46926
+2023-03-29 16:33:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:46926]
+2023-03-29 16:34:07 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:46926]
+2023-03-29 16:34:07 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:46926]
+2023-03-29 16:34:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:33682
+2023-03-29 16:34:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:33682]
+2023-03-29 16:34:47 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:33682]
+2023-03-29 16:34:47 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:33682]
+2023-03-29 16:34:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:50974
+2023-03-29 16:34:59 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:50974]
+2023-03-29 16:35:07 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:50974]
+2023-03-29 16:35:07 INFO NettyServerCodecThread_8 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:50974]
+2023-03-29 16:35:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:45180
+2023-03-29 16:35:29 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:45180]
+2023-03-29 16:35:47 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:45180]
+2023-03-29 16:35:47 INFO NettyServerCodecThread_1 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:45180]
+2023-03-29 16:35:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:44794
+2023-03-29 16:35:59 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:44794]
+2023-03-29 16:36:07 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:44794]
+2023-03-29 16:36:07 INFO NettyServerCodecThread_2 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:44794]
+2023-03-29 16:36:30 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:57020
+2023-03-29 16:36:30 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:57020]
+2023-03-29 16:36:47 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:57020]
+2023-03-29 16:36:47 INFO NettyServerCodecThread_3 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:57020]
+2023-03-29 16:36:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:34716
+2023-03-29 16:36:59 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:34716]
+2023-03-29 16:37:07 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:34716]
+2023-03-29 16:37:07 INFO NettyServerCodecThread_4 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:34716]
+2023-03-29 16:37:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:49450
+2023-03-29 16:37:29 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:49450]
+2023-03-29 16:37:47 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:49450]
+2023-03-29 16:37:47 INFO NettyServerCodecThread_5 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:49450]
+2023-03-29 16:37:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:45508
+2023-03-29 16:37:59 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:45508]
+2023-03-29 16:38:07 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:45508]
+2023-03-29 16:38:07 INFO NettyServerCodecThread_6 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:45508]
+2023-03-29 16:38:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelRegistered 172.18.0.3:36786
+2023-03-29 16:38:29 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelActive, the channel[172.18.0.3:36786]
+2023-03-29 16:38:47 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelInactive, the channel[172.18.0.3:36786]
+2023-03-29 16:38:47 INFO NettyServerCodecThread_7 - NETTY SERVER PIPELINE: channelUnregistered, the channel[172.18.0.3:36786]

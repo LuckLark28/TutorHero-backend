@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org/dtd/mybatis-3-mapper.dtd" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.seahigh.tutorheroes.dao.PaymentDAO">
+
+    <insert id="create" parameterType="com.seahigh.tutorheroes.entity.Payment"  />
+
+    <select id="getPaymentById" parameterType="java.lang.Long" resultType="com.seahigh.tutorheroes.entity.Payment" />
+
+</mapper>
+

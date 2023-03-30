@@ -1,0 +1,21 @@
+server:
+  port: 80
+spring:
+  application:
+    name: tutorheroes-gateway
+#  cloud:
+#    nacos:
+#      discovery:
+#        server-addr: ${NACOS_HOST:localhost}:${NACOS_PORT:8848}
+#        username: nacos
+#        password: nacos
+#      config:
+#        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+#        file-extension: yml
+#        namespace: 
+#        shared-configs:
+#          - application-dev.${spring.cloud.nacos.config.file-extension}
+#        username: ${spring.cloud.nacos.discovery.username}
+#        password: ${spring.cloud.nacos.discovery.password}
+#  profiles:
+#    active: @profiles.active@

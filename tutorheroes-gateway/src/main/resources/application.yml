@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: @artifactId@
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: tutorheroes-user
+          uri: lb://tutorheroes-user
+          predicates:
+            - Path=/user/**
+        - id: tutorheroes-tutor
+          uri: lb://tutorheroes-tutor
+          predicates:
+            - Path=/tutor/**
+        - id: tutorheroes-university
+          uri: lb://tutorheroes-university
+          predicates:
+            - Path=/university/**
+        - id: tutorheroes-payment
+          uri: lb://tutorheroes-payment
+          predicates:
+            - Path=/payment/**
+        - id: tutorheroes-order
+          uri: lb://tutorheroes-order
+          predicates:
+            - Path=/order/**
+        - id: tutorheroes-demand
+          uri: lb://tutorheroes-demand
+          predicates:
+            - Path=/demand/**
+        - id: tutorheroes-activity
+          uri: lb://tutorheroes-activity
+          predicates:
+            - Path=/activity/**
+        - id: tutorheroes-ability
+          uri: lb://tutorheroes-ability
+          predicates:
+            - Path=/ability/**
