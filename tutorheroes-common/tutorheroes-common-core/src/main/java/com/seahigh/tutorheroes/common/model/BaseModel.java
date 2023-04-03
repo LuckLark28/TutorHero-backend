@@ -15,7 +15,7 @@ public class BaseModel implements Serializable {
     /**
      * 创建时间戳
      */
-    protected Long timeCreated;
+    protected Long timeCreated = new Date().getTime();
 
     /**
      * 更新时间戳

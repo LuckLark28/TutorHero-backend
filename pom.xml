@@ -18,8 +18,8 @@
         <module>tutorheroes-demand</module>
         <module>tutorheroes-wallet</module>
         <module>tutorheroes-university</module>
-        <module>tutorheroes-knowledge-base</module>
         <module>tutorheroes-gateway</module>
+        <module>tutorheroes-remote</module>
     </modules>
     <packaging>pom</packaging>
 
@@ -27,6 +27,9 @@
         <project.encoding>UTF-8</project.encoding>
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
+        <maven-compiler-plugin.version>3.8.1</maven-compiler-plugin.version>
+        <maven-resources-plugin.version>3.1.0</maven-resources-plugin.version>
+        <spring-javaformat.version>0.0.22</spring-javaformat.version>
 
         <!--    核心依赖    -->
         <spring-boot.version>2.7.7</spring-boot.version>
@@ -38,6 +41,7 @@
         <nacos.version>2.2.0</nacos.version>
 
         <!-- 次要依赖 -->
+        <hutool-version>5.8.11</hutool-version>
         <mybatis-spring-boot-starter.version>2.3.0</mybatis-spring-boot-starter.version>
         <pagehelper-spring-boot-starter.version>1.4.3</pagehelper-spring-boot-starter.version>
         <orika.version>1.5.4</orika.version>
@@ -167,10 +171,80 @@
                 <artifactId>mysql-connector-java</artifactId>
                 <version>${mysql-starter.version}</version>
             </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-core</artifactId>
+                <version>${hutool-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-crypto</artifactId>
+                <version>${hutool-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-http</artifactId>
+                <version>${hutool-version}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
     <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>repackage</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>io.spring.javaformat</groupId>
+                <artifactId>spring-javaformat-maven-plugin</artifactId>
+                <version>${spring-javaformat.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <encoding>${project.encoding}</encoding>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>${maven-resources-plugin.version}</version>
+                <configuration>
+                    <encoding>${project.encoding}</encoding>
+                    <delimiters>
+                        <delimiter>@</delimiter>
+                    </delimiters>
+                    <useDefaultDelimiters>false</useDefaultDelimiters>
+                </configuration>
+
+            </plugin>
+        </plugins>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
@@ -188,7 +262,7 @@
             </activation>
             <properties>
                 <!-- 环境标识，需要与配置文件的名称相对应 -->
-                <spring.profiles.active>dev</spring.profiles.active>
+                <profiles.active>dev</profiles.active>
                 <!--https://github.com/alibaba/nacos/issues/3460  默认的命名空间不要去设置namespace -->
                 <nacos.namespace />
             </properties>
@@ -196,17 +270,18 @@
         <profile>
             <id>test</id>
             <properties>
-                <spring.profiles.active>test</spring.profiles.active>
+                <profiles.active>test</profiles.active>
                 <nacos.namespace>tutorheroes</nacos.namespace>
             </properties>
         </profile>
         <profile>
             <id>prod</id>
             <properties>
-                <spring.profiles.active>prod</spring.profiles.active>
+                <profiles.active>prod</profiles.active>
                 <nacos.namespace>tutorheroes</nacos.namespace>
             </properties>
         </profile>
     </profiles>
+
 
 </project>

@@ -6,7 +6,11 @@ import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface UserDAO {
-    public int createUser(User user);
+    int createUser(User user);
 
-    public User getUserByUserUuid(@Param("userUuid") String userUuid);
+    User getUserByUserUuid(@Param("userUuid") String userUuid);
+
+    User getUserByEmail(@Param("email") String email);
+
+    User getUserByPhone(@Param("phone") String phone);
 }

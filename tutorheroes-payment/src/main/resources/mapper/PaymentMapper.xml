@@ -3,9 +3,6 @@
 
 <mapper namespace="com.seahigh.tutorheroes.dao.PaymentDAO">
 
-    <insert id="create" parameterType="com.seahigh.tutorheroes.entity.Payment"  />
-
-    <select id="getPaymentById" parameterType="java.lang.Long" resultType="com.seahigh.tutorheroes.entity.Payment" />
 
 </mapper>
 

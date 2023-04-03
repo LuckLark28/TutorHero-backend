@@ -68,6 +68,11 @@ public class User extends BaseModel {
      */
     private Boolean isTutor;
 
+    /**
+     * 状态,0:正常,1:禁用
+     */
+    private int status;
+
     public String getUserUuid() {
         return userUuid;
     }
@@ -163,12 +168,40 @@ public class User extends BaseModel {
     public void setSourceFrom(Long sourceFrom) {
         this.sourceFrom = sourceFrom;
     }
-
     public Boolean getTutor() {
         return isTutor;
     }
 
     public void setTutor(Boolean tutor) {
         isTutor = tutor;
+    }
+
+
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "userUuid='" + userUuid + '\'' +
+                ", email='" + email + '\'' +
+                ", phone='" + phone + '\'' +
+                ", openId='" + openId + '\'' +
+                ", unionId='" + unionId + '\'' +
+                ", wechatNickName='" + wechatNickName + '\'' +
+                ", wechatAvatar='" + wechatAvatar + '\'' +
+                ", username='" + username + '\'' +
+                ", avatar='" + avatar + '\'' +
+                ", name='" + name + '\'' +
+                ", inviteCode='" + inviteCode + '\'' +
+                ", sourceFrom=" + sourceFrom +
+                ", isTutor=" + isTutor +
+                ", status=" + status +
+                '}';
     }
 }
