@@ -22,7 +22,7 @@ public class RocketMqConfig {
 
     @Lazy
     @Bean(destroyMethod = "destroy")
-    public RocketMQTemplate orderNotifyTemplate() {
+    public RocketMQTemplate verificationNotifyTemplate() {
         return rocketMqAdapter.getTemplateByTopicName(RocketMQConstant.VERIFICATION_CODE_TOPIC);
     }
 

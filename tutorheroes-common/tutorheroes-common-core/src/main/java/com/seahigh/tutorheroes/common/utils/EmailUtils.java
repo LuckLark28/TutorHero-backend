@@ -8,8 +8,8 @@ import java.util.Properties;
 public class EmailUtils {
     private final static String MAIL_HOST = "smtp.163.com";
     private final static String MAIL_PORT = "465";
-    private final static String MAIL_USER = "wangyg0042@163.com";
-    private final static String MAIL_PASSWORD = "wangyg0042";
+    private final static String MAIL_USER = "uomguala@163.com";
+    private final static String MAIL_PASSWORD = "FGLQXMMGJLAYYKBS";
 
     private static MimeMessage createMail(){
         try {

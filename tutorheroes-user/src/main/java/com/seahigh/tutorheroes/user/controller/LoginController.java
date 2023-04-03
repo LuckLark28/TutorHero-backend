@@ -47,7 +47,7 @@ public class LoginController {
     private UserService userService;
 
     @Resource
-    private RocketMQTemplate rocketMQTemplate;
+    private RocketMQTemplate verificationNotifyTemplate;
 
 
     /**
@@ -75,18 +75,21 @@ public class LoginController {
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + (authenticationDTO.getPhone() == null ? authenticationDTO.getEmail() : authenticationDTO.getPhone());
         RedisUtil.set(verificationCodeKey, code, 60 * 5);
 
-        // TODO 发送验证码
-        rocketMQTemplate.asyncSend(RocketMQConstant.VERIFICATION_CODE_TOPIC, new GenericMessage<>(code), new SendCallback() {
-            @Override
-            public void onSuccess(SendResult sendResult) {
-                logger.info(sendResult.toString());
-            }
+        logger.info("验证码：" + code);
 
-            @Override
-            public void onException(Throwable throwable) {
-                logger.warn(throwable.getMessage());
-            }
-        });
+        // TODO 发送验证码
+        verificationNotifyTemplate.convertAndSend("tutorheroes-user", new GenericMessage<>(code));
+//                asyncSend(RocketMQConstant.VERIFICATION_CODE_TOPIC, new GenericMessage<>(code), new SendCallback() {
+//            @Override
+//            public void onSuccess(SendResult sendResult) {
+//                logger.info(sendResult.toString());
+//            }
+//
+//            @Override
+//            public void onException(Throwable throwable) {
+//                logger.warn(throwable.getMessage());
+//            }
+//        });
 
         return ServerResponseEntity.success(code);
     }
