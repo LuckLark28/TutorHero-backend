@@ -8,14 +8,16 @@ import java.util.Properties;
 public class EmailUtils {
     private final static String MAIL_HOST = "smtp.163.com";
     private final static String MAIL_PORT = "465";
-    private final static String MAIL_USER = "uomguala@163.com";
-    private final static String MAIL_PASSWORD = "FGLQXMMGJLAYYKBS";
+    private final static String MAIL_USER = "uom1234@163.com";
+    private final static String MAIL_PASSWORD = "LIECQHJCRTOAPPIV";
 
+    // TODO 用于发送邮件
     private static MimeMessage createMail(){
         try {
             Properties properties = new Properties();
             properties.put("mail.smtp.auth", true);
             properties.put("mail.smtp.host", MAIL_HOST);
+            properties.put("mail.transport.protocol", "smtp");
             properties.put("mail.smtp.port", MAIL_PORT);
             properties.put("mail.user", MAIL_USER);
             properties.put("mail.password", MAIL_PASSWORD);
@@ -55,6 +57,9 @@ public class EmailUtils {
 
             // 设置邮件的内容体
             message.setContent(text, "text/html;charset=UTF-8");
+            message.saveChanges();
+
+
             // 发送邮件
             Transport.send(message);
         }catch (Exception e){

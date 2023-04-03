@@ -5,6 +5,7 @@ import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.rocketmq.constant.RocketMQConstant;
+import com.seahigh.tutorheroes.common.utils.EmailUtils;
 import com.seahigh.tutorheroes.common.utils.PrincipalUtil;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
@@ -31,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.Objects;
+import java.util.Random;
 
 import com.seahigh.tutorheroes.common.cache.constant.OauthCacheNames;
 
@@ -59,39 +61,46 @@ public class LoginController {
             if (!PrincipalUtil.isEmail(authenticationDTO.getEmail())) {
                 throw new TutorHeroesException("发送验证码失败，邮箱格式不正确");
             }
-
-//            userService.sendCodeByEmail(authenticationDTO.getEmail());
         } else if (authenticationDTO.getPhone() != null) {
             if (!PrincipalUtil.isMobile(authenticationDTO.getPhone())) {
                 throw new TutorHeroesException("发送验证码失败，手机号格式不正确");
             }
-            // 通过手机号发送验证码
-//            userService.sendCodeByPhone(authenticationDTO.getPhone());
         } else {
             throw new TutorHeroesException("发送验证码失败，邮箱或手机号不能为空");
         }
 
-        String code = String.valueOf((int)(Math.random()*9+1)*Math.pow(10,5));
+        String code = String.valueOf(new Random().nextInt(899999) + 100000);
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + (authenticationDTO.getPhone() == null ? authenticationDTO.getEmail() : authenticationDTO.getPhone());
         RedisUtil.set(verificationCodeKey, code, 60 * 5);
 
         logger.info("验证码：" + code);
 
-        // TODO 发送验证码
-        verificationNotifyTemplate.convertAndSend("tutorheroes-user", new GenericMessage<>(code));
-//                asyncSend(RocketMQConstant.VERIFICATION_CODE_TOPIC, new GenericMessage<>(code), new SendCallback() {
-//            @Override
-//            public void onSuccess(SendResult sendResult) {
-//                logger.info(sendResult.toString());
-//            }
-//
-//            @Override
-//            public void onException(Throwable throwable) {
-//                logger.warn(throwable.getMessage());
-//            }
-//        });
+        if (authenticationDTO.getEmail() != null) {
+            _asyncSendEmailVerificationCode(authenticationDTO.getEmail(), code);
+        } else if (authenticationDTO.getPhone() != null) {
+            _asyncSendPhoneVerificationCode(authenticationDTO.getEmail(), code);
+
+        }
 
         return ServerResponseEntity.success(code);
+    }
+
+    private void _asyncSendPhoneVerificationCode(String email, String code) {
+        //TODO
+    }
+
+    private void _asyncSendEmailVerificationCode(String email, String code) {
+        verificationNotifyTemplate.asyncSend(RocketMQConstant.VERIFICATION_CODE_TOPIC, new GenericMessage<>(new String[]{email, code}), new SendCallback() {
+            @Override
+            public void onSuccess(SendResult sendResult) {
+                logger.info(sendResult.toString());
+            }
+
+            @Override
+            public void onException(Throwable throwable) {
+                logger.warn(throwable.getMessage());
+            }
+        });
     }
 
     /**
