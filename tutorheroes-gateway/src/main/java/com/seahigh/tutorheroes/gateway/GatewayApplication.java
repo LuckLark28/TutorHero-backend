@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes;
+package com.seahigh.tutorheroes.gateway;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
