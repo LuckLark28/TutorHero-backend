@@ -51,6 +51,8 @@ public class LoginController {
     @Resource
     private RocketMQTemplate verificationNotifyTemplate;
 
+    private final int VERIFICATION_EXPIRE_TIME = 60 * 60 * 10; // 10 分钟
+
 
     /**
      * 发送验证码
@@ -59,11 +61,18 @@ public class LoginController {
     public ServerResponseEntity<String> sendCode(@Valid @RequestBody AuthenticationDTO authenticationDTO) {
         if (authenticationDTO.getEmail() != null) {
             if (!PrincipalUtil.isEmail(authenticationDTO.getEmail())) {
-                throw new TutorHeroesException("发送验证码失败，邮箱格式不正确");
+                return ServerResponseEntity.showFailMsg("发送验证码失败，邮箱格式不正确");
+            }
+            logger.warn(RedisUtil.getExpire(OauthCacheNames.VERIFICATION_CODE + authenticationDTO.getEmail()) + "");
+            if (VERIFICATION_EXPIRE_TIME - RedisUtil.getExpire(OauthCacheNames.VERIFICATION_CODE + authenticationDTO.getEmail()) < 60) {
+                return ServerResponseEntity.showFailMsg("发送验证码过于频繁，请稍后再试");
             }
         } else if (authenticationDTO.getPhone() != null) {
             if (!PrincipalUtil.isMobile(authenticationDTO.getPhone())) {
-                throw new TutorHeroesException("发送验证码失败，手机号格式不正确");
+                return ServerResponseEntity.showFailMsg("发送验证码失败，手机号格式不正确");
+            }
+            if (RedisUtil.get(OauthCacheNames.VERIFICATION_CODE + authenticationDTO.getPhone()) != null) {
+                return ServerResponseEntity.showFailMsg("发送验证码过于频繁，请稍后再试");
             }
         } else {
             throw new TutorHeroesException("发送验证码失败，邮箱或手机号不能为空");
@@ -71,9 +80,7 @@ public class LoginController {
 
         String code = String.valueOf(new Random().nextInt(899999) + 100000);
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + (authenticationDTO.getPhone() == null ? authenticationDTO.getEmail() : authenticationDTO.getPhone());
-        RedisUtil.set(verificationCodeKey, code, 60 * 5);
-
-        logger.info("验证码：" + code);
+        RedisUtil.set(verificationCodeKey, code, VERIFICATION_EXPIRE_TIME); // 10 分钟有效
 
         if (authenticationDTO.getEmail() != null) {
             _asyncSendEmailVerificationCode(authenticationDTO.getEmail(), code);
@@ -85,7 +92,8 @@ public class LoginController {
         return ServerResponseEntity.success(code);
     }
 
-    private void _asyncSendPhoneVerificationCode(String email, String code) {
+    private void _asyncSendPhoneVerificationCode(String phone, String code) {
+
         //TODO
     }
 

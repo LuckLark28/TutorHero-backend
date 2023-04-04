@@ -3,17 +3,18 @@ package com.seahigh.tutorheroes.user.controller;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.user.model.User;
 import com.seahigh.tutorheroes.user.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.annotation.Resource;
+
 @RestController
 @RequestMapping("/user")
 public class UserController {
 
-    @Autowired
+    @Resource
     private UserService userService;
 
     private static final Logger log = LoggerFactory.getLogger(ServerResponseEntity.class);

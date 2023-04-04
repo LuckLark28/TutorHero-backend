@@ -6,26 +6,26 @@ import javax.mail.internet.MimeMessage;
 import java.util.Properties;
 
 public class EmailUtils {
-    private final static String MAIL_HOST = "smtp.163.com";
-    private final static String MAIL_PORT = "465";
-    private final static String MAIL_USER = "uom1234@163.com";
-    private final static String MAIL_PASSWORD = "LIECQHJCRTOAPPIV";
+    private final static String HOST = "smtp.163.com";
+    private final static String PORT = "25";
+    private final static String USER = "wangyg0042@163.com";
+    private final static String PASSWORD = "VIORVIARKAFKIXMW";
 
     // TODO 用于发送邮件
     private static MimeMessage createMail(){
         try {
             Properties properties = new Properties();
             properties.put("mail.smtp.auth", true);
-            properties.put("mail.smtp.host", MAIL_HOST);
-            properties.put("mail.transport.protocol", "smtp");
-            properties.put("mail.smtp.port", MAIL_PORT);
-            properties.put("mail.user", MAIL_USER);
-            properties.put("mail.password", MAIL_PASSWORD);
+            properties.put("mail.smtp.host", HOST);
+            properties.put("mail.smtp.port", PORT);
+            properties.put("mail.user", USER);
+            properties.put("mail.password", PASSWORD);
+//            properties.put("mail.protocol", "smtps");
             // 构建授权信息，用于进行SMTP进行身份验证
             Authenticator authenticator = new Authenticator() {
                 @Override
                 protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(MAIL_USER, MAIL_PASSWORD);
+                    return new PasswordAuthentication(USER, PASSWORD);
                 }
             };
             // 使用环境属性和授权信息，创建邮件会话
@@ -45,7 +45,7 @@ public class EmailUtils {
         }
         try {
             // 设置发件人
-            InternetAddress form = new InternetAddress(MAIL_USER);
+            InternetAddress form = new InternetAddress(USER);
             message.setFrom(form);
 
             // 设置收件人
