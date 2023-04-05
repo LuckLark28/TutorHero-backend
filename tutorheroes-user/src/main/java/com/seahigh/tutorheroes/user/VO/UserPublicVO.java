@@ -2,8 +2,6 @@ package com.seahigh.tutorheroes.user.VO;
 
 import lombok.Data;
 
-import java.io.Serializable;
-
 /**
  * 可以公开的用户信息
  */
@@ -23,4 +21,9 @@ public class UserPublicVO {
      * 头像
      */
     private String avatar;
+
+    /**
+     * is_tutor
+     */
+    private Boolean isTutor;
 }

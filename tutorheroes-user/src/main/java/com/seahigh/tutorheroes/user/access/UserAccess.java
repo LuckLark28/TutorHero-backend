@@ -2,7 +2,11 @@ package com.seahigh.tutorheroes.user.access;
 
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
+import com.seahigh.tutorheroes.common.database.util.PageUtil;
+import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
 import com.seahigh.tutorheroes.user.access.mapper.UserMapper;
 import com.seahigh.tutorheroes.user.model.User;
 import lombok.extern.slf4j.Slf4j;
@@ -18,10 +22,19 @@ public class UserAccess {
 
     private final BaseQueryWrapperFactory<User> userQueryFactory = new BaseQueryWrapperFactory<>();
 
+    private final PageUtil<User, UserQueryDTO> pageUtil = new PageUtil<>();
+
     public User createUser(User user) {
         user.setUserUuid(IdUtil.simpleUUID());
         userMapper.insert(user);
         return user;
+    }
+
+    public void updateUserByUuid(User user) {
+        QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
+        userQueryWrapper
+                .eq("user_uuid", user.getUserUuid());
+        userMapper.update(user, userQueryWrapper);
     }
 
     public User retrieveUserByUuid(String userUuid) {
@@ -46,10 +59,11 @@ public class UserAccess {
 
     }
 
-    public void updateUserByUuid(User user) {
-        QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
-        userQueryWrapper
-                .eq("user_uuid", user.getUserUuid());
-        userMapper.update(user, userQueryWrapper);
+    public Page<User> retrieveUserList(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
+        Page<User> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
+
+        QueryWrapper<User> userQueryWrapper = pageUtil.retrievePage(pageDTO, userQueryDTO);
+
+        return userMapper.selectPage(page, userQueryWrapper);
     }
 }

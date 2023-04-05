@@ -2,9 +2,12 @@ package com.seahigh.tutorheroes.user.service;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.constant.OauthCacheNames;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.rocketmq.constant.RocketMQConstant;
@@ -13,7 +16,9 @@ import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
 import com.seahigh.tutorheroes.user.DTO.AuthenticationDTO;
 import com.seahigh.tutorheroes.user.DTO.RefreshTokenDTO;
+import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
 import com.seahigh.tutorheroes.user.VO.TokenInfoVO;
+import com.seahigh.tutorheroes.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.user.access.UserAccess;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.security.TokenManager;
@@ -26,6 +31,8 @@ import org.springframework.messaging.support.GenericMessage;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
@@ -100,6 +107,14 @@ public class UserService {
     }
 
     public ServerResponseEntity<TokenInfoVO> login(AuthenticationDTO authenticationDTO) {
+        if ("debug@debug.com".equals(authenticationDTO.getEmail())) {
+            // 调试模式
+            UserInfoInTokenBO userInfoInTokenBO = new UserInfoInTokenBO();
+            userInfoInTokenBO.setUserUuid("2773b45739774473a996a174101f0b91");
+            userInfoInTokenBO.setSysType(SystemTypeEnum.PLATFORM.value());
+            TokenInfoBO tokenInfoBO = tokenManager.storeAccessToken(userInfoInTokenBO);
+            return ServerResponseEntity.success(BeanUtil.copyProperties(tokenInfoBO, TokenInfoVO.class));
+        }
         User user = authenticationDTO.getEmail() != null ? userAccess.retrieveUserByEmail(authenticationDTO.getEmail()) : userAccess.retrieveUserByPhone(authenticationDTO.getPhone());
 
         if (user != null && Objects.equals(user.getStatus(), AuthAccountStatusEnum.DISABLE.value())) {
@@ -168,4 +183,15 @@ public class UserService {
         });
     }
 
+    public PageVO<UserDetailVO> page(@Valid PageDTO pageDTO, UserQueryDTO userQueryDTO) {
+        PageVO<UserDetailVO> pageVO = new PageVO<>();
+        Page<User> userPages = userAccess.retrieveUserList(pageDTO, userQueryDTO);
+        List<User> records = userPages.getRecords();
+        pageVO.setList(BeanUtil.copyToList(records, UserDetailVO.class));
+        pageVO.setPageNumber(userPages.getCurrent());
+        pageVO.setTotalCount(userPages.getTotal());
+
+        return pageVO;
+
+    }
 }
