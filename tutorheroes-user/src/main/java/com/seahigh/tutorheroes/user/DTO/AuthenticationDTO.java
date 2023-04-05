@@ -1,12 +1,9 @@
-package com.seahigh.tutorheroes.user.dto;
+package com.seahigh.tutorheroes.user.DTO;
 
 import javax.validation.constraints.NotNull;
 
 /**
  * 用于登陆传递账号密码
- *
- * @author FrozenWatermelon
- * @date 2020/7/1
  */
 public class AuthenticationDTO {
 	/**

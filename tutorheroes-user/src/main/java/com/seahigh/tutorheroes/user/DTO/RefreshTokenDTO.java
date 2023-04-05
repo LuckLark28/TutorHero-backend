@@ -1,12 +1,9 @@
-package com.seahigh.tutorheroes.user.dto;
+package com.seahigh.tutorheroes.user.DTO;
 
 import javax.validation.constraints.NotBlank;
 
 /**
  * 刷新token
- *
- * @author FrozenWatermelon
- * @date 2020/7/1
  */
 public class RefreshTokenDTO {
 

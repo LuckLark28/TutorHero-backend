@@ -5,10 +5,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.integration.redis.util.RedisLockRegistry;
 
-/**
- * @author FrozenWatermelon
- * @date 2020/12/29
- */
 @Configuration
 public class RedisLockConfiguration {
     @Bean

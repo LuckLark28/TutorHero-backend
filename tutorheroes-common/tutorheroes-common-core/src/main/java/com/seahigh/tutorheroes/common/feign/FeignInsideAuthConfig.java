@@ -7,10 +7,6 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
-/**
- * @author FrozenWatermelon
- * @date 2020/9/10
- */
 @RefreshScope
 @Configuration
 @ConfigurationProperties("feign.inside")

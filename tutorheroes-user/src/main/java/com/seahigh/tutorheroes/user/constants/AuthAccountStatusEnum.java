@@ -2,8 +2,6 @@ package com.seahigh.tutorheroes.user.constants;
 
 /**
  * 统一账户信息状态
- * @author FrozenWatermelon
- * @date 2020/09/22
  */
 public enum AuthAccountStatusEnum {
 

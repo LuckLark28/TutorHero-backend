@@ -1,6 +1,6 @@
 package com.seahigh.tutorheroes.university.model;
 
-import com.seahigh.tutorheroes.common.model.BaseModel;
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
 
 public class UserEduBackground extends BaseModel {
 

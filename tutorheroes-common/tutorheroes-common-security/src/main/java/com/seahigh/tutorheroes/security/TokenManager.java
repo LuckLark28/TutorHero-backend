@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.user.managers;
+package com.seahigh.tutorheroes.security;
 
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
@@ -8,15 +8,11 @@ import cn.hutool.core.util.StrUtil;
 import com.seahigh.tutorheroes.common.cache.constant.CacheNames;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.common.response.ResponseEnum;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.PrincipalUtil;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
-import com.seahigh.tutorheroes.user.vo.TokenInfoVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -28,8 +24,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.TimeUnit;
 
 @Component
 @RefreshScope
@@ -61,7 +55,7 @@ public class TokenManager {
         tokenInfoBO.setUserInfoInToken(userInfoInToken);
         tokenInfoBO.setExpiresIn(getExpiresIn(userInfoInToken.getSysType()));
 
-        String uidToAccessKeyStr = getUidToAccessKey(getApprovalKey(userInfoInToken));
+
         String accessKeyStr = getAccessKey(accessToken);
         String refreshToAccessKeyStr = getRefreshToAccessKey(refreshToken);
 
@@ -71,6 +65,7 @@ public class TokenManager {
         // 新的token数据
         existsAccessTokens.add(accessToken + StrUtil.COLON + refreshToken);
 
+        String uidToAccessKeyStr = getUidToAccessKey(getApprovalKey(userInfoInToken));
         Long size = redisTemplate.opsForSet().size(uidToAccessKeyStr);
         if (size != null && size != 0) {
             List<String> tokenInfoBoList = stringRedisTemplate.opsForSet().pop(uidToAccessKeyStr, size);
@@ -90,8 +85,8 @@ public class TokenManager {
             long expiresIn = tokenInfoBO.getExpiresIn();
 
             byte[] uidKey = uidToAccessKeyStr.getBytes(StandardCharsets.UTF_8);
-            byte[] refreshKey = refreshToAccessKeyStr.getBytes(StandardCharsets.UTF_8);
             byte[] accessKey = accessKeyStr.getBytes(StandardCharsets.UTF_8);
+            byte[] refreshKey = refreshToAccessKeyStr.getBytes(StandardCharsets.UTF_8);
 
             for (String existsAccessToken : existsAccessTokens) {
                 connection.sAdd(uidKey, existsAccessToken.getBytes(StandardCharsets.UTF_8));
@@ -103,7 +98,7 @@ public class TokenManager {
             // 通过refresh_token获取用户的access_token从而刷新token
             connection.setEx(refreshKey, expiresIn, accessToken.getBytes(StandardCharsets.UTF_8));
 
-            // 通过access_token保存用户的租户id，用户id，uid
+            // 通过access_token保存用户的uuid, isTutor, sysType
             connection.setEx(accessKey, expiresIn, Objects.requireNonNull(redisSerializer.serialize(userInfoInToken)));
 
             return null;
@@ -137,28 +132,23 @@ public class TokenManager {
      * @param needDecrypt 是否需要解密
      * @return 用户信息
      */
-    public ServerResponseEntity<UserInfoInTokenBO> getUserInfoByAccessToken(String accessToken, boolean needDecrypt) {
+    public UserInfoInTokenBO getUserInfoByAccessToken(String accessToken, boolean needDecrypt) {
         if (StrUtil.isBlank(accessToken)) {
-            return ServerResponseEntity.showFailMsg("accessToken is blank");
+            return null;
         }
         String realAccessToken;
         if (needDecrypt) {
-            ServerResponseEntity<String> decryptTokenEntity = decryptToken(accessToken);
-            if (!decryptTokenEntity.isSuccess()) {
-                return ServerResponseEntity.transform(decryptTokenEntity);
+            try {
+                realAccessToken = decryptToken(accessToken);
+            } catch (Exception e) {
+                logger.error("解密token失败", e);
+                return null;
             }
-            realAccessToken = decryptTokenEntity.getData();
-        }
-        else {
+        } else {
             realAccessToken = accessToken;
         }
-        UserInfoInTokenBO userInfoInTokenBO = (UserInfoInTokenBO) redisTemplate.opsForValue()
-                .get(getAccessKey(realAccessToken));
 
-        if (userInfoInTokenBO == null) {
-            return ServerResponseEntity.showFailMsg("accessToken 已过期");
-        }
-        return ServerResponseEntity.success(userInfoInTokenBO);
+        return (UserInfoInTokenBO) redisTemplate.opsForValue().get(getAccessKey(realAccessToken));
     }
 
     /**
@@ -166,43 +156,44 @@ public class TokenManager {
      * @param refreshToken
      * @return
      */
-    public ServerResponseEntity<TokenInfoBO> refreshToken(String refreshToken) {
+    public TokenInfoBO refreshToken(String refreshToken) {
         if (StrUtil.isBlank(refreshToken)) {
-            return ServerResponseEntity.showFailMsg("refreshToken is blank");
+            return null;
         }
-        ServerResponseEntity<String> decryptTokenEntity = decryptToken(refreshToken);
-        if (!decryptTokenEntity.isSuccess()) {
-            return ServerResponseEntity.transform(decryptTokenEntity);
+        String accessToken;
+        String decryptToken;
+        try {
+            decryptToken = decryptToken(refreshToken);
+            accessToken = stringRedisTemplate.opsForValue().get(getRefreshToAccessKey(decryptToken));
+
+        } catch (Exception e) {
+            logger.error("解密token失败", e);
+            return null;
         }
-        String realRefreshToken = decryptTokenEntity.getData();
-        String accessToken = stringRedisTemplate.opsForValue().get(getRefreshToAccessKey(realRefreshToken));
 
         if (StrUtil.isBlank(accessToken)) {
-            return ServerResponseEntity.showFailMsg("refreshToken 已过期");
+            return null;
         }
-        ServerResponseEntity<UserInfoInTokenBO> userInfoByAccessTokenEntity = getUserInfoByAccessToken(accessToken,
-                false);
+        UserInfoInTokenBO userInfoByAccessToken = getUserInfoByAccessToken(accessToken, false);
 
-        if (!userInfoByAccessTokenEntity.isSuccess()) {
-            return ServerResponseEntity.showFailMsg("refreshToken 已过期");
+        if (userInfoByAccessToken == null) {
+            return null;
         }
 
-        UserInfoInTokenBO userInfoInTokenBO = userInfoByAccessTokenEntity.getData();
         // 删除旧的refresh_token
-        stringRedisTemplate.delete(getRefreshToAccessKey(realRefreshToken));
+        stringRedisTemplate.delete(getRefreshToAccessKey(decryptToken));
         // 删除旧的access_token
         stringRedisTemplate.delete(getAccessKey(accessToken));
         // 保存一份新的token
-        TokenInfoBO tokenInfoBO = storeAccessToken(userInfoInTokenBO);
 
-        return ServerResponseEntity.success(tokenInfoBO);
+        return storeAccessToken(userInfoByAccessToken);
     }
 
     /**
      * 删除全部的token
      */
-    public void deleteAllToken(String appId, String userUuid) {
-        String uidKey = getUidToAccessKey(getApprovalKey(appId, userUuid));
+    public void deleteAllToken(String sysType, String userUuid) {
+        String uidKey = getUidToAccessKey(getApprovalKey(sysType, userUuid));
         Long size = redisTemplate.opsForSet().size(uidKey);
         if (size == null || size == 0) {
             return;
@@ -228,15 +219,15 @@ public class TokenManager {
         return getApprovalKey(userInfoInToken.getSysType().toString(), userInfoInToken.getUserUuid());
     }
 
-    private static String getApprovalKey(String appId, String uuid) {
-        return uuid == null?  appId : appId + StrUtil.COLON + uuid;
+    private static String getApprovalKey(String sysType, String uuid) {
+        return uuid == null?  sysType : sysType + StrUtil.COLON + uuid;
     }
 
     private String encryptToken(String accessToken,Integer sysType) {
         return Base64.encode(accessToken + System.currentTimeMillis() + sysType);
     }
 
-    private ServerResponseEntity<String> decryptToken(String data) {
+    private String decryptToken(String data) throws TutorHeroesException {
         String decryptStr;
         String decryptToken;
         try {
@@ -250,19 +241,18 @@ public class TokenManager {
             int expiresIn = getExpiresIn(sysType);
             long second = 1000L;
             if (System.currentTimeMillis() - createTokenTime > expiresIn * second) {
-                return ServerResponseEntity.showFailMsg("token 格式有误");
+                throw new TutorHeroesException("token 格式有误");
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             logger.error(e.getMessage());
-            return ServerResponseEntity.showFailMsg("token 格式有误");
+            throw new TutorHeroesException("token 格式有误");
         }
 
         // 防止解密后的token是脚本，从而对redis进行攻击，uuid只能是数字和小写字母
         if (!PrincipalUtil.isSimpleChar(decryptToken)) {
-            return ServerResponseEntity.showFailMsg("token 格式有误");
+            throw new TutorHeroesException("token 格式有误");
         }
-        return ServerResponseEntity.success(decryptToken);
+        return decryptToken;
     }
 
     public String getAccessKey(String accessToken) {
@@ -277,34 +267,24 @@ public class TokenManager {
         return CacheNames.REFRESH_TO_ACCESS + refreshToken;
     }
 
-    public TokenInfoVO storeAndGetVo(UserInfoInTokenBO userInfoInToken) {
-        TokenInfoBO tokenInfoBO = storeAccessToken(userInfoInToken);
-
-        TokenInfoVO tokenInfoVO = new TokenInfoVO();
-        tokenInfoVO.setAccessToken(tokenInfoBO.getAccessToken());
-        tokenInfoVO.setRefreshToken(tokenInfoBO.getRefreshToken());
-        tokenInfoVO.setExpiresIn(tokenInfoBO.getExpiresIn());
-        return tokenInfoVO;
-    }
-
-    public void updateUserInfoByUserUuidAndAppId(String userUuid, String appId, UserInfoInTokenBO userInfoInTokenBO) {
-        if (userInfoInTokenBO == null) {
-            return;
-        }
-        String uidKey = getUidToAccessKey(getApprovalKey(appId, userUuid));
-        Set<String> tokenInfoBoList = stringRedisTemplate.opsForSet().members(uidKey);
-        if (tokenInfoBoList == null || tokenInfoBoList.size() == 0) {
-            throw new TutorHeroesException(ResponseEnum.UNAUTHORIZED);
-        }
-        for (String accessTokenWithRefreshToken : tokenInfoBoList) {
-            String[] accessTokenWithRefreshTokenArr = accessTokenWithRefreshToken.split(StrUtil.COLON);
-            String accessKey = this.getAccessKey(accessTokenWithRefreshTokenArr[0]);
-            UserInfoInTokenBO oldUserInfoInTokenBO = (UserInfoInTokenBO) redisTemplate.opsForValue().get(accessKey);
-            if (oldUserInfoInTokenBO == null) {
-                continue;
-            }
-            BeanUtils.copyProperties(userInfoInTokenBO, oldUserInfoInTokenBO);
-            redisTemplate.opsForValue().set(accessKey, Objects.requireNonNull(userInfoInTokenBO),getExpiresIn(userInfoInTokenBO.getSysType()), TimeUnit.SECONDS);
-        }
-    }
+//    public void updateUserInfoByUserUuidAndAppId(String userUuid, String appId, UserInfoInTokenBO userInfoInTokenBO) {
+//        if (userInfoInTokenBO == null) {
+//            return;
+//        }
+//        String uidKey = getUidToAccessKey(getApprovalKey(appId, userUuid));
+//        Set<String> tokenInfoBoList = stringRedisTemplate.opsForSet().members(uidKey);
+//        if (tokenInfoBoList == null || tokenInfoBoList.size() == 0) {
+//            throw new TutorHeroesException(ResponseEnum.UNAUTHORIZED);
+//        }
+//        for (String accessTokenWithRefreshToken : tokenInfoBoList) {
+//            String[] accessTokenWithRefreshTokenArr = accessTokenWithRefreshToken.split(StrUtil.COLON);
+//            String accessKey = this.getAccessKey(accessTokenWithRefreshTokenArr[0]);
+//            UserInfoInTokenBO oldUserInfoInTokenBO = (UserInfoInTokenBO) redisTemplate.opsForValue().get(accessKey);
+//            if (oldUserInfoInTokenBO == null) {
+//                continue;
+//            }
+//            BeanUtils.copyProperties(userInfoInTokenBO, oldUserInfoInTokenBO);
+//            redisTemplate.opsForValue().set(accessKey, Objects.requireNonNull(userInfoInTokenBO),getExpiresIn(userInfoInTokenBO.getSysType()), TimeUnit.SECONDS);
+//        }
+//    }
 }

@@ -1,4 +1,7 @@
-package com.seahigh.tutorheroes.common.model;
+package com.seahigh.tutorheroes.common.database.model;
+
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -15,11 +18,13 @@ public class BaseModel implements Serializable {
     /**
      * 创建时间戳
      */
-    protected Long timeCreated = new Date().getTime();
+    @TableField(fill = FieldFill.INSERT)
+    protected Long timeCreated;
 
     /**
      * 更新时间戳
      */
+    @TableField(fill = FieldFill.UPDATE)
     protected Long timeUpdated;
 
     /**

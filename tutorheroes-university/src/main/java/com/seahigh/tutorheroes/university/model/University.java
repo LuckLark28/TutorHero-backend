@@ -1,6 +1,6 @@
 package com.seahigh.tutorheroes.university.model;
 
-import com.seahigh.tutorheroes.common.model.BaseModel;
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
 
 public class University extends BaseModel {
 
@@ -13,6 +13,11 @@ public class University extends BaseModel {
      * 英文 学校名称
      */
     private String englishName;
+
+    /**
+     * 学校缩写
+     */
+    private String abbreviation;
 
     /**
      * 学校官网

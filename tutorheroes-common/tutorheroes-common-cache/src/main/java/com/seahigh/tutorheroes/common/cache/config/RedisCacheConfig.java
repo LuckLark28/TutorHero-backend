@@ -29,10 +29,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * @author FrozenWatermelon
- * @date 2020/7/4
- */
 @EnableCaching
 @Configuration
 public class RedisCacheConfig {

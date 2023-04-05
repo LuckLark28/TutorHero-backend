@@ -2,10 +2,6 @@ package com.seahigh.tutorheroes.common.exception;
 
 import com.seahigh.tutorheroes.common.response.ResponseEnum;
 
-/**
- * @author FrozenWatermelon
- * @date 2020/7/11
- */
 public class TutorHeroesException extends RuntimeException {
 
 	private static final long serialVersionUID = 1L;

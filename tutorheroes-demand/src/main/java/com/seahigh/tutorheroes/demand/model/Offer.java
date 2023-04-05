@@ -1,6 +1,6 @@
 package com.seahigh.tutorheroes.demand.model;
 
-import com.seahigh.tutorheroes.common.model.BaseModel;
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
 
 public class Offer extends BaseModel {
 

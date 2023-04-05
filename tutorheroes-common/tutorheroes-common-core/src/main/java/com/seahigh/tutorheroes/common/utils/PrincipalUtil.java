@@ -7,8 +7,6 @@ import java.util.regex.Pattern;
 
 /**
  * 正则表达式工具
- *
- * @author FrozenWatermelon
  */
 public class PrincipalUtil {
 

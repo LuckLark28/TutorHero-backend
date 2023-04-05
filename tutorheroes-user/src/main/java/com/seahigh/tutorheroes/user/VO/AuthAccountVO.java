@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.user.vo;
+package com.seahigh.tutorheroes.user.VO;
 
 public class AuthAccountVO {
     /**

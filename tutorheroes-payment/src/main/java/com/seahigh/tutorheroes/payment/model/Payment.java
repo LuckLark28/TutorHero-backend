@@ -1,6 +1,6 @@
 package com.seahigh.tutorheroes.payment.model;
 
-import com.seahigh.tutorheroes.common.model.BaseModel;
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
 
 import java.io.Serializable;
 import java.util.Date;

@@ -1,17 +1,12 @@
 package com.seahigh.tutorheroes.tutor.model;
 
-import com.seahigh.tutorheroes.common.model.BaseModel;
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
 
 public class Tutor extends BaseModel {
     /**
-     * id
+     * 其实就是 userUuid, 跟 user 表唯一映射
      */
-    private Long id;
-
-    /**
-     * 用户uuid, 每个 tutor 前提也是一个普通用户
-     */
-    private String userUuid;
+    private String tutorUuid;
 
     /**
      * 个人详情

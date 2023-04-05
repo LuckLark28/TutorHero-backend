@@ -1,9 +1,5 @@
 package com.seahigh.tutorheroes.common.response;
 
-/**
- * @author FrozenWatermelon
- * @date 2020/7/9
- */
 public enum ResponseEnum {
 
 	/**
@@ -58,16 +54,6 @@ public enum ResponseEnum {
 	DATA_INCOMPLETE("A00010", "数据不完整"),
 
 	/**
-	 * 01开头代表商品
-	 */
-	SPU_NOT_EXIST("A01000", "spu not exist"),
-
-	/**
-	 * 02开头代表购物车
-	 */
-	SHOP_CART_NOT_EXIST("A02000", "shop cart not exist"),
-
-	/**
 	 * 03开头代表订单
 	 */
 	ORDER_NOT_EXIST("A03000", "order not exist"),
@@ -93,11 +79,6 @@ public enum ResponseEnum {
 	 * 订单未发货，无法确认收货
 	 */
 	ORDER_NO_DELIVERY("A03008", "order no delivery"),
-
-	/**
-	 * 库存不足，body会具体返回那个skuid的库存不足
-	 */
-	NOT_STOCK("A03010", "not stock"),
 
 	/**
 	 * 订单未完成或未关闭，无法删除订单

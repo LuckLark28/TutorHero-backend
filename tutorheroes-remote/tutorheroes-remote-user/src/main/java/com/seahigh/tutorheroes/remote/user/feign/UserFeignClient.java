@@ -11,9 +11,8 @@ import java.util.List;
 
 /**
  * 用户信息feign连接
- * @date 2020/12/07
  */
-@FeignClient(value = "mall4cloud-user",contextId = "user")
+@FeignClient(value = "tutorheroes-user",contextId = "user")
 public interface UserFeignClient {
 
     /**

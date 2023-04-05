@@ -9,10 +9,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 
-/**
- * @author FrozenWatermelon
- * @date 2021/3/30
- */
 @RefreshScope
 @Configuration
 public class RocketMqConfig {
