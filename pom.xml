@@ -46,7 +46,7 @@
         <mybatis-plus-boot-starter.version>3.5.2</mybatis-plus-boot-starter.version>
         <pagehelper-spring-boot-starter.version>1.4.3</pagehelper-spring-boot-starter.version>
         <orika.version>1.5.4</orika.version>
-        <jsoup.version>1.13.1</jsoup.version>
+        <jsoup.version>1.15.3</jsoup.version>
         <elasticsearch.version>7.17.5</elasticsearch.version>
         <minio.version>8.2.2</minio.version>
         <rocketmq-springboot.version>2.2.2</rocketmq-springboot.version>

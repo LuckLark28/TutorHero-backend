@@ -31,17 +31,17 @@
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-common-rocketmq</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-common-cache</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-common-security</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.seahigh.tutorheroes</groupId>
-            <artifactId>tutorheroes-common-rocketmq</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!--注册中心客户端-->
