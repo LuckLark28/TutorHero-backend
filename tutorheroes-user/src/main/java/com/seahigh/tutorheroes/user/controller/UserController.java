@@ -55,4 +55,20 @@ public class UserController {
 
         return ServerResponseEntity.success(userService.page(pageDTO, userQueryDTO));
     }
+
+    @PostMapping("/freeze")
+    public ServerResponseEntity<String> freezeUser(@RequestBody String userUuid) {
+        return userService.freezeUser(userUuid);
+    }
+
+    @PostMapping("/unfreeze")
+    public ServerResponseEntity<String> unfreezeUser(@RequestBody String userUuid) {
+        return userService.unfreezeUser(userUuid);
+    }
+
+    @DeleteMapping
+    public ServerResponseEntity<String> deleteUser(@RequestParam String userUuid) {
+        userService.deleteUser(userUuid);
+        return ServerResponseEntity.success("删除成功");
+    }
 }

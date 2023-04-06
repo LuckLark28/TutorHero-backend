@@ -194,4 +194,44 @@ public class UserService {
         return pageVO;
 
     }
+
+    public ServerResponseEntity<String> freezeUser(String userUuid) {
+        // TODO - 只有平台管理员才能冻结用户, 且不能冻结自己，平台管理员要注意权限
+        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType())) {
+            return ServerResponseEntity.showFailMsg("无权限");
+        }
+
+        User user = new User();
+        user.setUserUuid(userUuid);
+        user.setStatus(AuthAccountStatusEnum.DISABLE.value());
+
+        userAccess.updateUserByUuid(user);
+        return ServerResponseEntity.success("冻结成功");
+
+    }
+
+    public ServerResponseEntity<String> unfreezeUser(String userUuid) {
+        // TODO - 只有平台管理员才能冻结用户, 且不能冻结自己，平台管理员要注意权限
+        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType())) {
+            return ServerResponseEntity.showFailMsg("无权限");
+        }
+        User user = new User();
+        user.setUserUuid(userUuid);
+        user.setStatus(AuthAccountStatusEnum.NORMAL.value());
+
+        userAccess.updateUserByUuid(user);
+
+        return ServerResponseEntity.success("解冻成功");
+    }
+
+    public void deleteUser(String userUuid) {
+        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType()) && !Objects.equals(userUuid, AuthUserContext.get().getUserUuid())) {
+            throw new TutorHeroesException("无权限删除用户");
+        }
+        User user = new User();
+        user.setUserUuid(userUuid);
+        user.setTimeDeleted(System.currentTimeMillis() / 1000);
+
+        userAccess.updateUserByUuid(user);
+    }
 }

@@ -121,6 +121,8 @@ public class TokenManager {
             expiresIn = expiresIn * 24 * 30 * 2;
         } else if (sysType == SystemTypeEnum.MINI_PROGRAM.value()) {
             expiresIn = expiresIn * 24 * 30 * 2;
+        } else {
+            expiresIn = expiresIn * 24 * 2;
         }
 
         return expiresIn;

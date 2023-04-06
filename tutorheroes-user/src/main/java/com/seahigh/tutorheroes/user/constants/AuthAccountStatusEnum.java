@@ -8,7 +8,7 @@ public enum AuthAccountStatusEnum {
 	/**
 	 * 启用
 	 */
-	ENABLE(1),
+	NORMAL(1),
 
 	/**
 	 * 禁用

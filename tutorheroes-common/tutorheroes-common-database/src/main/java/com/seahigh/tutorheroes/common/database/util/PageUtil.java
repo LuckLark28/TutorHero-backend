@@ -1,11 +1,9 @@
 package com.seahigh.tutorheroes.common.database.util;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
-import org.slf4j.Logger;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -15,8 +13,6 @@ import java.util.HashMap;
 public class PageUtil<T extends BaseModel, K> {
 
     private final BaseQueryWrapperFactory<T> queryWrapperFactory = new BaseQueryWrapperFactory<>();
-
-    private final Logger log = org.slf4j.LoggerFactory.getLogger(this.getClass());
 
     public QueryWrapper<T> retrievePage(PageDTO pageDTO, K queryDTO) {
         QueryWrapper<T> userQueryWrapper = queryWrapperFactory.getQueryWrapper();
