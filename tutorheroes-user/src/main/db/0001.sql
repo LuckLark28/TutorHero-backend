@@ -1,5 +1,5 @@
 create table user (
-    id bigint not null auto_increment comment '主键',
+    id bigint not null comment '主键',
     time_created bigint not null default 0 comment '创建时间',
     time_updated bigint not null default 0  comment '更新时间',
     time_deleted bigint not null default 0 comment '删除时间',

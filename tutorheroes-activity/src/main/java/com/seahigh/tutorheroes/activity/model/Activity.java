@@ -1,10 +1,9 @@
 package com.seahigh.tutorheroes.activity.model;
 
 public class Activity {
-    /**
-     * 订单日志 id
+    /*
+     * 订单日志 id, 雪花算法生成
      */
-    private String id;
 
     /**
      * 订单 id
@@ -22,8 +21,18 @@ public class Activity {
     private String content;
 
     /**
+     * 内容的附件, 用逗号分隔，最多 3 个文件
+     */
+    private String attachments;
+
+    /**
      * TODO 重新再看
-     * 日志类型, 1: 订单创建, 2: 订单支付, 3: 交付记录, 4: 视频会议, 5: 订单退款
+     * 日志类型, 1: 订单创建, 2: 订单支付, 3: 交付记录, 4: 视频会议, 5: 订单退款, 6: revision
      */
     private Integer type;
+
+    /**
+     * 发送者的 id
+     */
+    private String messageSenderId;
 }

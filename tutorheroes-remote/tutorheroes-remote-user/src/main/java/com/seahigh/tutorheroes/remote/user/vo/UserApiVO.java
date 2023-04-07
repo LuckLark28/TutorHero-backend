@@ -10,7 +10,7 @@ import com.seahigh.tutorheroes.common.vo.BaseVO;
 public class UserApiVO extends BaseVO {
     private static final long serialVersionUID = 1L;
 
-    private String userUuid;
+    private Long userId;
 
     private String nickName;
 

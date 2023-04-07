@@ -1,11 +1,11 @@
 package com.seahigh.tutorheroes.user.access;
 
-import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
+import com.seahigh.tutorheroes.common.utils.Snowflake;
 import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
 import com.seahigh.tutorheroes.user.access.mapper.UserMapper;
 import com.seahigh.tutorheroes.user.model.User;
@@ -20,12 +20,15 @@ public class UserAccess {
     @Resource
     private UserMapper userMapper;
 
+    @Resource
+    private Snowflake snowflake;
+
     private final BaseQueryWrapperFactory<User> userQueryFactory = new BaseQueryWrapperFactory<>();
 
     private final PageUtil<User, UserQueryDTO> pageUtil = new PageUtil<>();
 
     public User createUser(User user) {
-        user.setUserUuid(IdUtil.simpleUUID());
+        user.setId(snowflake.nextId());
         userMapper.insert(user);
         return user;
     }
@@ -33,7 +36,7 @@ public class UserAccess {
     public void updateUserByUuid(User user) {
         QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
         userQueryWrapper
-                .eq("user_uuid", user.getUserUuid());
+                .eq("user_uuid", user.getId());
         userMapper.update(user, userQueryWrapper);
     }
 

@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.user.VO;
 
+import com.seahigh.tutorheroes.remote.user.vo.UserEducationVO;
 import lombok.Data;
 
 @Data
@@ -20,9 +21,9 @@ public class UserDetailVO {
     private Long timeDeleted;
 
     /**
-     * userUuid
+     * user id
      */
-    private String userUuid;
+    private Long userId;
 
     /**
      * 邮箱
@@ -94,4 +95,9 @@ public class UserDetailVO {
      * 状态,1:正常,0:禁用
      */
     private int status = 1;
+
+    /**
+     * 用户的教育背景
+     */
+    private UserEducationVO[] educationBackground;
 }

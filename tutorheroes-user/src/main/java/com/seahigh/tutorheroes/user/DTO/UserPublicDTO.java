@@ -8,9 +8,9 @@ import lombok.Data;
 @Data
 public class UserPublicDTO {
     /**
-     * userUuid
+     * user id
      */
-    private String userUuid;
+    private Long userId;
 
     /**
      * 昵称

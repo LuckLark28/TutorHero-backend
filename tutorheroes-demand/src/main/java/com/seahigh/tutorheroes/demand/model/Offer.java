@@ -4,20 +4,24 @@ import com.seahigh.tutorheroes.common.database.model.BaseModel;
 
 public class Offer extends BaseModel {
 
-        /**
-        * 报价的 uuid
+        /*
+        * 报价的 id, 雪花算法生成
         */
-        private String offerUuid;
 
         /**
         * 报价的发布者
         */
-        private String userUuid;
+        private String tutorId;
 
         /**
         * 报价的需求
         */
-        private String demandUuid;
+        private Long demandId;
+
+        /**
+         * 对应的 service
+         */
+        private Long serviceId;
 
         /**
         * 报价的价格

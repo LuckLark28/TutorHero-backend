@@ -1,5 +1,8 @@
 package com.seahigh.tutorheroes.university.VO;
 
+import lombok.Data;
+
+@Data
 public class UniversityVO {
     private Long id;
 
@@ -34,9 +37,9 @@ public class UniversityVO {
     private String introduction;
 
     /**
-     * 学校等级
+     * 学校 QS 排名
      */
-    private Integer level;
+    private Integer qsRank;
 
     /**
      * 学校所在城市

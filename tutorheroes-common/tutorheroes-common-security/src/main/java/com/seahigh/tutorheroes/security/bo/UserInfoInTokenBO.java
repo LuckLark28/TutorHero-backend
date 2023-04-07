@@ -4,7 +4,7 @@ public class UserInfoInTokenBO {
     /**
      * 全局唯一 用户 uuid
      */
-    private String userUuid;
+    private Long userId;
 
 
     /**

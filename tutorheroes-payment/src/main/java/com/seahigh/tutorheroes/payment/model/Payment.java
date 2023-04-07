@@ -18,9 +18,9 @@ public class Payment extends BaseModel implements Serializable {
     private Long paymentId;
 
     /**
-     * 用户的uuid
+     * 用户的idd
      */
-    private String userUuid;
+    private Long userId;
 
     /**
      * 本次支付关联的订单号

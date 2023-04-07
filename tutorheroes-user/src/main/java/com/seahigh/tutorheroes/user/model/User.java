@@ -2,13 +2,15 @@ package com.seahigh.tutorheroes.user.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 public class User extends BaseModel {
     /**
-     * userUuid
+     * 雪花算法生成 id
      */
-    private String userUuid;
+    private Long id;
 
     /**
      * 邮箱
@@ -55,6 +57,12 @@ public class User extends BaseModel {
      * 姓名
      */
     private String name;
+
+    /**
+     * 所在国家
+     */
+    private String country;
+
 
     /**
      * 邀请码

@@ -6,7 +6,7 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
 import com.seahigh.tutorheroes.user.VO.UserDetailVO;
-import com.seahigh.tutorheroes.user.VO.UserPublicVO;
+import com.seahigh.tutorheroes.remote.user.vo.UserPublicVO;
 import com.seahigh.tutorheroes.user.model.User;
 import com.seahigh.tutorheroes.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;

@@ -4,7 +4,7 @@ public class AuthAccountVO {
     /**
      * 用户唯一id
      */
-    private String userUuid;
+    private Long userId;
 
     private String username;
 
