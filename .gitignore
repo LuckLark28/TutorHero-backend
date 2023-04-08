@@ -43,4 +43,4 @@ build/
 ### Mac OS ###
 **/.DS_Store
 
-doc
+**/tutorheroes-docker/**

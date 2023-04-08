@@ -194,8 +194,8 @@ public class TokenManager {
     /**
      * 删除全部的token
      */
-    public void deleteAllToken(String sysType, String userUuid) {
-        String uidKey = getUidToAccessKey(getApprovalKey(sysType, userUuid));
+    public void deleteAllToken(String sysType, Long userId) {
+        String uidKey = getUidToAccessKey(getApprovalKey(sysType, userId));
         Long size = redisTemplate.opsForSet().size(uidKey);
         if (size == null || size == 0) {
             return;
@@ -218,11 +218,11 @@ public class TokenManager {
     }
 
     private static String getApprovalKey(UserInfoInTokenBO userInfoInToken) {
-        return getApprovalKey(userInfoInToken.getSysType().toString(), userInfoInToken.getUserUuid());
+        return getApprovalKey(userInfoInToken.getSysType().toString(), userInfoInToken.getId());
     }
 
-    private static String getApprovalKey(String sysType, String uuid) {
-        return uuid == null?  sysType : sysType + StrUtil.COLON + uuid;
+    private static String getApprovalKey(String sysType, Long userId) {
+        return userId == null?  sysType : sysType + StrUtil.COLON + userId;
     }
 
     private String encryptToken(String accessToken,Integer sysType) {

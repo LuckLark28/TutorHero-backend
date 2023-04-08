@@ -98,8 +98,7 @@ public class AuthFilter implements Filter {
 			AuthUserContext.set(userInfoInTokenBO);
 
 			chain.doFilter(req, resp);
-		}
-		finally {
+		} finally {
 			AuthUserContext.clean();
 		}
 

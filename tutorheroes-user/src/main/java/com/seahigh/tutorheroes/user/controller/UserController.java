@@ -4,7 +4,11 @@ import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.security.AuthUserContext;
+import com.seahigh.tutorheroes.user.DTO.AuthenticationDTO;
+import com.seahigh.tutorheroes.user.DTO.NotificationSettingDTO;
 import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
+import com.seahigh.tutorheroes.user.VO.NotificationSettingVO;
 import com.seahigh.tutorheroes.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.vo.UserPublicVO;
 import com.seahigh.tutorheroes.user.model.User;
@@ -31,15 +35,16 @@ public class UserController {
 
     // 获取 user 信息
     @GetMapping()
-    public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserUuid(@RequestParam String userUuid) {
-        User user = userService.getUserByUserUuid(userUuid);
+    public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserUuid(@RequestParam(required = false) Long userId) {
+        User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
+        log.info(String.valueOf(AuthUserContext.get().getId()));
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
     }
 
     @GetMapping("/detail")
-    public ServerResponseEntity<User> getUserByUserUuid(@RequestParam String userUuid) {
-        User user = userService.getUserByUserUuid(userUuid);
-        return ServerResponseEntity.success(user);
+    public ServerResponseEntity<UserDetailVO> getUserByUserUuid(@RequestParam(required = false) Long userId) {
+        User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
+        return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserDetailVO.class));
     }
 
     @PutMapping
@@ -57,18 +62,35 @@ public class UserController {
     }
 
     @PostMapping("/freeze")
-    public ServerResponseEntity<String> freezeUser(@RequestBody String userUuid) {
-        return userService.freezeUser(userUuid);
+    public ServerResponseEntity<String> freezeUser(@RequestBody Long userId) {
+        return userService.freezeUser(userId);
     }
 
     @PostMapping("/unfreeze")
-    public ServerResponseEntity<String> unfreezeUser(@RequestBody String userUuid) {
-        return userService.unfreezeUser(userUuid);
+    public ServerResponseEntity<String> unfreezeUser(@RequestBody Long userId) {
+        return userService.unfreezeUser(userId);
     }
 
     @DeleteMapping
-    public ServerResponseEntity<String> deleteUser(@RequestParam String userUuid) {
-        userService.deleteUser(userUuid);
-        return ServerResponseEntity.success("删除成功");
+    public ServerResponseEntity<String> deleteUser(@RequestParam(required = false) String id, @RequestParam String leaveReasonSelect, @RequestParam String leaveReason) {
+        Long userId = id == null ? AuthUserContext.get().getId() : Long.parseLong(id);
+        userService.userWriteOff(userId, leaveReasonSelect, leaveReason);
+        return ServerResponseEntity.success("注销成功");
+    }
+
+    @PutMapping("/email")
+    public ServerResponseEntity<String> updateEmail(@RequestBody AuthenticationDTO authenticationDTO) {
+        return userService.updateEmail(authenticationDTO.getEmail(), authenticationDTO.getVerificationCode());
+    }
+
+    @GetMapping("/notification-setting")
+    public ServerResponseEntity<NotificationSettingVO> getNotificationSetting(@RequestParam(required = false) String userId) {
+        Long userIdParam = userId == null ? AuthUserContext.get().getId() : Long.parseLong(userId);
+        return userService.getNotificationSetting(userIdParam);
+    }
+
+    @PutMapping("/notification-setting")
+    public ServerResponseEntity<String> updateNotificationSetting(@RequestBody NotificationSettingDTO notificationSettingDTO) {
+        return userService.updateNotificationSetting(notificationSettingDTO);
     }
 }

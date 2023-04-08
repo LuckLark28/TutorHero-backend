@@ -14,7 +14,7 @@ public class UserPublicVO {
     /**
      * userId
      */
-    private Long userId;
+    private Long id;
 
     /**
      * 昵称
@@ -30,5 +30,10 @@ public class UserPublicVO {
      * 所在国家
      */
     private String country;
+
+    /**
+     * 是否是 tutor
+     */
+    private Boolean isTutor;
 
 }

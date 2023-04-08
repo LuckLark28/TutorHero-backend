@@ -23,7 +23,7 @@ public class UserDetailVO {
     /**
      * user id
      */
-    private Long userId;
+    private Long id;
 
     /**
      * 邮箱

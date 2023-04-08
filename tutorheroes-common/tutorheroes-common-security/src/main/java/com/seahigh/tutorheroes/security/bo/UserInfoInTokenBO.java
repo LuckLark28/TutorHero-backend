@@ -1,10 +1,13 @@
 package com.seahigh.tutorheroes.security.bo;
 
+import lombok.Data;
+
+@Data
 public class UserInfoInTokenBO {
     /**
      * 全局唯一 用户 uuid
      */
-    private Long userId;
+    private Long id;
 
 
     /**
@@ -18,36 +21,4 @@ public class UserInfoInTokenBO {
      */
     private Integer sysType;
 
-    public String getUserUuid() {
-        return userUuid;
-    }
-
-    public void setUserUuid(String userUuid) {
-        this.userUuid = userUuid;
-    }
-
-    public boolean isTutor() {
-        return isTutor;
-    }
-
-    public void setTutor(boolean tutor) {
-        isTutor = tutor;
-    }
-
-    public Integer getSysType() {
-        return sysType;
-    }
-
-    public void setSysType(Integer sysType) {
-        this.sysType = sysType;
-    }
-
-    @Override
-    public String toString() {
-        return "UserInfoInTokenBO{" +
-                "userUuid='" + userUuid + '\'' +
-                ", isTutor=" + isTutor +
-                ", sysType=" + sysType +
-                '}';
-    }
 }

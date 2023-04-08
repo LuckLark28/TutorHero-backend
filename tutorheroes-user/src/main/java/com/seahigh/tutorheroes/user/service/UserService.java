@@ -1,7 +1,6 @@
 package com.seahigh.tutorheroes.user.service;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.constant.OauthCacheNames;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
@@ -15,13 +14,18 @@ import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
 import com.seahigh.tutorheroes.user.DTO.AuthenticationDTO;
+import com.seahigh.tutorheroes.user.DTO.NotificationSettingDTO;
 import com.seahigh.tutorheroes.user.DTO.RefreshTokenDTO;
 import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
+import com.seahigh.tutorheroes.user.VO.NotificationSettingVO;
 import com.seahigh.tutorheroes.user.VO.TokenInfoVO;
 import com.seahigh.tutorheroes.user.VO.UserDetailVO;
+import com.seahigh.tutorheroes.user.access.NotificationSettingAccess;
 import com.seahigh.tutorheroes.user.access.UserAccess;
+import com.seahigh.tutorheroes.user.access.UserWriteOffLogAccess;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.security.TokenManager;
+import com.seahigh.tutorheroes.user.model.NotificationSetting;
 import com.seahigh.tutorheroes.user.model.User;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.SendCallback;
@@ -29,6 +33,7 @@ import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.messaging.support.GenericMessage;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
@@ -49,16 +54,16 @@ public class UserService {
     private UserAccess userAccess;
 
     @Resource
+    private NotificationSettingAccess notificationSettingAccess;
+
+    @Resource
+    private UserWriteOffLogAccess userWriteOffLogAccess;
+
+    @Resource
     private RocketMQTemplate verificationNotifyTemplate;
 
-    public User createUser(User user) {
-        user.setUserUuid(IdUtil.simpleUUID());
-        userAccess.createUser(user);
-        return user;
-    }
-
-    public User getUserByUserUuid(String userUuid) {
-        return userAccess.retrieveUserByUuid(userUuid);
+    public User getUserByUserId(Long userId) {
+        return userAccess.retrieveUserById(userId);
     }
 
     public User getUserByEmail(String email) {
@@ -71,10 +76,10 @@ public class UserService {
 
     public void updateUser(User user) {
         // TODO 暂时后台管理员没有权限设置，所有人都可以修改
-        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType()) && !Objects.equals(user.getUserUuid(), AuthUserContext.get().getUserUuid())) {
+        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType()) && !Objects.equals(user.getId(), AuthUserContext.get().getId())) {
             throw new TutorHeroesException("无权限修改用户信息");
         }
-        userAccess.updateUserByUuid(user);
+        userAccess.updateUserById(user);
     }
 
     public ServerResponseEntity<String> sendEmailVerificationCode(String email) {
@@ -88,7 +93,7 @@ public class UserService {
 
         _asyncSendEmailVerificationCode(email, code);
 
-        return ServerResponseEntity.success(code);
+        return ServerResponseEntity.success("验证码发送成功");
     }
 
     public ServerResponseEntity<String> sendPhoneVerificationCode(String phone) {
@@ -110,7 +115,7 @@ public class UserService {
         if ("debug@debug.com".equals(authenticationDTO.getEmail())) {
             // 调试模式
             UserInfoInTokenBO userInfoInTokenBO = new UserInfoInTokenBO();
-            userInfoInTokenBO.setUserUuid("2773b45739774473a996a174101f0b91");
+            userInfoInTokenBO.setId(1644496269906939904L);
             userInfoInTokenBO.setSysType(SystemTypeEnum.PLATFORM.value());
             TokenInfoBO tokenInfoBO = tokenManager.storeAccessToken(userInfoInTokenBO);
             return ServerResponseEntity.success(BeanUtil.copyProperties(tokenInfoBO, TokenInfoVO.class));
@@ -130,8 +135,9 @@ public class UserService {
 
         if (user == null) {
             // 用户不存在，创建用户
+            user = _createNewUser(BeanUtil.copyProperties(authenticationDTO, User.class));
             User newUser = BeanUtil.copyProperties(authenticationDTO, User.class);
-            user = userAccess.createUser(newUser);
+
         }
 
         UserInfoInTokenBO userInfoInTokenBO = BeanUtil.copyProperties(user, UserInfoInTokenBO.class);
@@ -140,13 +146,23 @@ public class UserService {
         TokenInfoBO tokenInfoBO = tokenManager.storeAccessToken(userInfoInTokenBO);
         TokenInfoVO tokenInfoVO = BeanUtil.copyProperties(tokenInfoBO, TokenInfoVO.class);
 
+        // 登陆成功后让验证码失效
+        RedisUtil.del(verificationCodeKey);
+
         return ServerResponseEntity.success(tokenInfoVO);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    protected User _createNewUser(User newUser) {
+        User user = userAccess.createUser(newUser);
+        notificationSettingAccess.insertNotificationSetting(user.getId());
+        return user;
     }
 
     public ServerResponseEntity<TokenInfoVO> logout() {
         UserInfoInTokenBO userInfoInToken = AuthUserContext.get();
         // 删除该用户在该系统的token
-        tokenManager.deleteAllToken(userInfoInToken.getSysType().toString(), userInfoInToken.getUserUuid());
+        tokenManager.deleteAllToken(userInfoInToken.getSysType().toString(), userInfoInToken.getId());
         return ServerResponseEntity.success();
     }
 
@@ -195,43 +211,96 @@ public class UserService {
 
     }
 
-    public ServerResponseEntity<String> freezeUser(String userUuid) {
+    public ServerResponseEntity<String> freezeUser(Long userId) {
         // TODO - 只有平台管理员才能冻结用户, 且不能冻结自己，平台管理员要注意权限
         if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType())) {
             return ServerResponseEntity.showFailMsg("无权限");
         }
 
         User user = new User();
-        user.setUserUuid(userUuid);
+        user.setId(userId);
         user.setStatus(AuthAccountStatusEnum.DISABLE.value());
 
-        userAccess.updateUserByUuid(user);
+        userAccess.updateUserById(user);
         return ServerResponseEntity.success("冻结成功");
 
     }
 
-    public ServerResponseEntity<String> unfreezeUser(String userUuid) {
+    public ServerResponseEntity<String> unfreezeUser(Long userId) {
         // TODO - 只有平台管理员才能冻结用户, 且不能冻结自己，平台管理员要注意权限
         if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType())) {
             return ServerResponseEntity.showFailMsg("无权限");
         }
         User user = new User();
-        user.setUserUuid(userUuid);
+        user.setId(userId);
         user.setStatus(AuthAccountStatusEnum.NORMAL.value());
 
-        userAccess.updateUserByUuid(user);
+        userAccess.updateUserById(user);
 
         return ServerResponseEntity.success("解冻成功");
     }
 
-    public void deleteUser(String userUuid) {
-        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType()) && !Objects.equals(userUuid, AuthUserContext.get().getUserUuid())) {
+    @Transactional(rollbackFor = Exception.class)
+    public void userWriteOff(Long userId, String leaveReasonSelect, String leaveReason) {
+        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType()) && !Objects.equals(userId, AuthUserContext.get().getId())) {
             throw new TutorHeroesException("无权限删除用户");
         }
         User user = new User();
-        user.setUserUuid(userUuid);
+        user.setId(userId);
         user.setTimeDeleted(System.currentTimeMillis() / 1000);
+        userAccess.updateUserById(user);
 
-        userAccess.updateUserByUuid(user);
+        userWriteOffLogAccess.insertUserWriteOffLog(userId, leaveReasonSelect, leaveReason);
+    }
+
+    public ServerResponseEntity<String> updateEmail(String email, String verificationCode) {
+        String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + email;
+        String code = RedisUtil.get(verificationCodeKey);
+        if (!Objects.equals(verificationCode, code)) {
+            return ServerResponseEntity.showFailMsg("验证码不正确");
+        }
+
+        User user = new User();
+        user.setId(AuthUserContext.get().getId());
+        user.setEmail(email);
+        userAccess.updateUserById(user);
+        return ServerResponseEntity.success("修改成功");
+    }
+
+    public ServerResponseEntity<NotificationSettingVO> getNotificationSetting(Long userIdParam) {
+        NotificationSetting notificationSetting = notificationSettingAccess.retrieveNotificationSetting(userIdParam);
+        return ServerResponseEntity.success(BeanUtil.copyProperties(notificationSetting, NotificationSettingVO.class));
+    }
+
+    public ServerResponseEntity<String> updateNotificationSetting(NotificationSettingDTO notificationSettingDTO) {
+        NotificationSetting notificationSetting = new NotificationSetting();
+        notificationSetting.setId(AuthUserContext.get().getId());
+        switch (notificationSettingDTO.getNotificationField()) {
+            case "chatroomNotification":
+                notificationSetting.setChatroomNotification(notificationSettingDTO.getNotificationValue());
+                break;
+            case "orderActivityNotification":
+                notificationSetting.setOrderActivityNotification(notificationSettingDTO.getNotificationValue());
+                break;
+            case "orderStatusUpdateNotification":
+                notificationSetting.setOrderStatusUpdateNotification(notificationSettingDTO.getNotificationValue());
+                break;
+            case "rateReminderNotification":
+                notificationSetting.setRateReminderNotification(notificationSettingDTO.getNotificationValue());
+                break;
+            case "tutorCommentNotification":
+                notificationSetting.setTutorCommentNotification(notificationSettingDTO.getNotificationValue());
+                break;
+            case "allowRealTimeMessage":
+                notificationSetting.setAllowRealTimeMessage(notificationSettingDTO.getNotificationValue());
+                break;
+            case "allowAudio":
+                notificationSetting.setAllowAudio(notificationSettingDTO.getNotificationValue());
+                break;
+            default:
+                break;
+        }
+        notificationSettingAccess.updateNotificationSetting(notificationSetting);
+        return ServerResponseEntity.success("修改成功");
     }
 }

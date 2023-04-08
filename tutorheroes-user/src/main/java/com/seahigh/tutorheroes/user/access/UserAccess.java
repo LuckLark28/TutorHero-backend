@@ -33,17 +33,17 @@ public class UserAccess {
         return user;
     }
 
-    public void updateUserByUuid(User user) {
+    public void updateUserById(User user) {
         QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
         userQueryWrapper
-                .eq("user_uuid", user.getId());
+                .eq("id", user.getId());
         userMapper.update(user, userQueryWrapper);
     }
 
-    public User retrieveUserByUuid(String userUuid) {
+    public User retrieveUserById(Long userId) {
         QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
         userQueryWrapper
-                .eq("user_uuid", userUuid);
+                .eq("id", userId);
         return userMapper.selectOne(userQueryWrapper);
     }
 
