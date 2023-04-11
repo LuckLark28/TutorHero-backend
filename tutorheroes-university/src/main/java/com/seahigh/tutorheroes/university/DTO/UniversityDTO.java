@@ -1,8 +1,16 @@
 package com.seahigh.tutorheroes.university.DTO;
 
+import lombok.Data;
+
 import javax.validation.constraints.NotNull;
 
+@Data
 public class UniversityDTO {
+    /**
+     * 学校id
+     */
+    private Long id;
+
     /**
      * 中文 学校名称
      */
@@ -21,19 +29,16 @@ public class UniversityDTO {
     /**
      * 学校官网
      */
-    @NotNull(message = "学校官网不能为空")
     private String website;
 
     /**
      * 学校地址
      */
-    @NotNull(message = "学校地址不能为空")
     private String address;
 
     /**
      * 学校logo
      */
-    @NotNull(message = "学校logo不能为空")
     private String logo;
 
     /**
@@ -65,6 +70,5 @@ public class UniversityDTO {
     /**
      * 学校邮箱域名
      */
-    @NotNull(message = "学校邮箱域名不能为空")
     private String emailDomain;
 }

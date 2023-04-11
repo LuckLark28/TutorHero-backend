@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.common.database.mybatis.handler;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,7 @@ public class MetaObjectHandlerConfig implements MetaObjectHandler {
      */
     @Override
     public void insertFill(MetaObject metaObject) {
-        Long now = System.currentTimeMillis() / 1000;
+        Long now = TimeUtils.now();
         setFieldValByName("timeCreated", now, metaObject);
         setFieldValByName("timeUpdated", now, metaObject);
     }
@@ -25,7 +26,7 @@ public class MetaObjectHandlerConfig implements MetaObjectHandler {
      */
     @Override
     public void updateFill(MetaObject metaObject) {
-        Long now = System.currentTimeMillis() / 1000;
+        Long now = TimeUtils.now();
         setFieldValByName("timeUpdated", now, metaObject);
     }
 

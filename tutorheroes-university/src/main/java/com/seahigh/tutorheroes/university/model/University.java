@@ -1,7 +1,10 @@
 package com.seahigh.tutorheroes.university.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
+@Data
 public class University extends BaseModel {
 
     /**
@@ -40,7 +43,7 @@ public class University extends BaseModel {
     private String introduction;
 
     /**
-     * 学校等级
+     * QS 排名
      */
     private Integer level;
 

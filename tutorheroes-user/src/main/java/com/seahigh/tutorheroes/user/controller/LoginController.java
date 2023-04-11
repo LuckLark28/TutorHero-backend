@@ -2,9 +2,9 @@ package com.seahigh.tutorheroes.user.controller;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.PrincipalUtil;
-import com.seahigh.tutorheroes.user.DTO.AuthenticationDTO;
-import com.seahigh.tutorheroes.user.DTO.RefreshTokenDTO;
-import com.seahigh.tutorheroes.user.VO.TokenInfoVO;
+import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
+import com.seahigh.tutorheroes.user.DTO.user.RefreshTokenDTO;
+import com.seahigh.tutorheroes.user.VO.user.TokenInfoVO;
 import com.seahigh.tutorheroes.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -63,8 +63,8 @@ public class LoginController {
      * 登出
      * 点击退出登陆，清除token
      */
-    @PostMapping("/login_out")
-    public ServerResponseEntity<TokenInfoVO> loginOut() {
+    @PostMapping("/logout")
+    public ServerResponseEntity<TokenInfoVO> logOut() {
         return userService.logout();
     }
 

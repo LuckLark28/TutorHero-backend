@@ -1,7 +1,7 @@
 package com.seahigh.tutorheroes.user.access;
 
 import com.seahigh.tutorheroes.user.access.mapper.NotificationSettingMapper;
-import com.seahigh.tutorheroes.user.model.NotificationSetting;
+import com.seahigh.tutorheroes.user.model.user.NotificationSetting;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 

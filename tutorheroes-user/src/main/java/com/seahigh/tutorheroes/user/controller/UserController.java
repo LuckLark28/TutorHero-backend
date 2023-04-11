@@ -5,13 +5,13 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.security.AuthUserContext;
-import com.seahigh.tutorheroes.user.DTO.AuthenticationDTO;
-import com.seahigh.tutorheroes.user.DTO.NotificationSettingDTO;
-import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
-import com.seahigh.tutorheroes.user.VO.NotificationSettingVO;
-import com.seahigh.tutorheroes.user.VO.UserDetailVO;
+import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
+import com.seahigh.tutorheroes.user.DTO.user.NotificationSettingDTO;
+import com.seahigh.tutorheroes.user.DTO.user.UserQueryDTO;
+import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
+import com.seahigh.tutorheroes.user.VO.user.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.vo.UserPublicVO;
-import com.seahigh.tutorheroes.user.model.User;
+import com.seahigh.tutorheroes.user.model.user.User;
 import com.seahigh.tutorheroes.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -40,6 +40,7 @@ public class UserController {
         log.info(String.valueOf(AuthUserContext.get().getId()));
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
     }
+
 
     @GetMapping("/detail")
     public ServerResponseEntity<UserDetailVO> getUserByUserUuid(@RequestParam(required = false) Long userId) {

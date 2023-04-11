@@ -1,10 +1,13 @@
 package com.seahigh.tutorheroes.remote.university.VO;
 
+import lombok.Data;
+
 /**
  * @author wangyonggang
  * @date 2023/4/7
  * @description
  */
+@Data
 public class UniversityBasicInfoVO {
     private Long id;
 

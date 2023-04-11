@@ -1,0 +1,59 @@
+package com.seahigh.tutorheroes.user.access;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.user.access.mapper.TutorEducationMapper;
+import com.seahigh.tutorheroes.user.model.tutor.Tutor;
+import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
+import com.seahigh.tutorheroes.user.model.user.User;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Repository;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * @author wangyonggang
+ * @date 2023/4/10
+ * @description
+ */
+@Slf4j
+@Repository
+public class TutorEducationAccess {
+
+    @Resource
+    TutorEducationMapper tutorEducationMapper;
+
+    private final BaseQueryWrapperFactory<TutorEducation> queryFactory = new BaseQueryWrapperFactory<>();
+
+    public TutorEducation insert(TutorEducation tutorEducation) {
+        tutorEducationMapper.insert(tutorEducation);
+        return tutorEducation;
+    }
+
+    public void deleteTutorEducationById(Long id) {
+        TutorEducation tutorEducation = new TutorEducation();
+        tutorEducation.setTimeDeleted(TimeUtils.now());
+        tutorEducation.setId(id);
+        log.info("deleteUserEducation: {}", tutorEducation);
+        tutorEducationMapper.updateById(tutorEducation);
+    }
+
+    public void updateTutorEducation(TutorEducation tutorEducation) {
+        if (tutorEducation.getId() == null) {
+            throw new RuntimeException("id 不能为空");
+        }
+        tutorEducationMapper.updateById(tutorEducation);
+    }
+
+    public TutorEducation retrieveTutorEducation(Long id) {
+        return tutorEducationMapper.selectById(id);
+    }
+
+    public List<TutorEducation> retrieveTutorEducationByUserId(Long userId) {
+        QueryWrapper<TutorEducation> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("tutor_id", userId);
+        return tutorEducationMapper.selectList(queryWrapper);
+    }
+}

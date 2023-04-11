@@ -10,6 +10,7 @@ import java.io.Serializable;
  * @description
  */
 @Component
+@Deprecated
 public class Snowflake implements Serializable {
     private static final long serialVersionUID = 1L;
     private final long epoch = 1288834974657L; // 2010-11-04 09:42:54.657 GMT

@@ -10,23 +10,24 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.rocketmq.constant.RocketMQConstant;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
-import com.seahigh.tutorheroes.user.DTO.AuthenticationDTO;
-import com.seahigh.tutorheroes.user.DTO.NotificationSettingDTO;
-import com.seahigh.tutorheroes.user.DTO.RefreshTokenDTO;
-import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
-import com.seahigh.tutorheroes.user.VO.NotificationSettingVO;
-import com.seahigh.tutorheroes.user.VO.TokenInfoVO;
-import com.seahigh.tutorheroes.user.VO.UserDetailVO;
+import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
+import com.seahigh.tutorheroes.user.DTO.user.NotificationSettingDTO;
+import com.seahigh.tutorheroes.user.DTO.user.RefreshTokenDTO;
+import com.seahigh.tutorheroes.user.DTO.user.UserQueryDTO;
+import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
+import com.seahigh.tutorheroes.user.VO.user.TokenInfoVO;
+import com.seahigh.tutorheroes.user.VO.user.UserDetailVO;
 import com.seahigh.tutorheroes.user.access.NotificationSettingAccess;
 import com.seahigh.tutorheroes.user.access.UserAccess;
 import com.seahigh.tutorheroes.user.access.UserWriteOffLogAccess;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.security.TokenManager;
-import com.seahigh.tutorheroes.user.model.NotificationSetting;
-import com.seahigh.tutorheroes.user.model.User;
+import com.seahigh.tutorheroes.user.model.user.NotificationSetting;
+import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.apache.rocketmq.client.producer.SendResult;
@@ -201,11 +202,10 @@ public class UserService {
 
     public PageVO<UserDetailVO> page(@Valid PageDTO pageDTO, UserQueryDTO userQueryDTO) {
         PageVO<UserDetailVO> pageVO = new PageVO<>();
-        Page<User> userPages = userAccess.retrieveUserList(pageDTO, userQueryDTO);
+        Page<User> userPages = userAccess.retrieveUserPage(pageDTO, userQueryDTO);
         List<User> records = userPages.getRecords();
+        BeanUtil.copyProperties(userPages, pageVO);
         pageVO.setList(BeanUtil.copyToList(records, UserDetailVO.class));
-        pageVO.setPageNumber(userPages.getCurrent());
-        pageVO.setTotalCount(userPages.getTotal());
 
         return pageVO;
 
@@ -247,7 +247,7 @@ public class UserService {
         }
         User user = new User();
         user.setId(userId);
-        user.setTimeDeleted(System.currentTimeMillis() / 1000);
+        user.setTimeDeleted(TimeUtils.now());
         userAccess.updateUserById(user);
 
         userWriteOffLogAccess.insertUserWriteOffLog(userId, leaveReasonSelect, leaveReason);

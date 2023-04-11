@@ -1,3 +1,5 @@
+create database if not exists `tutorheroes_user` default charset utf8mb4 collate utf8mb4_unicode_ci;
+
 create table user (
     id bigint not null comment '主键',
     time_created bigint not null default 0 comment '创建时间',
@@ -56,3 +58,39 @@ create table notification_setting (
 
     primary key (id)
 ) comment '用户通知设置表';
+
+create table tutor (
+    id bigint not null comment '主键 跟user id 唯一映射',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    name varchar(32) not null default '' comment '导师名称',
+    biography varchar(1024) not null default '' comment '导师简介',
+    ability_code varchar(32) not null default '' comment '导师能力code',
+    languages varchar(64) not null default '' comment '导师会的语言，用逗号分割',
+    level tinyint not null default 0 comment '导师等级',
+    status tinyint not null default 1 comment '导师状态',
+
+    primary key (id)
+
+) comment '导师表';
+
+create table tutor_education (
+    id bigint not null auto_increment comment '主键',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    tutor_id bigint not null comment '导师id',
+    university_id bigint not null comment '学校',
+    degree tinyint not null comment '学历',
+    major varchar(64) not null default '' comment '专业',
+    start_time bigint not null default 0 comment '开始年份',
+    end_time bigint not null default 0 comment '结束年份',
+    certificate VARCHAR(1024) not null default '' comment '证书的链接',
+    verified tinyint not null default 0 comment '是否认证',
+    primary key (id),
+    unique key (tutor_id, university_id, degree)
+) comment '导师学历背景表';
+

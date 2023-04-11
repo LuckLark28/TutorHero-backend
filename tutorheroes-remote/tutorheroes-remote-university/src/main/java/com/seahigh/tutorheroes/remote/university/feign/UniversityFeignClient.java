@@ -1,0 +1,19 @@
+package com.seahigh.tutorheroes.remote.university.feign;
+
+import com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+/**
+ * @author wangyonggang
+ * @date 2023/4/10
+ * @description
+ */
+@FeignClient(value="tutorheroes-university", contextId = "university")
+public interface UniversityFeignClient {
+    @GetMapping(value = "/university/basic-info")
+    ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(@RequestParam("universityId")  Long id);
+}

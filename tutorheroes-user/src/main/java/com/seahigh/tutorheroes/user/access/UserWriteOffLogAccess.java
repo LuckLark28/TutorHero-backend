@@ -1,7 +1,7 @@
 package com.seahigh.tutorheroes.user.access;
 
 import com.seahigh.tutorheroes.user.access.mapper.UserWriteOffLogMapper;
-import com.seahigh.tutorheroes.user.model.UserWriteOffLog;
+import com.seahigh.tutorheroes.user.model.user.UserWriteOffLog;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 

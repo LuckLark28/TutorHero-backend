@@ -4,26 +4,26 @@ import java.util.List;
 
 public class PageVO<T> {
 
-    private Long pageNumber;
+    private Long current;
 
-    private Long totalCount;
+    private Long total;
 
     private List<T> list;
 
-    public Long getPageNumber() {
-        return pageNumber;
+    public Long getCurrent() {
+        return current;
     }
 
-    public void setPageNumber(Long pageNumber) {
-        this.pageNumber = pageNumber;
+    public void setCurrent(Long current) {
+        this.current = current;
     }
 
-    public Long getTotalCount() {
-        return totalCount;
+    public Long getTotal() {
+        return total;
     }
 
-    public void setTotalCount(Long totalCount) {
-        this.totalCount = totalCount;
+    public void setTotal(Long total) {
+        this.total = total;
     }
 
     public List<T> getList() {
@@ -37,8 +37,8 @@ public class PageVO<T> {
     @Override
     public String toString() {
         return "PageVO{" +
-                "pageNumber=" + pageNumber +
-                ", totalCount=" + totalCount +
+                "current=" + current +
+                ", total=" + total +
                 ", list=" + list +
                 '}';
     }

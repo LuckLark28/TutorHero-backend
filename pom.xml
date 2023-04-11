@@ -11,7 +11,6 @@
         <module>tutorheroes-payment</module>
         <module>tutorheroes-common</module>
         <module>tutorheroes-user</module>
-        <module>tutorheroes-tutor</module>
         <module>tutorheroes-service</module>
         <module>tutorheroes-order</module>
         <module>tutorheroes-activity</module>

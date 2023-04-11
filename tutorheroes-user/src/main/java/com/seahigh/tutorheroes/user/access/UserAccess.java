@@ -6,13 +6,14 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.common.utils.Snowflake;
-import com.seahigh.tutorheroes.user.DTO.UserQueryDTO;
+import com.seahigh.tutorheroes.user.DTO.user.UserQueryDTO;
 import com.seahigh.tutorheroes.user.access.mapper.UserMapper;
-import com.seahigh.tutorheroes.user.model.User;
+import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 @Repository
 @Slf4j
@@ -20,15 +21,11 @@ public class UserAccess {
     @Resource
     private UserMapper userMapper;
 
-    @Resource
-    private Snowflake snowflake;
-
     private final BaseQueryWrapperFactory<User> userQueryFactory = new BaseQueryWrapperFactory<>();
 
     private final PageUtil<User, UserQueryDTO> pageUtil = new PageUtil<>();
 
     public User createUser(User user) {
-        user.setId(snowflake.nextId());
         userMapper.insert(user);
         return user;
     }
@@ -47,6 +44,13 @@ public class UserAccess {
         return userMapper.selectOne(userQueryWrapper);
     }
 
+    public List<User> retrieveUsersByIds(List<Long> userIds) {
+        QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
+        userQueryWrapper
+                .in("id", userIds);
+        return userMapper.selectList(userQueryWrapper);
+    }
+
     public User retrieveUserByEmail(String email) {
         QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
         userQueryWrapper
@@ -62,7 +66,7 @@ public class UserAccess {
 
     }
 
-    public Page<User> retrieveUserList(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
+    public Page<User> retrieveUserPage(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
         Page<User> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
 
         QueryWrapper<User> userQueryWrapper = pageUtil.retrievePage(pageDTO, userQueryDTO);
