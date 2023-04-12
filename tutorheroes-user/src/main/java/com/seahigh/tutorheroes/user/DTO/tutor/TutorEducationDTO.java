@@ -19,7 +19,7 @@ public class TutorEducationDTO {
     private Long universityId;
 
     @NotNull(message = "学历不能为空")
-    private String degree;
+    private Integer degree;
 
     @NotNull(message = "专业不能为空")
     private String major;
@@ -34,5 +34,5 @@ public class TutorEducationDTO {
      * 学历证书的图片地址
      */
     @NotNull(message = "学历证书不能为空")
-    private String certificate;
+    private String[] certificate;
 }

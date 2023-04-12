@@ -20,4 +20,9 @@ public class UniversityBasicInfoVO {
      * 英文 学校名称
      */
     private String englishName;
+
+    /**
+     * 缩写
+     */
+    private String abbreviation;
 }

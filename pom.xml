@@ -24,6 +24,7 @@
         <module>tutorheroes-remote/tutorheroes-remote-tutor</module>
         <module>tutorheroes-remote/tutorheroes-remote-service</module>
         <module>tutorheroes-remote/tutorheroes-remote-demand</module>
+        <module>tutorheroes-oss</module>
     </modules>
     <packaging>pom</packaging>
 

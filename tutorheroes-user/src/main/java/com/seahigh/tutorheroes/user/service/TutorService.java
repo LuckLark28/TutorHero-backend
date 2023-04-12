@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.user.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -23,14 +24,12 @@ import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
 import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -138,17 +137,26 @@ public class TutorService {
             tutorEducationDTO.setTutorId(AuthUserContext.get().getId());
         }
 
-        TutorEducation tutorEducation = tutorEducationAccess.insert(BeanUtil.copyProperties(tutorEducationDTO, TutorEducation.class));
-        TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
+        TutorEducation tmpTutorEducation = BeanUtil.copyProperties(tutorEducationDTO, TutorEducation.class);
+        tmpTutorEducation.setCertificate(String.join(",", tutorEducationDTO.getCertificate()));
 
+        // 查看有没有重复的学历
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUniversityAndDegree(tutorEducationDTO.getTutorId(), tutorEducationDTO.getUniversityId(), tutorEducationDTO.getDegree());
+        if (tutorEducations.size() > 0) {
+            return ServerResponseEntity.showFailMsg(StrUtil.format("已经存在{}-{}的学历", tutorEducationDTO.getMajor(), TutorDegreeEnum.getNameByValue(tutorEducationDTO.getDegree())));
+        }
+
+        TutorEducation tutorEducation = tutorEducationAccess.insert(tmpTutorEducation);
+        TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
         // 请求 university 数据
         ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
         log.info(universityBasicInfo.toString());
         if (universityBasicInfo.isSuccess()) {
-            tutorEducationVO.setUniversityBasicInfoVO(universityBasicInfo.getData());
+            tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());
         }
 
         return ServerResponseEntity.success(tutorEducationVO);
+
     }
 
     public ServerResponseEntity<String> deleteTutorEducation(Long tutorEducationId) {
@@ -162,10 +170,22 @@ public class TutorService {
 
     public ServerResponseEntity<List<TutorEducationVO>> getTutorEducationByUserId(Long userId) {
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(userId);
+
+        List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
+
+        // 请求 university 数据
+        ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
+        HashMap<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = new HashMap<>();
+        universityBasicInfoByIds.getData().forEach(e -> {
+            universityBasicInfoVOMap.put(e.getId(), e);
+        });
+
         List<TutorEducationVO> res = new ArrayList<>();
         tutorEducations.forEach(e -> {
             TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(e, TutorEducationVO.class);
-            tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(Integer.parseInt(e.getDegree())));
+            tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(e.getDegree()));
+            tutorEducationVO.setUniversityBasicInfo(universityBasicInfoVOMap.get(e.getUniversityId()));
+            tutorEducationVO.setCertificate(Arrays.asList(e.getCertificate().split(",")));
             res.add(tutorEducationVO);
         });
         return ServerResponseEntity.success(res);

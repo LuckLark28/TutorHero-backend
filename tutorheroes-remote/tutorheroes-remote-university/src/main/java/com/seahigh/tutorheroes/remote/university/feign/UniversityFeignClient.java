@@ -7,6 +7,8 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 /**
  * @author wangyonggang
  * @date 2023/4/10
@@ -16,4 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface UniversityFeignClient {
     @GetMapping(value = "/university/basic-info")
     ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(@RequestParam("universityId")  Long id);
+
+    @GetMapping(value = "/university/list-basic-info-by-ids")
+    ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByIds(@RequestParam("universityIds") List<Long> ids);
 }

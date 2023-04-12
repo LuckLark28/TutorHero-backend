@@ -51,7 +51,7 @@ public class UniversityAccess {
     }
 
     public List<University> retrieveUniversityListByFuzzyName(String name) {
-        return universityMapper.selectList(new QueryWrapper<University>().like("chinese_name", name).or().like("english_name", name));
+        return universityMapper.selectList(new QueryWrapper<University>().like("chinese_name", name).or().like("english_name", name).last("limit 100"));
     }
 
     public void updateUniversity(University university) {
@@ -64,5 +64,9 @@ public class UniversityAccess {
         university.setId(universityId);
         university.setTimeDeleted(System.currentTimeMillis()/1000);
         universityMapper.updateById(university);
+    }
+
+    public List<University> retrieveUniversityByIds(List<Long> universityIds) {
+        return universityMapper.selectBatchIds(universityIds);
     }
 }

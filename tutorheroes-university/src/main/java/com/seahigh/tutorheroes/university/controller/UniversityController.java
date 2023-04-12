@@ -42,6 +42,12 @@ public class UniversityController {
         return universityService.getUniversityBasicInfoList(name);
     }
 
+    @GetMapping("/list-basic-info-by-ids")
+    public ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByIds(@RequestParam List<Long> universityIds) {
+
+        return universityService.getUniversityBasicInfoByIds(universityIds);
+    }
+
     @GetMapping("/page")
     public ServerResponseEntity<PageVO<UniversityBasicInfoVO>> getUniversityInPage(PageDTO pageDTO, UniversityQueryDTO universityQueryDTO) {
 

@@ -3,6 +3,8 @@ package com.seahigh.tutorheroes.user.VO.tutor;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author wangyonggang
  * @date 2023/4/10
@@ -11,12 +13,19 @@ import lombok.Data;
 @Data
 public class TutorEducationVO {
     /**
+     * id
+     */
+    private String id;
+
+    /**
      * user id
      */
-    private Long tutorId;
+    private String tutorId;
+
+    private String universityID;
 
 
-    private UniversityBasicInfoVO universityBasicInfoVO;
+    private UniversityBasicInfoVO universityBasicInfo;
 
     /**
      * 学历
@@ -41,11 +50,11 @@ public class TutorEducationVO {
     /**
      * 学历证书的图片链接
      */
-    private String certificate;
+    private List<String> certificate;
 
     /**
      * 是否被验证通过
      */
-    private Boolean verified;
+    private String verified;
 
 }

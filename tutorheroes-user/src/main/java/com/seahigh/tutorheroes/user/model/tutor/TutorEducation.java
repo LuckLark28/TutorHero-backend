@@ -27,7 +27,7 @@ public class TutorEducation extends BaseModel {
     /**
      * 学历
      */
-    private String degree;
+    private Integer degree;
 
     /**
      * 专业

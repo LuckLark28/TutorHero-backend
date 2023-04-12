@@ -15,7 +15,7 @@ import java.io.IOException;
 @RefreshScope
 public class ImgJsonSerializer extends JsonSerializer<String> {
 
-	@Value("${biz.oss.resources-url}")
+	@Value("${oss.resources-url}")
 	private String imgDomain;
 
 	@Override

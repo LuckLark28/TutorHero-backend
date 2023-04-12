@@ -91,6 +91,5 @@ create table tutor_education (
     certificate VARCHAR(1024) not null default '' comment '证书的链接',
     verified tinyint not null default 0 comment '是否认证',
     primary key (id),
-    unique key (tutor_id, university_id, degree)
 ) comment '导师学历背景表';
 

@@ -7,7 +7,7 @@ package com.seahigh.tutorheroes.user.constants;
  */
 public enum TutorEducationStatusEnum {
     WAIT_FOR_VERIFY(0, "待审核"),
-    VERIFY_SUCCESS(1, "验证通过"),
+    VERIFY_SUCCESS(1, "已验证"),
     VERIFY_FAIL(2, "验证驳回");
 
     private Integer value;
