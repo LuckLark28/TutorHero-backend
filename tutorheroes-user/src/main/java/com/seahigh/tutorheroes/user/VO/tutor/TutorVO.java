@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.user.VO.tutor;
 
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.user.vo.UserEducationVO;
 import lombok.Data;
 
@@ -28,14 +29,14 @@ public class TutorVO {
     private String[] languages;
     private String level;
 
-    /**
-     * 这些字段由 abilityCode 解析得到
-     */
-    private List<String> abilities;
-
     private List<UserEducationVO> educationBackground;
 
     private Long rateCount;
 
     private Float averageRate;
+
+    /**
+     * 擅长的课程类别，本质是 CourseCategory 的 id
+     */
+    private CourseCategoryVO[] abilities;
 }

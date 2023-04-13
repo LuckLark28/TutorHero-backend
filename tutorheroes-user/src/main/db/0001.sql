@@ -90,6 +90,17 @@ create table tutor_education (
     end_time bigint not null default 0 comment '结束年份',
     certificate VARCHAR(1024) not null default '' comment '证书的链接',
     verified tinyint not null default 0 comment '是否认证',
-    primary key (id),
+    primary key (id)
 ) comment '导师学历背景表';
 
+
+create table tutor_ability_map (
+    id bigint not null auto_increment comment '主键',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    tutor_id bigint not null comment '导师id',
+    course_category_id varchar(32) not null default '' comment '课程分类id',
+    primary key (id)
+) comment '导师能力表';

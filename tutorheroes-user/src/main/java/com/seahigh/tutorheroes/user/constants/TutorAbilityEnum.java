@@ -7,7 +7,7 @@ package com.seahigh.tutorheroes.user.constants;
  */
 public enum TutorAbilityEnum {
     /**
-     * 文书类
+     * 商科
      */
     BUSINESS("商科", 1),
 

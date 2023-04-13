@@ -2,6 +2,7 @@ package com.seahigh.tutorheroes.user.controller;
 
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
@@ -33,19 +34,27 @@ public class TutorController {
         return tutorService.getTutorsInPage(pageDTO, tutorQueryDTO);
     }
 
-    @PostMapping("/become-tutor-step-one")
-    public ServerResponseEntity<TutorVO> becomeTutorStepOne(@RequestBody TutorDTO tutorDTO) {
-        return tutorService.becomeTutorStepOne(tutorDTO);
+    @PostMapping("/save-profile")
+    public ServerResponseEntity<TutorVO> saveProfile(@RequestBody TutorDTO tutorDTO) {
+        return tutorService.saveProfile(tutorDTO);
     }
 
-    @PostMapping("/become-tutor-step-two")
+    @GetMapping
+    public ServerResponseEntity<TutorVO> getTutorProfile(@RequestParam(required = false) Long tutorId) {
+        if (tutorId == null) {
+            tutorId = AuthUserContext.get().getId();
+        }
+        return tutorService.getTutorProfile(tutorId);
+    }
+
+    @PostMapping("/save-tutor-name-and-abilities")
     public ServerResponseEntity<TutorVO> becomeTutorStepTwo(@RequestBody TutorDTO tutorDTO) {
-        return tutorService.becomeTutorStepTwo(tutorDTO);
+        return tutorService.saveTutorNameAndAbilities(tutorDTO);
     }
 
-    @PostMapping("/become-tutor-step-three")
-    public ServerResponseEntity<String> becomeTutorStepThree() {
-        return tutorService.becomeTutorStepThree();
+    @PostMapping("/become-tutor-finish")
+    public ServerResponseEntity<String> becomeTutorFinish() {
+        return tutorService.becomeTutorFinish();
     }
 
     @PostMapping("/tutor-education")
@@ -75,4 +84,19 @@ public class TutorController {
         }
         return tutorService.getTutorEducationByUserId(userId);
     }
+
+    @GetMapping("/tutor-name")
+    public ServerResponseEntity<String> getTutorName(@RequestParam(required = false) Long tutorId) {
+        if(tutorId == null)
+            tutorId = AuthUserContext.get().getId();
+        return tutorService.getTutorName(tutorId);
+    }
+
+    @GetMapping("/abilities")
+    public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities(@RequestParam(required = false) Long tutorId) {
+        if(tutorId == null)
+            tutorId = AuthUserContext.get().getId();
+        return tutorService.getCourseCategoryByTutorId(tutorId);
+    }
+
 }

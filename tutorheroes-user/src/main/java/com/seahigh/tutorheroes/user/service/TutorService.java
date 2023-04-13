@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -14,6 +15,7 @@ import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorQueryDTO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
+import com.seahigh.tutorheroes.user.access.TutorAbilityMapAccess;
 import com.seahigh.tutorheroes.user.access.TutorAccess;
 import com.seahigh.tutorheroes.user.access.TutorEducationAccess;
 import com.seahigh.tutorheroes.user.access.UserAccess;
@@ -21,6 +23,7 @@ import com.seahigh.tutorheroes.user.constants.TutorDegreeEnum;
 import com.seahigh.tutorheroes.user.constants.TutorEducationStatusEnum;
 import com.seahigh.tutorheroes.user.constants.TutorLevelEnum;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
+import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
 import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +51,9 @@ public class TutorService {
 
     @Resource
     private UserAccess userAccess;
+
+    @Resource
+    private TutorAbilityMapAccess tutorAbilityMapAccess;
 
     @Resource
     private UniversityFeignClient universityFeignClient;
@@ -94,27 +100,62 @@ public class TutorService {
      *
      * @param tutorDTO, 传参没有 name, name 会在第二步中拿到
      */
-    public ServerResponseEntity<TutorVO> becomeTutorStepOne(TutorDTO tutorDTO) {
+    @Transactional
+    public ServerResponseEntity<TutorVO> saveProfile(TutorDTO tutorDTO) {
         Tutor tutor = new Tutor();
         tutor.setBiography(tutorDTO.getBiography());
         tutor.setLanguages(String.join(",", tutorDTO.getLanguages()));
         tutor.setId(AuthUserContext.get().getId());
         tutor.setStatus(1);
 
-        tutorAccess.insertTutor(tutor);
+        if (tutorAccess.retrieveTutorById(tutor.getId()) == null) {
+            tutorAccess.insertTutor(tutor);
+        } else {
+            tutorAccess.updateTutorById(tutor);
+        }
+
+        User user = BeanUtil.copyProperties(tutorDTO, User.class);
+        user.setId(AuthUserContext.get().getId());
+        userAccess.updateUserById(user);
 
         return ServerResponseEntity.success(BeanUtil.copyProperties(tutor, TutorVO.class));
+    }
+
+    public ServerResponseEntity<TutorVO> getTutorProfile(Long tutorId) {
+        Tutor tutor = tutorAccess.retrieveTutorById(tutorId);
+        if (tutor == null) {
+            return ServerResponseEntity.showFailMsg("导师不存在");
+        }
+        User user = userAccess.retrieveUserById(tutorId);
+        TutorVO tutorVO = BeanUtil.copyProperties(tutor, TutorVO.class);
+        tutorVO.setNickname(user.getNickname());
+        tutorVO.setAvatar(user.getAvatar());
+        return ServerResponseEntity.success(tutorVO);
     }
 
     /**
      * 成为导师第二步，完善个人的学历背景
      */
-    public ServerResponseEntity<TutorVO> becomeTutorStepTwo(TutorDTO tutorDTO) {
+    @Transactional
+    public ServerResponseEntity<TutorVO> saveTutorNameAndAbilities(TutorDTO tutorDTO) {
+        Long tutorId = AuthUserContext.get().getId();
         Tutor tutor = new Tutor();
-        tutor.setId(AuthUserContext.get().getId());
+        tutor.setId(tutorId);
         tutor.setName(tutorDTO.getName());
-        // TODO AbilityCode 的处理逻辑
         tutorAccess.updateTutorById(tutor);
+
+        // tutor 的擅长的课程类别的处理
+        List<TutorAbilityMap> tutorAbilityMaps = tutorAbilityMapAccess.retrieveTutorAbilityMapByTutorId(tutorId);
+        List<Long> tutorAbilityMapIds = tutorAbilityMaps.stream().map(TutorAbilityMap::getId).collect(Collectors.toList());
+        List<Long> toDeleteTutorAbilityMapIds = tutorAbilityMapIds.stream().filter(e -> !tutorDTO.getAbilities().contains(e)).collect(Collectors.toList());
+        List<Long> toAddTutorAbilityMapIds = tutorDTO.getAbilities().stream().filter(e -> !tutorAbilityMapIds.contains(e)).collect(Collectors.toList());
+        if (toDeleteTutorAbilityMapIds.size() > 0) {
+            tutorAbilityMapAccess.deleteTutorAbilityMapByIds(toDeleteTutorAbilityMapIds);
+        }
+        if (toAddTutorAbilityMapIds.size() > 0) {
+            tutorAbilityMapAccess.insertAbilityById(tutorId, toAddTutorAbilityMapIds);
+        }
+
         return ServerResponseEntity.success(BeanUtil.copyProperties(tutor, TutorVO.class));
     }
 
@@ -122,13 +163,31 @@ public class TutorService {
      * 成为 导师 第三步，完成tutor的注册
      * @return
      */
-    public ServerResponseEntity<String> becomeTutorStepThree() {
-        User user = new User();
-        user.setId(AuthUserContext.get().getId());
+    public ServerResponseEntity<String> becomeTutorFinish() {
+        Long userId = AuthUserContext.get().getId();
+        User user = userAccess.retrieveUserById(userId);
+        Tutor tutor = tutorAccess.retrieveTutorById(userId);
+
+        if (StrUtil.isBlank(user.getNickname()) || StrUtil.isBlank(tutor.getBiography()) || StrUtil.isBlank(tutor.getName()) || StrUtil.isBlank(tutor.getLanguages())) {
+            return ServerResponseEntity.showFailMsg("请先完善个人信息");
+        }
+
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(userId);
+        if (tutorEducations.size() == 0) {
+            return ServerResponseEntity.showFailMsg("请先完善个人学历信息");
+        }
+
+        List<TutorAbilityMap> tutorAbilityMaps = tutorAbilityMapAccess.retrieveTutorAbilityMapByTutorId(userId);
+        if (tutorAbilityMaps.size() == 0) {
+            return ServerResponseEntity.showFailMsg("请先完善个人擅长信息");
+        }
+
         user.setIsTutor(true);
         userAccess.updateUserById(user);
         return ServerResponseEntity.success("注册成功");
     }
+
+    /* START ================================= 以下是导师的学历背景的修改 ================================= */
 
     public ServerResponseEntity<TutorEducationVO> saveTutorEducation(TutorEducationDTO tutorEducationDTO) {
         if (!Objects.equals(tutorEducationDTO.getTutorId(), AuthUserContext.get().getId()) && !(Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value()))) {
@@ -205,5 +264,29 @@ public class TutorService {
         tutorEducation.setVerified(TutorEducationStatusEnum.VERIFY_FAIL.getValue());
         tutorEducationAccess.updateTutorEducation(tutorEducation);
         return ServerResponseEntity.success("审核不通过！");
+    }
+
+     /* END ================================= 以上是导师的学历背景的修改 ================================= */
+
+
+    /**
+     * 拿到导师的擅长的专业类别
+     * @param tutorId
+     * @return
+     */
+    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoryByTutorId(Long tutorId) {
+        List<TutorAbilityMap> tutorAbilityMaps = tutorAbilityMapAccess.retrieveTutorAbilityMapByTutorId(tutorId);
+        List<Long> abilityIds = tutorAbilityMaps.stream().map(TutorAbilityMap::getCourseCategoryId).collect(Collectors.toList());
+        return universityFeignClient.getCourseCategoriesByIds(abilityIds);
+    }
+
+    public ServerResponseEntity<String> getTutorName(Long tutorId) {
+        if (tutorId != null && !Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value())) {
+            return ServerResponseEntity.showFailMsg("非法操作");
+        } else if (tutorId == null) {
+            tutorId = AuthUserContext.get().getId();
+        }
+        Tutor tutor = tutorAccess.retrieveTutorById(tutorId);
+        return ServerResponseEntity.success(tutor.getName());
     }
 }

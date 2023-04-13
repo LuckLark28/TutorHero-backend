@@ -2,6 +2,7 @@ package com.seahigh.tutorheroes.remote.university.feign;
 
 import com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,4 +22,7 @@ public interface UniversityFeignClient {
 
     @GetMapping(value = "/university/list-basic-info-by-ids")
     ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByIds(@RequestParam("universityIds") List<Long> ids);
+
+    @GetMapping(value="/university/course-category/by-ids")
+    ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByIds(@RequestParam("ids") List<Long> ids);
 }

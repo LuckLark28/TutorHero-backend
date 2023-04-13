@@ -31,10 +31,7 @@ public class UserAccess {
     }
 
     public void updateUserById(User user) {
-        QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
-        userQueryWrapper
-                .eq("id", user.getId());
-        userMapper.update(user, userQueryWrapper);
+        userMapper.updateById(user);
     }
 
     public User retrieveUserById(Long userId) {
