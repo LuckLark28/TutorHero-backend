@@ -24,9 +24,9 @@ create table user (
 
     country varchar(32) not null default '' comment '国家',
 
-    is_tutor tinyint not null default 0 comment '是否是导师 0 否 1 是',
+    is_tutor tinyint unsigned not null default 0 comment '是否是导师 0 否 1 是',
 
-    status tinyint not null default 1 comment '用户状态',
+    status tinyint unsigned not null default 1 comment '用户状态',
     primary key (id)
 ) comment '用户表';
 
@@ -48,13 +48,13 @@ create table notification_setting (
     time_updated bigint not null default 0  comment '更新时间',
     time_deleted bigint not null default 0 comment '删除时间',
 
-    chatroom_notification tinyint not null default 1 comment '聊天室通知',
-    order_activity_notification tinyint not null default 1 comment '订单活动通知',
-    order_status_update_notification tinyint not null default 1 comment '订单状态更新通知',
-    rate_reminder_notification tinyint not null default 1 comment '订单评价提醒通知',
-    tutor_comment_notification tinyint not null default 1 comment '订单导师评价通知',
-    allow_real_time_message tinyint not null default 1 comment '允许实时消息',
-    allow_audio tinyint not null default 1 comment '允许声音',
+    chatroom_notification tinyint unsigned not null default 1 comment '聊天室通知',
+    order_activity_notification tinyint unsigned not null default 1 comment '订单活动通知',
+    order_status_update_notification tinyint unsigned not null default 1 comment '订单状态更新通知',
+    rate_reminder_notification tinyint unsigned not null default 1 comment '订单评价提醒通知',
+    tutor_comment_notification tinyint unsigned not null default 1 comment '订单导师评价通知',
+    allow_real_time_message tinyint unsigned not null default 1 comment '允许实时消息',
+    allow_audio tinyint unsigned not null default 1 comment '允许声音',
 
     primary key (id)
 ) comment '用户通知设置表';
@@ -69,8 +69,8 @@ create table tutor (
     biography varchar(1024) not null default '' comment '导师简介',
     ability_code varchar(32) not null default '' comment '导师能力code',
     languages varchar(64) not null default '' comment '导师会的语言，用逗号分割',
-    level tinyint not null default 0 comment '导师等级',
-    status tinyint not null default 1 comment '导师状态',
+    level tinyint unsigned not null default 0 comment '导师等级',
+    status tinyint unsigned not null default 1 comment '导师状态',
 
     primary key (id)
 
@@ -84,12 +84,12 @@ create table tutor_education (
 
     tutor_id bigint not null comment '导师id',
     university_id bigint not null comment '学校',
-    degree tinyint not null comment '学历',
+    degree tinyint unsigned not null comment '学历',
     major varchar(64) not null default '' comment '专业',
     start_time bigint not null default 0 comment '开始年份',
     end_time bigint not null default 0 comment '结束年份',
     certificate VARCHAR(1024) not null default '' comment '证书的链接',
-    verified tinyint not null default 0 comment '是否认证',
+    verified tinyint unsigned not null default 0 comment '是否认证',
     primary key (id)
 ) comment '导师学历背景表';
 

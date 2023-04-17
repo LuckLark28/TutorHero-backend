@@ -32,7 +32,7 @@ create table if not exists tutorheroes_university.course_category (
                          chinese_name varchar(32) not null default '' comment '中文名称',
                          english_name varchar(32) not null default '' comment '英文名称',
                          description varchar(1024) not null default '' comment '课程类别描述',
-                         level tinyint not null default 0 comment '层级',
+                         level tinyint unsigned not null default 0 comment '层级',
                          parent_id INTEGER not null default 0 comment '父能力id',
                          primary key (id)
 ) comment '课程专业类别表';
