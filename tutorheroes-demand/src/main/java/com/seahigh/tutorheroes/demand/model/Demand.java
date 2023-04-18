@@ -57,7 +57,7 @@ public class Demand extends BaseModel {
         * 需求预算 - 货币种类
          *    1. CNY 2. USD 3. GBP etc
         */
-        private Double budgetCurrency;
+        private Integer budgetCurrency;
 
         /**
          * 需求预算 - 金额
