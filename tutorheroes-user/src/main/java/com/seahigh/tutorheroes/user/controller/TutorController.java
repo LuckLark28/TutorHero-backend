@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.user.controller;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
+import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
@@ -46,6 +47,12 @@ public class TutorController {
         }
         return tutorService.getTutorProfile(tutorId);
     }
+
+    @GetMapping("/basic-info")
+    public ServerResponseEntity<TutorBasicInfoVO> getTutorBasicInfo(@RequestParam Long tutorId) {
+        return tutorService.getTutorBasicInfo(tutorId);
+    }
+
 
     @PostMapping("/save-tutor-name-and-abilities")
     public ServerResponseEntity<TutorVO> becomeTutorStepTwo(@RequestBody TutorDTO tutorDTO) {

@@ -51,4 +51,10 @@ public class CourseCategoryService {
         List<CourseCategory> courseCategories = courseCategoryAccess.retrieveCourseCategoryByIds(ids);
         return ServerResponseEntity.success(BeanUtil.copyToList(courseCategories, CourseCategoryVO.class));
     }
+
+    public ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(List<Long> ids) {
+        List<CourseCategory> courseCategories = courseCategoryAccess.retrieveCourseCategoryByIds(ids);
+        List<String> res = courseCategories.stream().map(CourseCategory::getChineseName).collect(Collectors.toList());
+        return ServerResponseEntity.success(res);
+    }
 }

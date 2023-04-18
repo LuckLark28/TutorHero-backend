@@ -1,6 +1,6 @@
 package com.seahigh.tutorheroes.user.VO.user;
 
-import com.seahigh.tutorheroes.remote.user.vo.UserEducationVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserEducationVO;
 import lombok.Data;
 
 @Data

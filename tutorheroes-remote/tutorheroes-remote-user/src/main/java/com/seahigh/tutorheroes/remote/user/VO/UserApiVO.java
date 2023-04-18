@@ -1,7 +1,5 @@
-package com.seahigh.tutorheroes.remote.user.vo;
+package com.seahigh.tutorheroes.remote.user.VO;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.seahigh.tutorheroes.common.serializer.ImgJsonSerializer;
 import com.seahigh.tutorheroes.common.vo.BaseVO;
 import lombok.Data;
 

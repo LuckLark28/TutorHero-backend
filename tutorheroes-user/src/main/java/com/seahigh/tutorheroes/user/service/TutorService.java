@@ -9,6 +9,7 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
+import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
@@ -288,5 +289,10 @@ public class TutorService {
         }
         Tutor tutor = tutorAccess.retrieveTutorById(tutorId);
         return ServerResponseEntity.success(tutor.getName());
+    }
+
+    public ServerResponseEntity<TutorBasicInfoVO> getTutorBasicInfo(Long tutorId) {
+        Tutor tutor = tutorAccess.retrieveTutorById(tutorId);
+        return ServerResponseEntity.success(BeanUtil.copyProperties(tutor, TutorBasicInfoVO.class));
     }
 }

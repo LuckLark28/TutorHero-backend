@@ -1,8 +1,8 @@
 package com.seahigh.tutorheroes.order.VO;
 
 import com.seahigh.tutorheroes.common.vo.BaseVO;
-import com.seahigh.tutorheroes.remote.tutor.VO.TutorBasicInfoVO;
-import com.seahigh.tutorheroes.remote.user.vo.UserPublicVO;
+import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 
 /**
  * @author wangyonggang

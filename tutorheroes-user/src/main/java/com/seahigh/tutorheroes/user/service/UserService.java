@@ -200,7 +200,7 @@ public class UserService {
         });
     }
 
-    public PageVO<UserDetailVO> page(@Valid PageDTO pageDTO, UserQueryDTO userQueryDTO) {
+    public PageVO<UserDetailVO> page(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
         PageVO<UserDetailVO> pageVO = new PageVO<>();
         Page<User> userPages = userAccess.retrieveUserPage(pageDTO, userQueryDTO);
         List<User> records = userPages.getRecords();

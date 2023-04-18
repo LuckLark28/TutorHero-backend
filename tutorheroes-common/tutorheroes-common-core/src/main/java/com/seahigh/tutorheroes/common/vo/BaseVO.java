@@ -3,6 +3,11 @@ package com.seahigh.tutorheroes.common.vo;
 public class BaseVO {
 
 	/**
+	 * id
+	 */
+	protected Long id;
+
+	/**
 	 * 创建时间
 	 */
 	protected Long timeCreated;

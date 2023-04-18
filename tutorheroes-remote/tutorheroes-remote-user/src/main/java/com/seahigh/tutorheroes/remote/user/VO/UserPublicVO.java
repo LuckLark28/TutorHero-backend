@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.remote.user.vo;
+package com.seahigh.tutorheroes.remote.user.VO;
 
 import lombok.Data;
 

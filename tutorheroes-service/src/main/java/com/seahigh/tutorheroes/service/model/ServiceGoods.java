@@ -6,46 +6,50 @@ import lombok.EqualsAndHashCode;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class Service extends BaseModel {
+public class ServiceGoods extends BaseModel {
     /**
-     * 服务商品的 id，用雪花算法生成
+     * tutorId, 其实本质是一个 userId
      */
-    private Long id;
+    private Long tutorId;
 
     /**
-     * tutorUuid, 其实本质是一个 userUuid
-     */
-    private String tutorUuid;
-
-    /**
-     * 能力的标题
+     * 服务商品的标题
      */
     private String title;
 
     /**
-     * 能力的描述
+     * 服务商品的描述
      */
     private String description;
 
     /**
      * 服务商品的类目，比如：语言，数学，科学，艺术，商科，社科，工科，计算机，其他
-     * TODO 类目的逻辑需要再讨论
      */
-    private String type;
-
-    /**
-     * 服务商品的价格
-     */
-    private Double price;
+    private Long courseCategoryId;
 
     /**
      * 服务商品的主图, 用逗号分割，最多5张
      */
-    private String mainImage;
+    private String images;
 
     /**
      * 服务商品的介绍视频
      */
     private String video;
 
+    /**
+     * 搜索关键词, 逗号分割
+     */
+    private String searchTags;
+
+    /**
+     * 服务商品的类型
+     */
+    private Integer businessType;
+
+    /**
+     * 服务商品的状态
+     * 0 -> 未上架 1-> 已上架 2 -> 审核通过 3 -> 审核驳回
+     */
+    private Integer status;
 }

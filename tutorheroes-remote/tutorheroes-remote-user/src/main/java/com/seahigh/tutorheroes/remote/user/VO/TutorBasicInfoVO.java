@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.remote.tutor.VO;
+package com.seahigh.tutorheroes.remote.user.VO;
 
 /**
  * @author wangyonggang
@@ -6,14 +6,13 @@ package com.seahigh.tutorheroes.remote.tutor.VO;
  * @description
  */
 public class TutorBasicInfoVO {
-    private String tutorUuid;
+    private String tutorId;
 
     /**
      * 这些字段 由 user 表提供
      */
     private String nickname;
     private String avatar;
-    private String country;
 
     private String level;
 

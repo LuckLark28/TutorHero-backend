@@ -10,7 +10,7 @@ import com.seahigh.tutorheroes.user.DTO.user.NotificationSettingDTO;
 import com.seahigh.tutorheroes.user.DTO.user.UserQueryDTO;
 import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
 import com.seahigh.tutorheroes.user.VO.user.UserDetailVO;
-import com.seahigh.tutorheroes.remote.user.vo.UserPublicVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.user.model.user.User;
 import com.seahigh.tutorheroes.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;

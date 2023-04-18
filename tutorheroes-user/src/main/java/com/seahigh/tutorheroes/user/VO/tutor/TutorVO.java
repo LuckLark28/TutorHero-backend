@@ -1,7 +1,7 @@
 package com.seahigh.tutorheroes.user.VO.tutor;
 
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
-import com.seahigh.tutorheroes.remote.user.vo.UserEducationVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserEducationVO;
 import lombok.Data;
 
 import java.util.List;
