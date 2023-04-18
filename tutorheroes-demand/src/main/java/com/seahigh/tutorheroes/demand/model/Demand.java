@@ -4,13 +4,14 @@ import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-@EqualsAndHashCode(callSuper = true)
 @Data
+@EqualsAndHashCode(callSuper = true)
 public class Demand extends BaseModel {
 
         /*
         * 需求的 uuid，用雪花算法生成
         */
+        private Long id;
 
         /**
          * 需求的发布者
@@ -20,12 +21,22 @@ public class Demand extends BaseModel {
         /**
          * 需求的类别, 0: 课程辅导, 1: 作业辅导，2: 文书代写，3: 考前复习，4: 修改简历
          */
-        private String category;
+        private String type;
 
         /**
-         * 需求的能力编码, 64 位的二进制能力编码
+         * 需求的专业方向，-> University 服务里面的 CourseCategory 字段
          */
-        private String abilityCode;
+        private String course_category_id;
+
+        /**
+         * 需求描述
+         */
+        private String description;
+
+        /**
+         * 相关附件的URL，最多5个，用逗号分隔
+         */
+        private String fileUrl;
 
         /**
          * 学校 id
@@ -37,35 +48,24 @@ public class Demand extends BaseModel {
          */
         private String courseCode;
 
-
         /**
-         * 需求标题
-        */
-        private String title;
-
-        /**
-        * 需求描述
-        */
-        private String detail;
-
-        /**
-         * 相关附件的URL，最多5个，用逗号分隔
+         * 需求的截止日期，deadline
          */
-        private String attachments;
+        private Long deadline;
 
         /**
-        * 需求预算
+        * 需求预算 - 货币种类
+         *    1. CNY 2. USD 3. GBP etc
         */
-        private Double budget;
+        private Double budgetCurrency;
 
         /**
-         * 交付时间戳
+         * 需求预算 - 金额
          */
-        private Long timeToDeliver;
+        private Float budgetMoney;
 
         /**
          * 需求状态, 0: 等待招标, 1: 成功招标, 2: 超时
         */
         private Integer status;
-
 }

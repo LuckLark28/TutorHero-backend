@@ -21,7 +21,7 @@ public class DemandVO extends BaseVO {
     /**
      * 需求的类别, 0: 课程辅导, 1: 作业辅导，2: 文书代写，3: 考前复习，4: 修改简历
      */
-    private String category;
+    private String type;
 
     /**
      * 需求需要的能力，即专业方向
@@ -40,14 +40,9 @@ public class DemandVO extends BaseVO {
 
 
     /**
-     * 需求标题
-     */
-    private String title;
-
-    /**
      * 需求描述
      */
-    private String detail;
+    private String description;
 
     /**
      * 相关附件的URL，最多5个
@@ -55,14 +50,20 @@ public class DemandVO extends BaseVO {
     private String[] attachments;
 
     /**
-     * 需求预算
+     * 需求的截止日期，deadline
      */
-    private Double budget;
+    private Long deadline;
 
     /**
-     * 交付时间戳
+     * 需求预算 - 货币种类
+     *    1. CNY 2. USD 3. GBP etc
      */
-    private Long timeToDeliver;
+    private Double budgetCurrency;
+
+    /**
+     * 需求预算 - 金额
+     */
+    private Float budgetMoney;
 
     /**
      * 需求状态, 0: 等待招标, 1: 成功招标, 2: 超时
