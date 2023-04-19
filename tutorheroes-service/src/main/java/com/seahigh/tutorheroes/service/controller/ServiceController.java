@@ -3,14 +3,12 @@ package com.seahigh.tutorheroes.service.controller;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
-import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
-import com.seahigh.tutorheroes.service.constant.ServiceStatusEnum;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import org.springframework.web.bind.annotation.*;
 
@@ -65,7 +63,6 @@ public class ServiceController {
 
     /**
      * tutor 获取自己的服务列表，不做分页
-     * @param status
      * @return
      */
     @GetMapping("/list-by-tutor")
@@ -85,14 +82,4 @@ public class ServiceController {
         }
         return serviceGoodsService.getServiceGoodsByTutorIdInPage(pageDTO, queryDTO);
     }
-
-//    private void _checkTutorId(Long tutorId) {
-//        if (tutorId != null) {
-//            if (!Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value())) {
-//                throw new TutorHeroesException("非法操作");
-//            }
-//        } else {
-//            tutorId = AuthUserContext.get().getId();
-//        }
-//    }
 }

@@ -293,6 +293,19 @@ public class TutorService {
 
     public ServerResponseEntity<TutorBasicInfoVO> getTutorBasicInfo(Long tutorId) {
         Tutor tutor = tutorAccess.retrieveTutorById(tutorId);
-        return ServerResponseEntity.success(BeanUtil.copyProperties(tutor, TutorBasicInfoVO.class));
+        User user = userAccess.retrieveUserById(tutorId);
+
+        TutorBasicInfoVO tutorBasicInfoVO = _mapUserAndTutorToTutorBasicInfoVO(user, tutor);
+
+        return ServerResponseEntity.success(tutorBasicInfoVO);
     }
+
+    private TutorBasicInfoVO _mapUserAndTutorToTutorBasicInfoVO(User user, Tutor tutor) {
+        TutorBasicInfoVO tutorBasicInfoVO = BeanUtil.copyProperties(user, TutorBasicInfoVO.class);
+        tutorBasicInfoVO.setTutorId(user.getId().toString());
+        tutorBasicInfoVO.setLevel(tutor.getLevel());
+        return tutorBasicInfoVO;
+    }
+
+
 }

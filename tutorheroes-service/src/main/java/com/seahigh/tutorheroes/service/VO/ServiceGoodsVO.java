@@ -26,12 +26,12 @@ public class ServiceGoodsVO extends BaseVO {
     /**
      * tutor 的基础信息
      */
-    private TutorBasicInfoVO tutorBasicInfoVO;
+    private TutorBasicInfoVO tutorBasicInfo;
 
     /**
      * 服务商品的类目
      */
-    private CourseCategoryVO courseCategoryVO;
+    private CourseCategoryVO courseCategory;
 
     /**
      * 主图

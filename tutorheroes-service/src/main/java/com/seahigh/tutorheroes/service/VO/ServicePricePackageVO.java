@@ -26,5 +26,5 @@ public class ServicePricePackageVO {
 
     private Integer type;
 
-    private HashMap<String, Object> extraFields;
+//    private HashMap<String, Object> extraFields;
 }

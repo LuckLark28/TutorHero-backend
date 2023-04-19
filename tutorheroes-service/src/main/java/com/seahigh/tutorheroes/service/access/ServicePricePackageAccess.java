@@ -3,7 +3,6 @@ package com.seahigh.tutorheroes.service.access;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.service.access.mapper.ServicePricePackageMapper;
-import com.seahigh.tutorheroes.service.constant.PricePackageTypeEnum;
 import com.seahigh.tutorheroes.service.model.ServicePricePackage;
 import org.springframework.stereotype.Repository;
 
