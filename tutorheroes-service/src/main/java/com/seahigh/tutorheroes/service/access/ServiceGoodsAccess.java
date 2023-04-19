@@ -3,13 +3,16 @@ package com.seahigh.tutorheroes.service.access;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.access.mapper.ServiceGoodsMapper;
+import com.seahigh.tutorheroes.service.model.PricePackageField;
 import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -23,6 +26,8 @@ public class ServiceGoodsAccess {
     private ServiceGoodsMapper serviceGoodsMapper;
 
     private final PageUtil<ServiceGoods, ServiceGoodsQueryDTO> pageUtil = new PageUtil<>();
+
+    private final BaseQueryWrapperFactory<ServiceGoods> queryFactory = new BaseQueryWrapperFactory<>();
 
 
     public void insert(ServiceGoods serviceGoods) {
@@ -47,5 +52,11 @@ public class ServiceGoodsAccess {
         QueryWrapper<ServiceGoods> queryWrapper = pageUtil.retrievePage(pageDTO, queryDTO);
 
         return serviceGoodsMapper.selectPage(page, queryWrapper);
+    }
+
+    public List<ServiceGoods> retrieveServiceGoodsByTutorId(Long tutorId) {
+        QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("tutor_id", tutorId);
+        return serviceGoodsMapper.selectList(queryWrapper);
     }
 }

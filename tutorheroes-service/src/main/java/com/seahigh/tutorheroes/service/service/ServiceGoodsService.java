@@ -23,6 +23,7 @@ import com.seahigh.tutorheroes.service.constant.ServiceStatusEnum;
 import com.seahigh.tutorheroes.service.model.PricePackageField;
 import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import com.seahigh.tutorheroes.service.model.ServicePricePackage;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +38,7 @@ import java.util.stream.Collectors;
  * @description
  */
 @Service
+@Slf4j
 public class ServiceGoodsService {
     @Resource
     private ServiceGoodsAccess serviceGoodsAccess;
@@ -58,6 +60,8 @@ public class ServiceGoodsService {
         Integer businessTypeValue = BusinessTypeEnum.getValueByName(serviceGoodsDTO.getBusinessType()).value;
         ServiceGoods serviceGoods = BeanUtil.copyProperties(serviceGoodsDTO, ServiceGoods.class, "businessType");
         serviceGoods.setBusinessType(businessTypeValue);
+        serviceGoods.setImages(String.join(",", serviceGoodsDTO.getImages()));
+        serviceGoods.setSearchTags(String.join(",", serviceGoodsDTO.getSearchTags()));
         serviceGoodsAccess.insert(serviceGoods);
 
         // 这个 for 循环，最多执行3次，所以在 for 循环里面请求数据库了
@@ -86,6 +90,8 @@ public class ServiceGoodsService {
     public ServerResponseEntity<ServiceGoodsVO> getServiceGoods(Long id) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         ServiceGoodsVO serviceGoodsVO = BeanUtil.copyProperties(serviceGoods, ServiceGoodsVO.class);
+        serviceGoodsVO.setImages(Arrays.asList(serviceGoods.getImages().split(",")));
+        serviceGoodsVO.setSearchTags(Arrays.asList(serviceGoods.getSearchTags().split(",")));
 
         List<ServicePricePackage> servicePricePackages = servicePricePackageAccess.retrievePricePackagesByServiceGoodsId(id);
         List<Long> pricePackageIds = servicePricePackages.stream().map(ServicePricePackage::getId).collect(Collectors.toList());
@@ -171,5 +177,41 @@ public class ServiceGoodsService {
         pageVO.setList(serviceGoodsBasicInfoVOS);
 
         return ServerResponseEntity.success(pageVO);
+    }
+
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfoByTutorId(Long tutorId) {
+        List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByTutorId(tutorId);
+        if (serviceGoods.size() == 0) {
+            return ServerResponseEntity.success();
+        }
+        List<Long> serviceGoodsIds = serviceGoods.stream().map(ServiceGoods::getId).collect(Collectors.toList());
+        List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
+        Map<Long, BigDecimal> basicPackagesMap = _getBasicPackageByServiceGoodsIds(serviceGoodsIds);
+        Map<Long, String> courseCategoryMap = _getCourseCategoryByServiceGoodsIds(courseCategoryIds);
+
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = new ArrayList<>();
+        serviceGoods.forEach(e -> {
+            ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = new ServiceGoodsBasicInfoVO();
+            serviceGoodsBasicInfoVO.setStatus(e.getStatus());
+            serviceGoodsBasicInfoVO.setImage(e.getImages().split(",")[0]);
+            serviceGoodsBasicInfoVO.setTitle(e.getTitle());
+            serviceGoodsBasicInfoVO.setPrice(basicPackagesMap.get(e.getId()).toString());
+            serviceGoodsBasicInfoVO.setCourseCategoryChineseName(courseCategoryMap.get(e.getCourseCategoryId()));
+            serviceGoodsBasicInfoVOS.add(serviceGoodsBasicInfoVO);
+        });
+
+        return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
+    }
+
+    private Map<Long, String> _getCourseCategoryByServiceGoodsIds(List<Long> courseCategoryIds) {
+        // 获得 course category 的名称
+        List<CourseCategoryVO> courseCategories = universityFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
+        return courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
+    }
+
+    private Map<Long, BigDecimal> _getBasicPackageByServiceGoodsIds(List<Long> serviceGoodsIds) {
+        // 获得 basic package 的报价
+        List<ServicePricePackage> basicPackages = servicePricePackageAccess.retrieveBasicPricePackagesByServiceGoodsIds(serviceGoodsIds);
+        return basicPackages.stream().collect(Collectors.toMap(ServicePricePackage::getServiceGoodsId, ServicePricePackage::getPrice));
     }
 }

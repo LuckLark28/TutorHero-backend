@@ -37,4 +37,6 @@ public class ServiceGoodsBasicInfoVO {
 
     private String price;
 
+    private Integer status;
+
 }
