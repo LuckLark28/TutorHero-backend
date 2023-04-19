@@ -25,4 +25,6 @@ public class CourseCategoryVO {
     private Long parentId;
 
     private List<CourseCategoryVO> children = new ArrayList<>();
+
+    private CourseCategoryVO parent;
 }

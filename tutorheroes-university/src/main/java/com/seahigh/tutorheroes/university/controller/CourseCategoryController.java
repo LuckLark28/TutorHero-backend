@@ -40,6 +40,11 @@ public class CourseCategoryController {
         return courseCategoryService.getCourseCategoriesByIds(ids);
     }
 
+    @GetMapping("/by-id")
+    public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(@RequestParam Long id) {
+        return courseCategoryService.getCourseCategoryById(id);
+    }
+
     @GetMapping(value="/chinese-names")
     ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(@RequestParam List<Long> ids){
         return courseCategoryService.getCourseCategoryChineseNamesByIds(ids);

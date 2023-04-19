@@ -11,26 +11,26 @@ public class PricePackageTypeConstant {
 
     public static final Integer STANDARD = 1;
 
-    public static final Integer PREMIUM = 1;
+    public static final Integer PREMIUM = 2;
 
     public static String getNameByValue(Integer value) {
         if (BASIC.equals(value)) {
-            return "基础套餐";
+            return "basic";
         } else if (STANDARD.equals(value)) {
-            return "标准套餐";
+            return "standard";
         } else if (PREMIUM.equals(value)) {
-            return "高级套餐";
+            return "premium";
         } else {
             throw new IllegalArgumentException("Invalid price package type value");
         }
     }
 
     public static Integer getValueByName(String name) {
-        if ("基础套餐".equals(name)) {
+        if ("basic".equals(name)) {
             return BASIC;
-        } else if ("标准套餐".equals(name)) {
+        } else if ("standard".equals(name)) {
             return STANDARD;
-        } else if ("高级套餐".equals(name)) {
+        } else if ("premium".equals(name)) {
             return PREMIUM;
         } else {
             throw new IllegalArgumentException("Invalid price package type name");

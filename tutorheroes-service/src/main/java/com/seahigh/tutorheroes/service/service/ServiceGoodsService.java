@@ -94,14 +94,17 @@ public class ServiceGoodsService {
         ServiceGoodsVO serviceGoodsVO = BeanUtil.copyProperties(serviceGoods, ServiceGoodsVO.class);
         serviceGoodsVO.setImages(Arrays.asList(serviceGoods.getImages().split(",")));
         serviceGoodsVO.setSearchTags(Arrays.asList(serviceGoods.getSearchTags().split(",")));
+        serviceGoodsVO.setBusinessType(BusinessTypeConstant.getNameByValue(serviceGoods.getBusinessType()));
 
         Map<String, ServicePricePackageVO> pricePackages = _getPricePackages(id, serviceGoods.getBusinessType());
         serviceGoodsVO.setPricePackages(pricePackages);
 
+        CourseCategoryVO courseCategoryVO = universityFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId()).getData();
+
         // 从远程服务中获取 tutor 的信息
         ServerResponseEntity<TutorBasicInfoVO> tutorInfo = tutorFeignClient.getTutorBasicInfo(serviceGoods.getTutorId());
         serviceGoodsVO.setTutorBasicInfo(tutorInfo.getData());
-
+        serviceGoodsVO.setCourseCategory(courseCategoryVO);
         return ServerResponseEntity.success(serviceGoodsVO);
     }
 

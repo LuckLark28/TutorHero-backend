@@ -57,4 +57,22 @@ public class CourseCategoryService {
         List<String> res = courseCategories.stream().map(CourseCategory::getChineseName).collect(Collectors.toList());
         return ServerResponseEntity.success(res);
     }
+
+    public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(Long id) {
+        CourseCategory courseCategory = courseCategoryAccess.retrieveCourseCategoryById(id);
+        CourseCategoryVO courseCategoryVO = BeanUtil.copyProperties(courseCategory, CourseCategoryVO.class);
+        recursivelyGetParent(courseCategoryVO);
+        return ServerResponseEntity.success(courseCategoryVO);
+    }
+
+    public void recursivelyGetParent(CourseCategoryVO courseCategoryVO) {
+        Long parentId = courseCategoryVO.getParentId();
+        if (parentId != 0) {
+            CourseCategory parent = courseCategoryAccess.retrieveCourseCategoryById(parentId);
+            CourseCategoryVO parentVO = BeanUtil.copyProperties(parent, CourseCategoryVO.class);
+            courseCategoryVO.setParent(parentVO);
+            recursivelyGetParent(parentVO);
+        }
+
+    }
 }

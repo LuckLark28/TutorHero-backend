@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.service.access;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.service.access.mapper.ServicePricePackageMapper;
+import com.seahigh.tutorheroes.service.constant.PricePackageTypeConstant;
 import com.seahigh.tutorheroes.service.model.ServicePricePackage;
 import org.springframework.stereotype.Repository;
 
@@ -36,7 +37,7 @@ public class ServicePricePackageAccess {
     public List<ServicePricePackage> retrieveBasicPricePackagesByServiceGoodsIds(List<Long> serviceGoodsIds) {
         QueryWrapper<ServicePricePackage> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.in("service_goods_id", serviceGoodsIds);
-        queryWrapper.eq("type", PricePackageTypeEnum.BASIC.value);
+        queryWrapper.eq("type", PricePackageTypeConstant.BASIC);
         return servicePricePackageMapper.selectList(queryWrapper);
     }
 }

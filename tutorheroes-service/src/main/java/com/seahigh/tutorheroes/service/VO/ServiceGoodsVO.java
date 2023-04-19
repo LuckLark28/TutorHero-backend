@@ -49,5 +49,7 @@ public class ServiceGoodsVO extends BaseVO {
 
     private List<String> searchTags;
 
+    private String businessType;
+
     private Map<String, ServicePricePackageVO> pricePackages;
 }
