@@ -1,13 +1,16 @@
 package com.seahigh.tutorheroes.service.access;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.service.access.mapper.ServicePricePackageMapper;
 import com.seahigh.tutorheroes.service.constant.PricePackageTypeConstant;
 import com.seahigh.tutorheroes.service.model.ServicePricePackage;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -39,5 +42,27 @@ public class ServicePricePackageAccess {
         queryWrapper.in("service_goods_id", serviceGoodsIds);
         queryWrapper.eq("type", PricePackageTypeConstant.BASIC);
         return servicePricePackageMapper.selectList(queryWrapper);
+    }
+
+    public void updateById(ServicePricePackage changedPricePackage, String... servicePricePackageModifiableFields) {
+        ServicePricePackage servicePricePackage = new ServicePricePackage();
+        for (String servicePricePackageModifiableField : servicePricePackageModifiableFields) {
+            BeanUtil.setProperty(servicePricePackage, servicePricePackageModifiableField, BeanUtil.getProperty(changedPricePackage, servicePricePackageModifiableField));
+        }
+        servicePricePackage.setId(changedPricePackage.getId());
+        servicePricePackageMapper.updateById(servicePricePackage);
+    }
+
+    public void deleteBatchByIds(List<Long> ids) {
+        ServicePricePackage servicePricePackage = new ServicePricePackage();
+        servicePricePackage.setTimeDeleted(TimeUtils.now());
+        if (ids.size() == 1) {
+            servicePricePackage.setId(ids.get(0));
+            servicePricePackageMapper.updateById(servicePricePackage);
+        } else {
+            QueryWrapper<ServicePricePackage> queryWrapper = queryFactory.getQueryWrapper();
+            queryWrapper.in("id", ids);
+            servicePricePackageMapper.update(servicePricePackage, queryWrapper);
+        }
     }
 }

@@ -38,7 +38,7 @@ public class ServiceController {
         } else {
             serviceGoodsDTO.setTutorId(AuthUserContext.get().getId());
         }
-        return serviceGoodsService.saveNewService(serviceGoodsDTO);
+        return serviceGoodsService.saveNewServiceGoods(serviceGoodsDTO);
     }
 
     @GetMapping

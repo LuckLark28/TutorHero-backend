@@ -9,7 +9,7 @@ import lombok.Data;
  */
 @Data
 public class TutorBasicInfoVO {
-    private String tutorId;
+    private String id;
 
     /**
      * 这些字段 由 user 表提供

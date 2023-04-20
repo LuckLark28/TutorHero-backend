@@ -21,7 +21,6 @@
         <module>tutorheroes-remote</module>
         <module>tutorheroes-background</module>
         <module>tutorheroes-remote/tutorheroes-remote-university</module>
-        <module>tutorheroes-remote/tutorheroes-remote-tutor</module>
         <module>tutorheroes-remote/tutorheroes-remote-service</module>
         <module>tutorheroes-remote/tutorheroes-remote-demand</module>
         <module>tutorheroes-oss</module>
@@ -59,6 +58,8 @@
         <lombok.version>1.18.20</lombok.version>
         <mysql-starter.version>5.1.47</mysql-starter.version>
         <druid.version>1.1.16</druid.version>
+        <springboot-starter-test.version>2.5.6</springboot-starter-test.version>
+        <junit.version>5.9.2</junit.version>
     </properties>
 
     <dependencyManagement>
@@ -196,6 +197,24 @@
                 <artifactId>lombok</artifactId>
                 <version>${lombok.version}</version>
                 <scope>provided</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-test</artifactId>
+                <version>${springboot-starter-test.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter-api</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter-engine</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
             </dependency>
 
         </dependencies>

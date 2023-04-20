@@ -36,11 +36,6 @@
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
-            <artifactId>tutorheroes-remote-tutor</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-remote-demand</artifactId>
             <version>${project.version}</version>
         </dependency>

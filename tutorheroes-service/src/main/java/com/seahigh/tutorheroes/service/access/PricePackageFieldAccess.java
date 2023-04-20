@@ -2,9 +2,9 @@ package com.seahigh.tutorheroes.service.access;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.service.access.mapper.PricePackageFieldMapper;
 import com.seahigh.tutorheroes.service.model.PricePackageField;
-import com.seahigh.tutorheroes.service.model.ServicePricePackage;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
@@ -30,5 +30,22 @@ public class PricePackageFieldAccess {
         QueryWrapper<PricePackageField> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.in("price_package_id", pricePackageIds);
         return pricePackageFieldMapper.selectList(queryWrapper);
+    }
+
+    public void deleteBatchByPricePackageIds(List<Long> collect) {
+        QueryWrapper<PricePackageField> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("price_package_id", collect);
+        PricePackageField pricePackageField = new PricePackageField();
+        pricePackageField.setTimeDeleted(TimeUtils.now());
+        pricePackageFieldMapper.update(pricePackageField, queryWrapper);
+    }
+
+    public void updateFieldByPricePackageIdAndFieldCode(PricePackageField pricePackageField) {
+        QueryWrapper<PricePackageField> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("price_package_id", pricePackageField.getPricePackageId());
+        queryWrapper.eq("field_code", pricePackageField.getFieldCode());
+        PricePackageField pricePackageField1 = new PricePackageField();
+        pricePackageField1.setFieldValue(pricePackageField.getFieldValue());
+        pricePackageFieldMapper.update(pricePackageField1, queryWrapper);
     }
 }

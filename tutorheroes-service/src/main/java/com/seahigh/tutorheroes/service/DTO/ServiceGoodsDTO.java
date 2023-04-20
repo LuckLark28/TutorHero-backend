@@ -12,6 +12,8 @@ import java.util.Map;
  */
 @Data
 public class ServiceGoodsDTO {
+    private Long id;
+
     @NotNull(message = "title 不能为空")
     private String title;
 

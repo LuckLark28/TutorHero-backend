@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.service.access;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -58,5 +59,14 @@ public class ServiceGoodsAccess {
         QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.eq("tutor_id", tutorId);
         return serviceGoodsMapper.selectList(queryWrapper);
+    }
+
+    public void updateServiceGoodsById(ServiceGoods passedInServiceGoods, String... modifyFields) {
+        ServiceGoods serviceGoods = new ServiceGoods();
+        serviceGoods.setId(passedInServiceGoods.getId());
+        for (String modifyField : modifyFields) {
+            BeanUtil.setProperty(serviceGoods, modifyField, BeanUtil.getProperty(passedInServiceGoods, modifyField));
+        }
+        serviceGoodsMapper.updateById(serviceGoods);
     }
 }

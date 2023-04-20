@@ -22,4 +22,8 @@ public class ApplicationServicePricePackageVO extends ServicePricePackageVO {
     private Boolean includingDraft;
 
     private Integer revisionTimes;
+
+    private String[] country;
+
+    private String[] degree;
 }

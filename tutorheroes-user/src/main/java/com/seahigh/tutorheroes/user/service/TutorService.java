@@ -302,7 +302,6 @@ public class TutorService {
 
     private TutorBasicInfoVO _mapUserAndTutorToTutorBasicInfoVO(User user, Tutor tutor) {
         TutorBasicInfoVO tutorBasicInfoVO = BeanUtil.copyProperties(user, TutorBasicInfoVO.class);
-        tutorBasicInfoVO.setTutorId(user.getId().toString());
         tutorBasicInfoVO.setLevel(tutor.getLevel());
         return tutorBasicInfoVO;
     }

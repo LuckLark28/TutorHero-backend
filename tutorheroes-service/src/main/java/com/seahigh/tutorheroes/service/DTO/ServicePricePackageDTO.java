@@ -49,6 +49,10 @@ public class ServicePricePackageDTO {
 
     private Integer revisionTimes;
 
+    private String[] country;
+
+    private String[] degree;
+
     /**
      * 作业辅导相关字段
      */

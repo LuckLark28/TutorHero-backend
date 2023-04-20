@@ -1,9 +1,7 @@
 package com.seahigh.tutorheroes.service.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
+import lombok.*;
 
 import java.math.BigDecimal;
 
@@ -15,6 +13,8 @@ import java.math.BigDecimal;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @ToString(callSuper =true)
+@AllArgsConstructor
+@NoArgsConstructor
 public class ServicePricePackage extends BaseModel {
     private Long serviceGoodsId;
 
