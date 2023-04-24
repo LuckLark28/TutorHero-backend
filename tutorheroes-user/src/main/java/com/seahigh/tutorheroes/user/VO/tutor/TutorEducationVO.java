@@ -22,7 +22,7 @@ public class TutorEducationVO {
      */
     private String tutorId;
 
-    private String universityID;
+    private String universityId;
 
 
     private UniversityBasicInfoVO universityBasicInfo;
@@ -55,6 +55,6 @@ public class TutorEducationVO {
     /**
      * 是否被验证通过
      */
-    private String verified;
+    private Boolean verified;
 
 }

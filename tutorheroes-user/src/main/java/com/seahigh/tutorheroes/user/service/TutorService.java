@@ -28,7 +28,6 @@ import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
 import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -131,6 +130,27 @@ public class TutorService {
         TutorVO tutorVO = BeanUtil.copyProperties(tutor, TutorVO.class);
         tutorVO.setNickname(user.getNickname());
         tutorVO.setAvatar(user.getAvatar());
+
+        log.info("请求 CourseCategory, 参数: tutorId: {}", tutorId);
+        ServerResponseEntity<List<CourseCategoryVO>> courseCategoryByTutorId = getCourseCategoryByTutorId(tutorId);
+        tutorVO.setAbilities(courseCategoryByTutorId.getData());
+
+        log.info("获取 Tutor Education");
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
+        List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
+        log.info("获取 Tutor Education 的 university, 参数: universityIds: {}", universityIds);
+        ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
+        List<UniversityBasicInfoVO> universityBasicInfoVOS = universityBasicInfoByIds.getData();
+
+        Map<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = universityBasicInfoVOS.stream().collect(Collectors.toMap(UniversityBasicInfoVO::getId, e->e));
+        List<TutorEducationVO> tutorEducationVOS = new ArrayList<>();
+        tutorEducations.forEach(e -> {
+            TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(e, TutorEducationVO.class);
+            tutorEducationVO.setUniversityBasicInfo(universityBasicInfoVOMap.get(e.getUniversityId()));
+            tutorEducationVOS.add(tutorEducationVO);
+        });
+
+        tutorVO.setEducationBackground(tutorEducationVOS);
         return ServerResponseEntity.success(tutorVO);
     }
 
@@ -228,8 +248,8 @@ public class TutorService {
         return ServerResponseEntity.success("删除成功");
     }
 
-    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducationByUserId(Long userId) {
-        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(userId);
+    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducationByTutorId(Long tutorId) {
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
 
         List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
 
@@ -250,6 +270,19 @@ public class TutorService {
         });
         return ServerResponseEntity.success(res);
     }
+
+    public ServerResponseEntity<TutorEducationVO> getTutorHighestEducationByTutorId(Long tutorId) {
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
+        TutorEducation tutorEducation = tutorEducations.stream().max(Comparator.comparing(TutorEducation::getDegree)).orElse(null);
+        if (tutorEducation != null) {
+            ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
+            TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
+            tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());
+            return ServerResponseEntity.success(tutorEducationVO);
+        }
+        return ServerResponseEntity.showFailMsg("没有学历信息");
+    }
+
 
     public ServerResponseEntity<String> verifyTutorEducation(Long tutorEducationId) {
         TutorEducation tutorEducation = new TutorEducation();

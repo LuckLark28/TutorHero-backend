@@ -21,4 +21,6 @@ public class TutorBasicInfoVO {
 
     private String country;
 
+    private Long timeCreated;
+
 }

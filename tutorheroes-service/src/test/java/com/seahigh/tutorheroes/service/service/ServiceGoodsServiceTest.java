@@ -124,8 +124,8 @@ class ServiceGoodsServiceTest {
         assertTrue(serviceGoodsResponse.isSuccess());
         ServiceGoodsVO serviceGoodsVO = serviceGoodsResponse.getData();
 
-        TutorBasicInfoVO tutorBasicInfo = serviceGoodsVO.getTutorBasicInfo();
-        assertEquals(tutorBasicInfo.getId(), TUTOR_ID.toString());
+//        TutorBasicInfoVO tutorBasicInfo = serviceGoodsVO.getTutorBasicInfo();
+//        assertEquals(tutorBasicInfo.getId(), TUTOR_ID.toString());
 
         assertEquals(SERVICE_GOODS_TITLE, serviceGoodsVO.getTitle());
         assertEquals(COURSE_CATEGORY_ID, serviceGoodsVO.getCourseCategory().getId());

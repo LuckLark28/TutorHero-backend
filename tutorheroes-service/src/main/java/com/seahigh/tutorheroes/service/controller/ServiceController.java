@@ -66,9 +66,11 @@ public class ServiceController {
      * @return
      */
     @GetMapping("/list-by-tutor")
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfoByTutorId() {
-        Long tutorId = AuthUserContext.get().getId();
-        return serviceGoodsService.getServiceGoodsBasicInfoByTutorId(tutorId);
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfoByTutorId(@RequestParam(required = false) Long tutorId, @RequestParam(required = false) Integer status) {
+        if (tutorId == null) {
+            tutorId = AuthUserContext.get().getId();
+        }
+        return serviceGoodsService.getServiceGoodsBasicInfoByTutorId(tutorId, status);
     }
 
     @GetMapping("/page-by-tutor")

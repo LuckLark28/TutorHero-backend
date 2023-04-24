@@ -61,17 +61,17 @@ public class CourseCategoryService {
     public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(Long id) {
         CourseCategory courseCategory = courseCategoryAccess.retrieveCourseCategoryById(id);
         CourseCategoryVO courseCategoryVO = BeanUtil.copyProperties(courseCategory, CourseCategoryVO.class);
-        recursivelyGetParent(courseCategoryVO);
+        _recursivelyGetParent(courseCategoryVO);
         return ServerResponseEntity.success(courseCategoryVO);
     }
 
-    public void recursivelyGetParent(CourseCategoryVO courseCategoryVO) {
+    private void _recursivelyGetParent(CourseCategoryVO courseCategoryVO) {
         Long parentId = courseCategoryVO.getParentId();
         if (parentId != 0) {
             CourseCategory parent = courseCategoryAccess.retrieveCourseCategoryById(parentId);
             CourseCategoryVO parentVO = BeanUtil.copyProperties(parent, CourseCategoryVO.class);
             courseCategoryVO.setParent(parentVO);
-            recursivelyGetParent(parentVO);
+            _recursivelyGetParent(parentVO);
         }
 
     }

@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.user.VO.user;
 
-import com.seahigh.tutorheroes.remote.user.VO.UserEducationVO;
 import lombok.Data;
 
 @Data
@@ -95,9 +94,4 @@ public class UserDetailVO {
      * 状态,1:正常,0:禁用
      */
     private int status = 1;
-
-    /**
-     * 用户的教育背景
-     */
-    private UserEducationVO[] educationBackground;
 }

@@ -215,6 +215,11 @@ public class ServiceGoodsService {
 
     }
 
+    /**
+     * 获取 serviceGoods 的所有信息，除了 tutor，tutor 的信息额外请求，因为展示 serviceGoods 的详细信息，只会单个调用
+     * @param id servideGoods 的 id
+     * @return serviceGoods 的所有信息，除了 tutor
+     */
     public ServerResponseEntity<ServiceGoodsVO> getServiceGoods(Long id) {
         // 1. 拿到 serviceGoods 的基本信息
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
@@ -228,9 +233,6 @@ public class ServiceGoodsService {
         CourseCategoryVO courseCategoryVO = universityFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId()).getData();
         serviceGoodsVO.setCourseCategory(courseCategoryVO);
 
-        // 3. 从远程服务中获取 tutor
-        ServerResponseEntity<TutorBasicInfoVO> tutorInfo = tutorFeignClient.getTutorBasicInfo(serviceGoods.getTutorId());
-        serviceGoodsVO.setTutorBasicInfo(tutorInfo.getData());
         return ServerResponseEntity.success(serviceGoodsVO);
     }
 
@@ -281,8 +283,8 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success(pageVO);
     }
 
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfoByTutorId(Long tutorId) {
-        List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByTutorId(tutorId);
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfoByTutorId(Long tutorId, Integer status) {
+        List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByTutorIdAndStatus(tutorId, status);
         if (serviceGoods.size() == 0) {
             return ServerResponseEntity.success(Collections.emptyList());
         }

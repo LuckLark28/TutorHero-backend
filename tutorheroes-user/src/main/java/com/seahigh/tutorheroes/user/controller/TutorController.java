@@ -85,11 +85,19 @@ public class TutorController {
     }
 
     @GetMapping("/tutor-education-by-user")
-    public ServerResponseEntity<List<TutorEducationVO>> getEducation(@RequestParam(required = false) Long userId) {
-        if (userId == null) {
-            userId = AuthUserContext.forceGet().getId();
+    public ServerResponseEntity<List<TutorEducationVO>> getEducation(@RequestParam(required = false) Long tutorId) {
+        if (tutorId == null) {
+            tutorId = AuthUserContext.forceGet().getId();
         }
-        return tutorService.getTutorEducationByUserId(userId);
+        return tutorService.getTutorEducationByTutorId(tutorId);
+    }
+
+    @GetMapping("/tutor-highest-education")
+    public ServerResponseEntity<TutorEducationVO> getHighestEducation(@RequestParam(required = false) Long tutorId) {
+        if (tutorId == null) {
+            tutorId = AuthUserContext.forceGet().getId();
+        }
+        return tutorService.getTutorHighestEducationByTutorId(tutorId);
     }
 
     @GetMapping("/tutor-name")

@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/user")
@@ -47,6 +49,17 @@ public class UserController {
         User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserDetailVO.class));
     }
+
+    @GetMapping("/account-security-setting")
+    public ServerResponseEntity<Map<String, Boolean>> getUserAccountSecuritySetting(@RequestParam(required = false) Long userId) {
+        User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
+        Map<String, Boolean> res = new HashMap<>();
+        res.put("phone", !user.getPhone().isEmpty());
+        res.put("email", !user.getEmail().isEmpty());
+        res.put("wechat", !user.getOpenId().isEmpty());
+        return ServerResponseEntity.success(res);
+    }
+
 
     @PutMapping
     public ServerResponseEntity<String> updateUser(@RequestBody User user) {

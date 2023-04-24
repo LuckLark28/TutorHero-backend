@@ -55,9 +55,12 @@ public class ServiceGoodsAccess {
         return serviceGoodsMapper.selectPage(page, queryWrapper);
     }
 
-    public List<ServiceGoods> retrieveServiceGoodsByTutorId(Long tutorId) {
+    public List<ServiceGoods> retrieveServiceGoodsByTutorIdAndStatus(Long tutorId, Integer status) {
         QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.eq("tutor_id", tutorId);
+        if (status != null) {
+            queryWrapper.eq("status", status);
+        }
         return serviceGoodsMapper.selectList(queryWrapper);
     }
 

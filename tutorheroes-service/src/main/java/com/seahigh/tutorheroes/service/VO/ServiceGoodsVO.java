@@ -24,9 +24,9 @@ public class ServiceGoodsVO extends BaseVO {
     private String description;
 
     /**
-     * tutor 的基础信息
+     * tutor 的id
      */
-    private TutorBasicInfoVO tutorBasicInfo;
+    private Long tutorId;
 
     /**
      * 服务商品的类目
