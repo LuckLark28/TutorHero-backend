@@ -50,5 +50,11 @@ public class CourseCategoryController {
         return courseCategoryService.getCourseCategoryChineseNamesByIds(ids);
     }
 
+    @GetMapping(value="/by-level")
+    ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByLevel(@RequestParam Integer level){
+        return courseCategoryService.getCourseCategoriesByLevel(level);
+    }
+
+
 
 }

@@ -158,4 +158,9 @@ class ServiceGoodsServiceTest {
             assertEquals(2 * i, servicePricePackageVO.getRevisionTimes());
         }
     }
+
+    @Test
+    void updateServiceGoods() {
+
+    }
 }

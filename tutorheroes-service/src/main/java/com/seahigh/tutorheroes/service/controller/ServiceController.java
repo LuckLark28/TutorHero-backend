@@ -10,15 +10,18 @@ import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @RestController
 @RequestMapping("/service")
+@Slf4j
 public class ServiceController {
 
     @Resource
@@ -38,7 +41,13 @@ public class ServiceController {
         } else {
             serviceGoodsDTO.setTutorId(AuthUserContext.get().getId());
         }
-        return serviceGoodsService.saveNewServiceGoods(serviceGoodsDTO);
+        if (serviceGoodsDTO.getId() == null) {
+            log.info("save new service goods: {}", serviceGoodsDTO);
+            return serviceGoodsService.saveNewServiceGoods(serviceGoodsDTO);
+        } else {
+            log.info("update service goods: {}", serviceGoodsDTO);
+            return serviceGoodsService.updateServiceGoods(serviceGoodsDTO);
+        }
     }
 
     @GetMapping
@@ -61,6 +70,16 @@ public class ServiceController {
         return serviceGoodsService.auditReject(id);
     }
 
+    @PutMapping("/pause")
+    public ServerResponseEntity<String> pause(@RequestParam Long id) {
+        return serviceGoodsService.pause(id);
+    }
+
+    @PutMapping("/on-sale")
+    public ServerResponseEntity<String> onSale(@RequestParam Long id) {
+        return serviceGoodsService.onSale(id);
+    }
+
     /**
      * tutor 获取自己的服务列表，不做分页
      * @return
@@ -73,8 +92,8 @@ public class ServiceController {
         return serviceGoodsService.getServiceGoodsBasicInfoByTutorId(tutorId, status);
     }
 
-    @GetMapping("/page-by-tutor")
-    public ServerResponseEntity<PageVO<ServiceGoodsBasicInfoVO>> getServiceGoodsByTutorIdInPage(@Valid PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
+    @GetMapping("/page")
+    public ServerResponseEntity<PageVO<ServiceGoodsBasicInfoVO>> getServiceGoodsInPage(@Valid PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
         if (queryDTO.getTutorId() != null) {
             if (!Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value())) {
                 return ServerResponseEntity.showFailMsg("非法操作");
@@ -82,6 +101,16 @@ public class ServiceController {
         } else {
             queryDTO.setTutorId(AuthUserContext.get().getId());
         }
-        return serviceGoodsService.getServiceGoodsByTutorIdInPage(pageDTO, queryDTO);
+        return serviceGoodsService.getServiceGoodsInPage(pageDTO, queryDTO);
+    }
+
+    @GetMapping("/home-recommend")
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods() {
+        return serviceGoodsService.getHomeRecommendServiceGoods();
+    }
+
+    @GetMapping("/list-by-course-category-and-business-type")
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByCourseCategoryAndBusinessType(@RequestParam Long courseCategoryId, @RequestParam String businessType) {
+        return serviceGoodsService.getServiceGoodsByCourseCategoryAndBusinessType(courseCategoryId, businessType);
     }
 }

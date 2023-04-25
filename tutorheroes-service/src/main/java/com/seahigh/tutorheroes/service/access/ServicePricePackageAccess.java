@@ -38,6 +38,9 @@ public class ServicePricePackageAccess {
     }
 
     public List<ServicePricePackage> retrieveBasicPricePackagesByServiceGoodsIds(List<Long> serviceGoodsIds) {
+        if (serviceGoodsIds.isEmpty()) {
+            return new ArrayList<>();
+        }
         QueryWrapper<ServicePricePackage> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.in("service_goods_id", serviceGoodsIds);
         queryWrapper.eq("type", PricePackageTypeConstant.BASIC);

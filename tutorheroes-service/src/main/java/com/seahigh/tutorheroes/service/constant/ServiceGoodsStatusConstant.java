@@ -6,7 +6,7 @@ package com.seahigh.tutorheroes.service.constant;
  * @description
  */
 public class ServiceGoodsStatusConstant {
-    public static final Integer NOT_ON_SALE = 0;
+    public static final Integer DRAFT = 0;
 
     public static final Integer AUDITING = 1;
 
@@ -19,7 +19,7 @@ public class ServiceGoodsStatusConstant {
     public static final Integer PAUSED = 5;
 
     public static String getNameByValue(Integer value) {
-        if (NOT_ON_SALE.equals(value)) {
+        if (DRAFT.equals(value)) {
             return "未上架";
         } else if (AUDITING.equals(value)) {
             return "等待审核";
@@ -38,7 +38,7 @@ public class ServiceGoodsStatusConstant {
 
     public static Integer getValueByName(String name) {
         if ("未上架".equals(name)) {
-            return NOT_ON_SALE;
+            return DRAFT;
         } else if ("等待审核".equals(name)) {
             return AUDITING;
         } else if ("已上架".equals(name)) {

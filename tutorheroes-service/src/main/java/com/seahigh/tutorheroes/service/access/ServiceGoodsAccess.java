@@ -8,11 +8,11 @@ import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperF
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.access.mapper.ServiceGoodsMapper;
-import com.seahigh.tutorheroes.service.model.PricePackageField;
 import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -71,5 +71,16 @@ public class ServiceGoodsAccess {
             BeanUtil.setProperty(serviceGoods, modifyField, BeanUtil.getProperty(passedInServiceGoods, modifyField));
         }
         serviceGoodsMapper.updateById(serviceGoods);
+    }
+
+    public List<ServiceGoods> retrieveServiceGoodsByCourseCategoryIds(List<Long> courseCategoryIds, Integer businessType) {
+        if (courseCategoryIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("course_category_id", courseCategoryIds);
+        queryWrapper.eq("business_type", businessType);
+        queryWrapper.orderByDesc("time_created").last("limit 8");
+        return serviceGoodsMapper.selectList(queryWrapper);
     }
 }

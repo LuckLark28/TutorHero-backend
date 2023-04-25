@@ -65,6 +65,11 @@ public class CourseCategoryService {
         return ServerResponseEntity.success(courseCategoryVO);
     }
 
+    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByLevel(Integer level) {
+        List<CourseCategory> courseCategories = courseCategoryAccess.retrieveCourseCategoryByLevel(level);
+        return ServerResponseEntity.success(BeanUtil.copyToList(courseCategories, CourseCategoryVO.class));
+    }
+
     private void _recursivelyGetParent(CourseCategoryVO courseCategoryVO) {
         Long parentId = courseCategoryVO.getParentId();
         if (parentId != 0) {
@@ -75,4 +80,5 @@ public class CourseCategoryService {
         }
 
     }
+
 }

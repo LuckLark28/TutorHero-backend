@@ -15,8 +15,6 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class TutorVO extends BaseVO {
-    private String id;
-
     /**
      * 这些字段 由 user 表提供
      */

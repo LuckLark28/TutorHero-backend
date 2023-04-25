@@ -59,4 +59,9 @@ public class CourseCategoryAccess {
         return courseCategoryMapper.selectList(queryWrapper);
     }
 
+    public List<CourseCategory> retrieveCourseCategoryByLevel(Integer level) {
+        QueryWrapper<CourseCategory> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("level", level);
+        return courseCategoryMapper.selectList(queryWrapper);
+    }
 }

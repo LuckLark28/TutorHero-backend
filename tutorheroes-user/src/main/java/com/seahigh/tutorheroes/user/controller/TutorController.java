@@ -53,6 +53,11 @@ public class TutorController {
         return tutorService.getTutorBasicInfo(tutorId);
     }
 
+    @GetMapping("/basic-info-list-by-ids")
+    public ServerResponseEntity<List<TutorBasicInfoVO>> getTutorBasicInfosById(@RequestParam List<Long> tutorIds) {
+        return tutorService.getTutorBasicInfosById(tutorIds);
+    }
+
 
     @PostMapping("/save-tutor-name-and-abilities")
     public ServerResponseEntity<TutorVO> becomeTutorStepTwo(@RequestBody TutorDTO tutorDTO) {

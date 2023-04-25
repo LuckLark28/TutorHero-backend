@@ -5,7 +5,7 @@ public class BaseVO {
 	/**
 	 * id
 	 */
-	protected Long id;
+	protected String id;
 
 	/**
 	 * 创建时间
@@ -41,6 +41,14 @@ public class BaseVO {
 
 	public void setTimeDeleted(Long timeDeleted) {
 		this.timeDeleted = timeDeleted;
+	}
+
+	public String getId() {
+		return id;
+	}
+
+	public void setId(String id) {
+		this.id = id;
 	}
 
 	@Override

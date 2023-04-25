@@ -19,7 +19,7 @@ public class ServiceGoodsBasicInfoVO {
     /**
      * tutor 的基础信息
      */
-    private TutorBasicInfoVO tutorBasicInfoVO;
+    private TutorBasicInfoVO tutorBasicInfo;
 
     /**
      * 服务商品的类目

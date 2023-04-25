@@ -333,11 +333,24 @@ public class TutorService {
         return ServerResponseEntity.success(tutorBasicInfoVO);
     }
 
+    public ServerResponseEntity<List<TutorBasicInfoVO>> getTutorBasicInfosById(List<Long> tutorIds) {
+        List<Tutor> tutors = tutorAccess.retrieveTutorsByIds(tutorIds);
+        List<User> users = userAccess.retrieveUsersByIds(tutorIds);
+        Map<Long, User> userIdMap = users.stream().collect(Collectors.toMap(User::getId, e -> e));
+
+        List<TutorBasicInfoVO> tutorBasicInfoVOs = new ArrayList<>();
+        for (Tutor tutor : tutors) {
+            User user = userIdMap.get(tutor.getId());
+            TutorBasicInfoVO tutorBasicInfoVO = _mapUserAndTutorToTutorBasicInfoVO(user, tutor);
+            tutorBasicInfoVOs.add(tutorBasicInfoVO);
+        }
+        return ServerResponseEntity.success(tutorBasicInfoVOs);
+    }
+
     private TutorBasicInfoVO _mapUserAndTutorToTutorBasicInfoVO(User user, Tutor tutor) {
         TutorBasicInfoVO tutorBasicInfoVO = BeanUtil.copyProperties(user, TutorBasicInfoVO.class);
         tutorBasicInfoVO.setLevel(tutor.getLevel());
         return tutorBasicInfoVO;
     }
-
 
 }

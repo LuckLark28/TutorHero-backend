@@ -8,6 +8,7 @@ import com.seahigh.tutorheroes.service.model.PricePackageField;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,6 +28,9 @@ public class PricePackageFieldAccess {
     }
 
     public List<PricePackageField> retrievePricePackageFieldsByPricePackageIds(List<Long> pricePackageIds) {
+        if (pricePackageIds.isEmpty()) {
+            return new ArrayList<>();
+        }
         QueryWrapper<PricePackageField> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.in("price_package_id", pricePackageIds);
         return pricePackageFieldMapper.selectList(queryWrapper);
@@ -46,6 +50,10 @@ public class PricePackageFieldAccess {
         queryWrapper.eq("field_code", pricePackageField.getFieldCode());
         PricePackageField pricePackageField1 = new PricePackageField();
         pricePackageField1.setFieldValue(pricePackageField.getFieldValue());
-        pricePackageFieldMapper.update(pricePackageField1, queryWrapper);
+        int update = pricePackageFieldMapper.update(pricePackageField1, queryWrapper);
+        if (update == 0) {
+            // 没有该字段，所以插入
+            pricePackageFieldMapper.insert(pricePackageField);
+        }
     }
 }
