@@ -1,12 +1,12 @@
 server:
-  port: 80
+  port: 8888
 spring:
   application:
     name: tutorheroes-gateway
   cloud:
     nacos:
       discovery:
-        server-addr: ${NACOS_HOST:localhost}:${NACOS_PORT:8848}
+        server-addr: ${NACOS_HOST:47.100.93.20}:${NACOS_PORT:8848}
         username: nacos
         password: nacos
       config:

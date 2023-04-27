@@ -18,10 +18,10 @@ public class OSSConfig {
     private String endpoint;
     @Value("${oss.bucket}")
     private String bucket;
-    @Value("${oss.access-key-id}")
-    private String accessKeyId;
-    @Value("${oss.access-key-secret}")
-    private String accessKeySecret;
+    @Value("${oss.access-key}")
+    private String accessKey;
+    @Value("${oss.secret-key}")
+    private String secretKey;
     @Value("${oss.type}")
     private Integer ossType;
 

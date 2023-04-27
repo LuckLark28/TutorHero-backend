@@ -5,7 +5,7 @@ public enum OssType {
 	/**
 	 * 阿里云oss
 	 */
-	ALI(0),
+	QINIU(0),
 
 	/**
 	 * minio

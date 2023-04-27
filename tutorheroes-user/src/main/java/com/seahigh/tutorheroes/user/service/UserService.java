@@ -10,6 +10,7 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.rocketmq.constant.RocketMQConstant;
+import com.seahigh.tutorheroes.common.utils.EnglishNameGenerator;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -136,7 +137,6 @@ public class UserService {
         if (user == null) {
             // 用户不存在，创建用户
             user = _createNewUser(BeanUtil.copyProperties(authenticationDTO, User.class));
-            User newUser = BeanUtil.copyProperties(authenticationDTO, User.class);
 
         }
 
@@ -154,6 +154,7 @@ public class UserService {
 
     @Transactional(rollbackFor = Exception.class)
     protected User _createNewUser(User newUser) {
+        newUser.setNickname(EnglishNameGenerator.generate());
         User user = userAccess.createUser(newUser);
         notificationSettingAccess.insertNotificationSetting(user.getId());
         return user;

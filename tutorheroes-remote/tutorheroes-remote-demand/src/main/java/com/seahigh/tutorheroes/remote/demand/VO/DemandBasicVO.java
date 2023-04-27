@@ -12,7 +12,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class DemandBasicVO extends BaseVO {
-    private Long id;
     private String title;
     private String mainImage;
 }
