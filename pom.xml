@@ -53,8 +53,6 @@
         <orika.version>1.5.4</orika.version>
         <jsoup.version>1.15.3</jsoup.version>
         <elasticsearch.version>7.17.5</elasticsearch.version>
-<!--        <minio.version>8.2.2</minio.version>-->
-        <rocketmq-springboot.version>2.2.2</rocketmq-springboot.version>
 
         <log4j.version>1.2.17</log4j.version>
         <lombok.version>1.18.20</lombok.version>
@@ -164,11 +162,6 @@
                         <groupId>commons-logging</groupId>
                     </exclusion>
                 </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.rocketmq</groupId>
-                <artifactId>rocketmq-spring-boot-starter</artifactId>
-                <version>${rocketmq-springboot.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.alibaba</groupId>
@@ -281,7 +274,6 @@
                     </delimiters>
                     <useDefaultDelimiters>false</useDefaultDelimiters>
                 </configuration>
-
             </plugin>
         </plugins>
         <resources>
@@ -310,14 +302,14 @@
             <id>test</id>
             <properties>
                 <profiles.active>test</profiles.active>
-                <nacos.namespace>tutorheroes-test</nacos.namespace>
+                <nacos.namespace>fd64bcc4-3df9-407d-8c27-5240005f8c25</nacos.namespace>
             </properties>
         </profile>
         <profile>
             <id>prod</id>
             <properties>
                 <profiles.active>prod</profiles.active>
-                <nacos.namespace>tutorheroes-prod</nacos.namespace>
+                <nacos.namespace>51e5ec54-f120-4c6e-a1e5-cd4a19cb59bc</nacos.namespace>
             </properties>
         </profile>
     </profiles>

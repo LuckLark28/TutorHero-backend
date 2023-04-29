@@ -9,7 +9,6 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.common.rocketmq.constant.RocketMQConstant;
 import com.seahigh.tutorheroes.common.utils.EnglishNameGenerator;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
@@ -25,15 +24,12 @@ import com.seahigh.tutorheroes.user.VO.user.TokenInfoVO;
 import com.seahigh.tutorheroes.user.access.NotificationSettingAccess;
 import com.seahigh.tutorheroes.user.access.UserAccess;
 import com.seahigh.tutorheroes.user.access.UserWriteOffLogAccess;
+import com.seahigh.tutorheroes.user.asyncTasks.SendEmailTask;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.security.TokenManager;
 import com.seahigh.tutorheroes.user.model.user.NotificationSetting;
 import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.client.producer.SendCallback;
-import org.apache.rocketmq.client.producer.SendResult;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
-import org.springframework.messaging.support.GenericMessage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +37,9 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
@@ -60,8 +59,9 @@ public class UserService {
     @Resource
     private UserWriteOffLogAccess userWriteOffLogAccess;
 
-    @Resource
-    private RocketMQTemplate verificationNotifyTemplate;
+    private final ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(10, 20, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
+//    @Resource
+//    private RocketMQTemplate verificationNotifyTemplate;
 
     public User getUserByUserId(Long userId) {
         return userAccess.retrieveUserById(userId);
@@ -187,17 +187,8 @@ public class UserService {
     }
 
     private void _asyncSendEmailVerificationCode(String email, String code) {
-        verificationNotifyTemplate.asyncSend(RocketMQConstant.VERIFICATION_CODE_TOPIC, new GenericMessage<>(new String[]{email, code}), new SendCallback() {
-            
-            public void onSuccess(SendResult sendResult) {
-                log.info(sendResult.toString());
-            }
-
-            
-            public void onException(Throwable throwable) {
-                log.warn(throwable.getMessage());
-            }
-        });
+        log.info("发送邮箱验证码：{}", code);
+        threadPoolExecutor.execute(new SendEmailTask(code, email));
     }
 
     public PageVO<UserDetailVO> page(PageDTO pageDTO, UserQueryDTO userQueryDTO) {

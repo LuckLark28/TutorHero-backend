@@ -7,6 +7,7 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_HOST:47.100.93.20}:${NACOS_PORT:8848}
+        namespace: @nacos.namespace@
         username: nacos
         password: nacos
       config:

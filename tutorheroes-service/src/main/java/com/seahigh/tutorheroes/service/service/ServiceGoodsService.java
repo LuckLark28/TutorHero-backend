@@ -11,7 +11,6 @@ import com.seahigh.tutorheroes.common.utils.CompareUtils;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
-import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -223,12 +222,14 @@ public class ServiceGoodsService {
     }
 
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods() {
+        log.info("查询首页推荐商品");
         PageDTO pageDTO = new PageDTO();
         pageDTO.setPageNum(1);
         pageDTO.setPageSize(8);
         pageDTO.setColumns(new String[]{"timeCreated"});
         pageDTO.setOrders(new String[]{"desc"});
         Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, new ServiceGoodsQueryDTO());
+        log.info("查询首页推荐商品，查询结果：{}", serviceGoodsPage.getRecords());
         List<ServiceGoods> records = serviceGoodsPage.getRecords();
         return ServerResponseEntity.success(_mapServiceGoodsToServiceGoodsBasicInfoVO(records, true, true));
     }
@@ -339,21 +340,25 @@ public class ServiceGoodsService {
         Map<Long, String> courseCategoryMap = new HashMap<>();
         if (includingCourseCategory) {
             List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
-            List<CourseCategoryVO> courseCategories = universityFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
-            courseCategoryMap = courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
+            if (!courseCategoryIds.isEmpty()) {
+                List<CourseCategoryVO> courseCategories = universityFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
+                courseCategoryMap = courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
+            }
         }
 
         // 获得 tutor basicInfo
         Map<Long, TutorBasicInfoVO> tutorBasicInfoMap = new HashMap<>();
         if (includingTutor) {
             List<Long> tutorIds = serviceGoods.stream().map(ServiceGoods::getTutorId).collect(Collectors.toList());
-            ServerResponseEntity<List<TutorBasicInfoVO>> tutorBasicInfosById = tutorFeignClient.getTutorBasicInfosById(tutorIds);
-            if (!tutorBasicInfosById.isSuccess()) {
-                log.error(tutorBasicInfosById.getMsg());
-                throw new TutorHeroesException("获取 tutor 信息失败");
+            if (!tutorIds.isEmpty()) {
+                ServerResponseEntity<List<TutorBasicInfoVO>> tutorBasicInfosById = tutorFeignClient.getTutorBasicInfosById(tutorIds);
+                if (!tutorBasicInfosById.isSuccess()) {
+                    log.error(tutorBasicInfosById.getMsg());
+                    throw new TutorHeroesException("获取 tutor 信息失败");
+                }
+                List<TutorBasicInfoVO> data = tutorBasicInfosById.getData();
+                tutorBasicInfoMap = data.stream().collect(Collectors.toMap(e -> Long.parseLong(e.getId()), Function.identity()));
             }
-            List<TutorBasicInfoVO> data = tutorBasicInfosById.getData();
-            tutorBasicInfoMap = data.stream().collect(Collectors.toMap(e -> Long.parseLong(e.getId()), Function.identity()));
         }
 
         for (ServiceGoods serviceGood : serviceGoods) {

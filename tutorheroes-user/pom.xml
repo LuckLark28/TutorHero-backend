@@ -31,11 +31,6 @@
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
-            <artifactId>tutorheroes-common-rocketmq</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-common-cache</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -68,5 +63,14 @@
             <scope>provided</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

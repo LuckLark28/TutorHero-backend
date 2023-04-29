@@ -15,7 +15,6 @@
         <module>tutorheroes-common-core</module>
         <module>tutorheroes-common-cache</module>
         <module>tutorheroes-common-database</module>
-        <module>tutorheroes-common-rocketmq</module>
         <module>tutorheroes-common-security</module>
     </modules>
 
