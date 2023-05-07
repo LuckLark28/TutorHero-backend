@@ -247,6 +247,11 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
     }
 
+    public ServerResponseEntity<Map<String, ServicePricePackageVO>> getServicePricePackage(Long serviceGoodsId) {
+        ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(serviceGoodsId);
+        return ServerResponseEntity.success(_getPricePackages(serviceGoods.getId(), serviceGoods.getBusinessType()));
+    }
+
     // region 私有方法 DTO 转 Model
 
     /**
@@ -365,6 +370,7 @@ public class ServiceGoodsService {
             ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = BeanUtil.copyProperties(serviceGood, ServiceGoodsBasicInfoVO.class);
             serviceGoodsBasicInfoVO.setImage(serviceGood.getImages().split(",")[0]);
             serviceGoodsBasicInfoVO.setPrice(basicPackagesMap.get(serviceGood.getId()).toString());
+            serviceGoodsBasicInfoVO.setBusinessType(BusinessTypeConstant.getNameByValue(serviceGood.getBusinessType()));
             if (includingCourseCategory) {
                 serviceGoodsBasicInfoVO.setCourseCategoryChineseName(courseCategoryMap.get(serviceGood.getCourseCategoryId()));
             }

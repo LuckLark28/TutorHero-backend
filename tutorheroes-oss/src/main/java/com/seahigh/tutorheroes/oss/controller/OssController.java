@@ -36,7 +36,7 @@ public class OssController {
         log.info(ossConfig.toString());
         log.info("请求 qiniu token");
         StringMap putPolicy = new StringMap();
-        putPolicy.put("returnBody", "{\"hash\":\"$(etag)\",\"bucket\":\"$(bucket)\",\"fsize\":$(fsize),\"fname\":\"$(fname)\",\"key\": \"$(key)\"}");
+        putPolicy.put("returnBody", "{\"hash\":\"$(etag)\",\"bucket\":\"$(bucket)\",\"fsize\":$(fsize),\"fname\":\"$(fname)\",\"mimeType\":\"$(mimeType)\",\"key\": \"$(key)\"}");
         long expireSeconds = 3600;
         String token = auth.uploadToken(bucket, null, expireSeconds, putPolicy);
         log.info("返回 token: {}", token);

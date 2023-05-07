@@ -9,6 +9,7 @@ import com.seahigh.tutorheroes.service.DTO.ServiceGoodsDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
+import com.seahigh.tutorheroes.service.VO.ServicePricePackageVO;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -112,5 +113,10 @@ public class ServiceController {
     @GetMapping("/list-by-course-category-and-business-type")
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByCourseCategoryAndBusinessType(@RequestParam Long courseCategoryId, @RequestParam String businessType) {
         return serviceGoodsService.getServiceGoodsByCourseCategoryAndBusinessType(courseCategoryId, businessType);
+    }
+
+    @GetMapping("/price-package")
+    public ServerResponseEntity<Map<String, ServicePricePackageVO>> getServicePricePackage(@RequestParam Long serviceGoodsId) {
+        return serviceGoodsService.getServicePricePackage(serviceGoodsId);
     }
 }

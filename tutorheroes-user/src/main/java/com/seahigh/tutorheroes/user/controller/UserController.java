@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -43,11 +44,16 @@ public class UserController {
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
     }
 
-
     @GetMapping("/detail")
     public ServerResponseEntity<UserDetailVO> getUserByUserUuid(@RequestParam(required = false) Long userId) {
         User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserDetailVO.class));
+    }
+
+    @GetMapping("/public-infos")
+    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfos(@RequestParam List<Long> userIds) {
+
+        return userService.getUserPublicInfoList(userIds);
     }
 
     @GetMapping("/account-security-setting")

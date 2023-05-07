@@ -12,6 +12,7 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.EnglishNameGenerator;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
@@ -137,7 +138,6 @@ public class UserService {
         if (user == null) {
             // 用户不存在，创建用户
             user = _createNewUser(BeanUtil.copyProperties(authenticationDTO, User.class));
-
         }
 
         UserInfoInTokenBO userInfoInTokenBO = BeanUtil.copyProperties(user, UserInfoInTokenBO.class);
@@ -176,19 +176,9 @@ public class UserService {
         return ServerResponseEntity.success(BeanUtil.copyProperties(tokenInfoBO, TokenInfoVO.class));
     }
 
-    private String _generateVerificationCode() {
-        return String.valueOf(new Random().nextInt(899999) + 100000);
-
-    }
-
-    private void _asyncSendPhoneVerificationCode(String phone, String code) {
-
-        //TODO
-    }
-
-    private void _asyncSendEmailVerificationCode(String email, String code) {
-        log.info("发送邮箱验证码：{}", code);
-        threadPoolExecutor.execute(new SendEmailTask(code, email));
+    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfoList(List<Long> userIds) {
+        List<User> users = userAccess.retrieveUsersByIds(userIds);
+        return ServerResponseEntity.success(BeanUtil.copyToList(users, UserPublicVO.class));
     }
 
     public PageVO<UserDetailVO> page(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
@@ -293,5 +283,20 @@ public class UserService {
         }
         notificationSettingAccess.updateNotificationSetting(notificationSetting);
         return ServerResponseEntity.success("修改成功");
+    }
+
+    private String _generateVerificationCode() {
+        return String.valueOf(new Random().nextInt(899999) + 100000);
+
+    }
+
+    private void _asyncSendPhoneVerificationCode(String phone, String code) {
+
+        //TODO
+    }
+
+    private void _asyncSendEmailVerificationCode(String email, String code) {
+        log.info("发送邮箱验证码：{}", code);
+        threadPoolExecutor.execute(new SendEmailTask(code, email));
     }
 }

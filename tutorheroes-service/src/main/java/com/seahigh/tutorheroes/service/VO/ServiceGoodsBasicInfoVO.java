@@ -39,4 +39,6 @@ public class ServiceGoodsBasicInfoVO {
 
     private Integer status;
 
+    private String businessType;
+
 }
