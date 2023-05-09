@@ -1,11 +1,13 @@
 package com.seahigh.tutorheroes.demand.controller;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.demand.DTO.DemandDTO;
+import com.seahigh.tutorheroes.demand.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.demand.model.Demand;
 import com.seahigh.tutorheroes.demand.service.DemandService;
+// import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -23,7 +25,12 @@ public class DemandController {
     }
 
     @PostMapping("post_demand")
-    public ServerResponseEntity<String> createNewDemand(@RequestBody Demand demand) {
+    public ServerResponseEntity<String> createNewDemand(@RequestBody DemandDTO demandDTO) {
+        Demand demand = BeanUtil.copyProperties(demandDTO, Demand.class);
+        // TODO: 登陆拦截，届时可以取消注释，目前用22号user做测试接口
+//        demand.setUserId(AuthUserContext.get().getId());
+        demand.setUserId(22L);
+        demand.setStatus(DemandStatusEnum.WAIT_BIDDING.value);
         log.info("creating new demand {}", demand.getDescription());
         demandService.createDemand(demand);
         return ServerResponseEntity.success("OK");

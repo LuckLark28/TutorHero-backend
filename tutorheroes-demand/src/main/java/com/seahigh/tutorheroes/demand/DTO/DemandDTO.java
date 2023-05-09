@@ -13,12 +13,17 @@ public class DemandDTO {
     /**
      * 需求的专业方向，-> University 服务里面的 CourseCategory 字段
      */
-    private String course_category_id;
+    private String courseCategoryId;
 
     /**
      * 需求描述
      */
     private String description;
+
+    /**
+     * 相关附件的URL，最多5个，用逗号分隔
+     */
+    private String fileUrl;
 
     /**
      * 学校 id
