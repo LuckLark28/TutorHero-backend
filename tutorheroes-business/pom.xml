@@ -9,7 +9,7 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
-    <artifactId>tutorheroes-oss</artifactId>
+    <artifactId>tutorheroes-business</artifactId>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>
@@ -32,10 +32,11 @@
             <artifactId>tutorheroes-common-security</artifactId>
             <version>${project.version}</version>
         </dependency>
-<!--        <dependency>-->
-<!--            <groupId>io.minio</groupId>-->
-<!--            <artifactId>minio</artifactId>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-remote-user</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!--注册中心客户端-->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

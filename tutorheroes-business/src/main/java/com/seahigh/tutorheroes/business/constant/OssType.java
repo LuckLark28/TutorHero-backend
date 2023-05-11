@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.oss.constant;
+package com.seahigh.tutorheroes.business.constant;
 
 public enum OssType {
 

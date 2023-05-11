@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.oss.controller;
+package com.seahigh.tutorheroes.business.controller;
 
 import com.qiniu.common.QiniuException;
 import com.qiniu.storage.BucketManager;
@@ -7,7 +7,7 @@ import com.qiniu.storage.Region;
 import com.qiniu.util.Auth;
 import com.qiniu.util.StringMap;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.oss.config.OSSConfig;
+import com.seahigh.tutorheroes.business.config.OSSConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 

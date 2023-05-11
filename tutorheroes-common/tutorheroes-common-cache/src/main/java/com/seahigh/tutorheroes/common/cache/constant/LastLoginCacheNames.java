@@ -1,0 +1,6 @@
+package com.seahigh.tutorheroes.common.cache.constant;/**
+ * @author wangyonggang
+ * @date 2023/5/9
+ * @description
+ */public interface LastLoginCacheNames {
+}

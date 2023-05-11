@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.oss.config;
+package com.seahigh.tutorheroes.business.config;
 
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,8 +14,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @Data
 public class OSSConfig {
-//    @Value("${oss.endpoint}")
-//    private String endpoint;
     @Value("${oss.bucket}")
     private String bucket;
     @Value("${oss.access-key}")

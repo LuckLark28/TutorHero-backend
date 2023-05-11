@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.oss.VO;
+package com.seahigh.tutorheroes.business.VO;
 
 
 import lombok.Data;
