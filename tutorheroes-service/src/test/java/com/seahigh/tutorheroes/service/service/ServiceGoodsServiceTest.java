@@ -1,9 +1,8 @@
 package com.seahigh.tutorheroes.service.service;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.CollectionUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
@@ -14,9 +13,7 @@ import com.seahigh.tutorheroes.service.DTO.ServicePricePackageDTO;
 import com.seahigh.tutorheroes.service.VO.ApplicationServicePricePackageVO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
 import com.seahigh.tutorheroes.service.VO.ServicePricePackageVO;
-import com.seahigh.tutorheroes.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.service.constant.PricePackageTypeConstant;
-import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import com.seahigh.tutorheroes.service.model.ServicePricePackage;
 import io.netty.util.internal.ThreadLocalRandom;
 import org.junit.jupiter.api.*;

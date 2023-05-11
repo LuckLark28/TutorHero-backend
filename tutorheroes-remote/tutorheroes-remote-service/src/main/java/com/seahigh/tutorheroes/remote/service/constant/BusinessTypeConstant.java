@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.service.constant;
+package com.seahigh.tutorheroes.remote.service.constant;
 
 /**
  * @author wangyonggang

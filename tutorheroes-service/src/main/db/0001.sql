@@ -1,7 +1,7 @@
 create database if not exists tutorheroes_service default charset utf8mb4 collate utf8mb4_unicode_ci;
 
 create table if not exists tutorheroes_service.service_goods (
-    id bigint not null comment '主键',
+    id bigint unsigned not null comment '主键',
     time_created bigint not null default 0 comment '创建时间',
     time_updated bigint not null default 0  comment '更新时间',
     time_deleted bigint not null default 0 comment '删除时间',
@@ -20,7 +20,7 @@ create table if not exists tutorheroes_service.service_goods (
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
 create table if not exists tutorheroes_service.service_price_package (
-    id bigint not null comment '主键',
+    id bigint unsigned not null comment '主键',
     time_created bigint not null default 0 comment '创建时间',
     time_updated bigint not null default 0  comment '更新时间',
     time_deleted bigint not null default 0 comment '删除时间',
@@ -35,7 +35,7 @@ create table if not exists tutorheroes_service.service_price_package (
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
 create table if not exists tutorheroes_service.price_package_field (
-    id bigint not null comment '主键',
+    id bigint unsigned not null comment '主键',
     time_created bigint not null default 0 comment '创建时间',
     time_updated bigint not null default 0  comment '更新时间',
     time_deleted bigint not null default 0 comment '删除时间',

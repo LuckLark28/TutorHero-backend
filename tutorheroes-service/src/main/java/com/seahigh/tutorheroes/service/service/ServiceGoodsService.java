@@ -8,6 +8,7 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.CompareUtils;
+import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
@@ -19,7 +20,6 @@ import com.seahigh.tutorheroes.service.VO.*;
 import com.seahigh.tutorheroes.service.access.PricePackageFieldAccess;
 import com.seahigh.tutorheroes.service.access.ServiceGoodsAccess;
 import com.seahigh.tutorheroes.service.access.ServicePricePackageAccess;
-import com.seahigh.tutorheroes.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.service.constant.PricePackageTypeConstant;
 import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
 import com.seahigh.tutorheroes.service.model.PricePackageField;
@@ -54,9 +54,6 @@ public class ServiceGoodsService {
 
     @Resource
     private TutorFeignClient tutorFeignClient;
-
-    @Resource
-    private UserFeignClient userFeignClient;
 
     @Resource
     private UniversityFeignClient universityFeignClient;

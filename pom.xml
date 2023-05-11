@@ -23,7 +23,7 @@
         <module>tutorheroes-remote/tutorheroes-remote-university</module>
         <module>tutorheroes-remote/tutorheroes-remote-service</module>
         <module>tutorheroes-remote/tutorheroes-remote-demand</module>
-        <module>tutorheroes-oss</module>
+        <module>tutorheroes-business</module>
     </modules>
     <packaging>pom</packaging>
 

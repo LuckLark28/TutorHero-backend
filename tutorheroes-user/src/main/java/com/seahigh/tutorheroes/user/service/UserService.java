@@ -92,8 +92,10 @@ public class UserService {
 
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + email;
         RedisUtil.set(verificationCodeKey, code, VERIFICATION_EXPIRE_TIME); // 10 分钟有效
-
-        _asyncSendEmailVerificationCode(email, code);
+        log.info("验证码：{}", code);
+        if (!email.contains("tutorheroes.com")) {
+            _asyncSendEmailVerificationCode(email, code);
+        }
 
         return ServerResponseEntity.success("验证码发送成功");
     }

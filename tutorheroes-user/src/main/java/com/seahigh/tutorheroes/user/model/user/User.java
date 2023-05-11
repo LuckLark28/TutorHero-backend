@@ -87,5 +87,5 @@ public class User extends BaseModel {
     /**
      * 状态,1:正常,0:禁用
      */
-    private int status = 1;
+    private Integer status;
 }
