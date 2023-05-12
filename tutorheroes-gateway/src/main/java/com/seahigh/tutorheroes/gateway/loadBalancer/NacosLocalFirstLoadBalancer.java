@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.gateway.loadBalancer;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.loadbalancer.core.ReactorServiceInstanceLoadBalancer;
 
 import cn.hutool.core.net.NetUtil;

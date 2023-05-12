@@ -25,6 +25,7 @@ import org.springframework.core.env.Environment;
 @ConditionalOnDiscoveryEnabled
 // 这里引入 nacos 默认客户端配置，否则的话需要添加 配置 spring.cloud.loadbalancer.nacos.enabled = true
 @Import(NacosLoadBalancerClientConfiguration.class)
+@ConditionalOnProperty(value = "spring.cloud.loadbalancer.local-first", havingValue = "true")
 public class NacosLocalFirstLoadBalancerClientConfiguration {
     private static final Logger log = LoggerFactory.getLogger(NacosLocalFirstLoadBalancerClientConfiguration.class);
 
