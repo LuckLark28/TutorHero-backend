@@ -256,15 +256,15 @@ public class TutorService {
 
     public ServerResponseEntity<List<TutorEducationVO>> getTutorEducationByTutorId(Long tutorId) {
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
-
+        if (tutorEducations.size() == 0) {
+            return ServerResponseEntity.success(Collections.emptyList());
+        }
         List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
 
-        // 请求 university 数据
+        // 请求 university 数据, 如果没有数据, let it crash
         ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
         HashMap<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = new HashMap<>();
-        universityBasicInfoByIds.getData().forEach(e -> {
-            universityBasicInfoVOMap.put(e.getId(), e);
-        });
+        universityBasicInfoByIds.getData().forEach(e -> universityBasicInfoVOMap.put(e.getId(), e));
 
         List<TutorEducationVO> res = new ArrayList<>();
         tutorEducations.forEach(e -> {
@@ -323,6 +323,9 @@ public class TutorService {
      */
     public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoryByTutorId(Long tutorId) {
         List<TutorAbilityMap> tutorAbilityMaps = tutorAbilityMapAccess.retrieveTutorAbilityMapByTutorId(tutorId);
+        if (tutorAbilityMaps.size() == 0) {
+            return ServerResponseEntity.success(Collections.emptyList());
+        }
         List<Long> abilityIds = tutorAbilityMaps.stream().map(TutorAbilityMap::getCourseCategoryId).collect(Collectors.toList());
         return universityFeignClient.getCourseCategoriesByIds(abilityIds);
     }
