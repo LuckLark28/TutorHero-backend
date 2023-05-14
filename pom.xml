@@ -317,14 +317,14 @@
             <id>test</id>
             <properties>
                 <profiles.active>test</profiles.active>
-                <nacos.namespace>fd64bcc4-3df9-407d-8c27-5240005f8c25</nacos.namespace>
+                <nacos.namespace>74a4f9d8-fb56-4165-a197-284a26ad2f82</nacos.namespace>
             </properties>
         </profile>
         <profile>
             <id>prod</id>
             <properties>
                 <profiles.active>prod</profiles.active>
-                <nacos.namespace>51e5ec54-f120-4c6e-a1e5-cd4a19cb59bc</nacos.namespace>
+                <nacos.namespace>9a0d9cda-3cbe-4505-a4dc-d1e8aea73e17</nacos.namespace>
             </properties>
         </profile>
     </profiles>
