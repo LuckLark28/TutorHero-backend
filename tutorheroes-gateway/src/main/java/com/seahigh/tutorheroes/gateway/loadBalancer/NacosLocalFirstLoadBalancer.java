@@ -1,6 +1,8 @@
 package com.seahigh.tutorheroes.gateway.loadBalancer;
 
+import com.alibaba.cloud.nacos.loadbalancer.NacosLoadBalancer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.cloud.loadbalancer.core.ReactorServiceInstanceLoadBalancer;
 
 import cn.hutool.core.net.NetUtil;
@@ -35,25 +37,26 @@ public class NacosLocalFirstLoadBalancer implements ReactorServiceInstanceLoadBa
 
     private final String serviceId;
 
-    private ObjectProvider<ServiceInstanceListSupplier> serviceInstanceListSupplierProvider;
+    private final ObjectProvider<ServiceInstanceListSupplier> serviceInstanceListSupplierProvider;
 
     private final NacosDiscoveryProperties nacosDiscoveryProperties;
 
-    private Set<String> localIps;
+
+    private final Set<String> localIps = NetUtil.localIpv4s();;
 
     public NacosLocalFirstLoadBalancer(ObjectProvider<ServiceInstanceListSupplier> serviceInstanceListSupplierProvider, String serviceId, NacosDiscoveryProperties nacosDiscoveryProperties) {
+        log.info("NacosLocalFirstLoadBalancer init");
         this.serviceId = serviceId;
         this.serviceInstanceListSupplierProvider = serviceInstanceListSupplierProvider;
         this.nacosDiscoveryProperties = nacosDiscoveryProperties;
-        // 使用hutool 工具获取本机IP地址
-        this.localIps = NetUtil.localIpv4s();
+//        // 使用hutool 工具获取本机IP地址
     }
 
     @Override
     public Mono<Response<ServiceInstance>> choose(Request request) {
         ServiceInstanceListSupplier supplier = serviceInstanceListSupplierProvider
                 .getIfAvailable(NoopServiceInstanceListSupplier::new);
-        return supplier.get().next().map(this::getInstanceResponse);
+        return supplier.get(request).next().map(this::getInstanceResponse);
     }
 
     /**
@@ -61,10 +64,9 @@ public class NacosLocalFirstLoadBalancer implements ReactorServiceInstanceLoadBa
      * @param serviceInstances
      * @return
      */
-    private Response<ServiceInstance> getInstanceResponse(
-            List<ServiceInstance> serviceInstances) {
+    private Response<ServiceInstance> getInstanceResponse(List<ServiceInstance> serviceInstances) {
         if (serviceInstances.isEmpty()) {
-            log.warn("No servers available for service: " + this.serviceId);
+            log.warn("No servers available for service: {}", this.serviceId);
             return new EmptyResponse();
         }
         // 过滤与本机IP地址一样的服务实例
