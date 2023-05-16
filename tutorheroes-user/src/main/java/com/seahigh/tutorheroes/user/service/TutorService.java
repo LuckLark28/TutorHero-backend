@@ -214,7 +214,7 @@ public class TutorService {
     public ServerResponseEntity<TutorEducationVO> saveTutorEducation(TutorEducationDTO tutorEducationDTO) {
         log.info("保存导师的学历背景, 参数: tutorEducationDTO: {}", tutorEducationDTO);
         if (tutorEducationDTO.getTutorId() != null && !(Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value()))) {
-            log.info("非法参数，传入了 tutorId ，但不是管理后台操作");
+            log.warn("非法参数，传入了 tutorId ，但不是管理后台操作");
             return ServerResponseEntity.showFailMsg("非法操作");
         } else if (tutorEducationDTO.getTutorId() == null) {
             tutorEducationDTO.setTutorId(AuthUserContext.get().getId());
@@ -279,6 +279,9 @@ public class TutorService {
 
     public ServerResponseEntity<TutorEducationVO> getTutorHighestEducationByTutorId(Long tutorId) {
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
+        if (tutorEducations.isEmpty()) {
+            return ServerResponseEntity.showFailMsg("没有学历信息");
+        }
         List<TutorEducation> collect = tutorEducations.stream().filter(e -> e.getVerified() == 1).collect(Collectors.toList());
         TutorEducation tutorEducation;
         if (collect.size() == 0) {
@@ -286,14 +289,11 @@ public class TutorService {
         } else {
             tutorEducation = collect.stream().max(Comparator.comparing(TutorEducation::getDegree)).orElse(null);
         }
-        if (tutorEducation != null) {
-            ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
-            TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
-            tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(tutorEducation.getDegree()));
-            tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());
-            return ServerResponseEntity.success(tutorEducationVO);
-        }
-        return ServerResponseEntity.showFailMsg("没有学历信息");
+        ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
+        TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
+        tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(tutorEducation.getDegree()));
+        tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());
+        return ServerResponseEntity.success(tutorEducationVO);
     }
 
 

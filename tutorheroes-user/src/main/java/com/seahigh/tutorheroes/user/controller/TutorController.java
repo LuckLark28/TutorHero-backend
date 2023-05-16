@@ -12,10 +12,12 @@ import com.seahigh.tutorheroes.user.DTO.tutor.TutorQueryDTO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
 import com.seahigh.tutorheroes.user.service.TutorService;
+import com.seahigh.tutorheroes.user.utils.Util;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.util.List;
 import java.util.Objects;
 
@@ -33,21 +35,18 @@ public class TutorController {
     private TutorService tutorService;
 
     @GetMapping("page")
-    public ServerResponseEntity<List<TutorVO>> getTutorInPage(PageDTO pageDTO, TutorQueryDTO tutorQueryDTO) {
+    public ServerResponseEntity<List<TutorVO>> getTutorInPage(@Valid @RequestBody PageDTO pageDTO, @RequestBody TutorQueryDTO tutorQueryDTO) {
         return tutorService.getTutorsInPage(pageDTO, tutorQueryDTO);
     }
 
     @PostMapping("/save-profile")
-    public ServerResponseEntity<TutorVO> saveProfile(@RequestBody TutorDTO tutorDTO) {
+    public ServerResponseEntity<TutorVO> saveProfile(@Valid @RequestBody TutorDTO tutorDTO) {
         return tutorService.saveProfile(tutorDTO);
     }
 
     @GetMapping
     public ServerResponseEntity<TutorVO> getTutorProfile(@RequestParam(required = false) Long tutorId) {
-        if (tutorId == null) {
-            tutorId = AuthUserContext.get().getId();
-        }
-        return tutorService.getTutorProfile(tutorId);
+        return tutorService.getTutorProfile(Util._userId(tutorId));
     }
 
     @GetMapping("/basic-info")
@@ -63,6 +62,12 @@ public class TutorController {
 
     @PostMapping("/save-tutor-name-and-abilities")
     public ServerResponseEntity<TutorVO> becomeTutorStepTwo(@RequestBody TutorDTO tutorDTO) {
+        if (tutorDTO.getName() == null) {
+            return ServerResponseEntity.showFailMsg("name 不能为空");
+        }
+        if (tutorDTO.getAbilities() == null || tutorDTO.getAbilities().isEmpty()) {
+            return ServerResponseEntity.showFailMsg("abilities 不能为空");
+        }
         return tutorService.saveTutorNameAndAbilities(tutorDTO);
     }
 
@@ -72,7 +77,7 @@ public class TutorController {
     }
 
     @PostMapping("/tutor-education")
-    public ServerResponseEntity<TutorEducationVO> saveEducation(@RequestBody TutorEducationDTO tutorEducationDTO) {
+    public ServerResponseEntity<TutorEducationVO> saveEducation(@Valid @RequestBody TutorEducationDTO tutorEducationDTO) {
         return tutorService.saveTutorEducation(tutorEducationDTO);
     }
 
@@ -83,28 +88,28 @@ public class TutorController {
 
     @PostMapping("/tutor-education-verify")
     public ServerResponseEntity<String> verifyEducation(@RequestBody TutorEducationDTO tutorEducationDTO) {
+        if (tutorEducationDTO.getId() == null) {
+            return ServerResponseEntity.showFailMsg("id 不能为空");
+        }
         return tutorService.verifyTutorEducation(tutorEducationDTO.getId());
     }
 
     @PostMapping("/tutor-education-reject")
     public ServerResponseEntity<String> rejectEducation(@RequestBody TutorEducationDTO tutorEducationDTO) {
+        if (tutorEducationDTO.getId() == null) {
+            return ServerResponseEntity.showFailMsg("id 不能为空");
+        }
         return tutorService.rejectTutorEducation(tutorEducationDTO.getId());
     }
 
     @GetMapping("/tutor-education-by-user")
     public ServerResponseEntity<List<TutorEducationVO>> getEducation(@RequestParam(required = false) Long tutorId) {
-        if (tutorId == null) {
-            tutorId = AuthUserContext.forceGet().getId();
-        }
-        return tutorService.getTutorEducationByTutorId(tutorId);
+        return tutorService.getTutorEducationByTutorId(Util._userId(tutorId));
     }
 
     @GetMapping("/tutor-highest-education")
     public ServerResponseEntity<TutorEducationVO> getHighestEducation(@RequestParam(required = false) Long tutorId) {
-        if (tutorId == null) {
-            tutorId = AuthUserContext.forceGet().getId();
-        }
-        return tutorService.getTutorHighestEducationByTutorId(tutorId);
+        return tutorService.getTutorHighestEducationByTutorId(Util._userId(tutorId));
     }
 
     @GetMapping("/tutor-name")

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Repository
@@ -44,11 +45,10 @@ public class UserAccess {
 
     public List<User> retrieveUsersByIds(List<Long> userIds) {
         if (userIds.isEmpty()) {
-            return new ArrayList<>();
+            return Collections.emptyList();
         }
         QueryWrapper<User> userQueryWrapper = userQueryFactory.getQueryWrapper();
-        userQueryWrapper
-                .in("id", userIds);
+        userQueryWrapper.in("id", userIds);
         return userMapper.selectList(userQueryWrapper);
     }
 

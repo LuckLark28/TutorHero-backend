@@ -60,6 +60,6 @@ public class UserQueryDTO {
     /**
      * 状态,1:正常,0:禁用, -1 被删除
      */
-    private int status = 1;
+    private Integer status;
 
 }

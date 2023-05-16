@@ -61,8 +61,6 @@ public class UserService {
     private UserWriteOffLogAccess userWriteOffLogAccess;
 
     private final ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(10, 20, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
-//    @Resource
-//    private RocketMQTemplate verificationNotifyTemplate;
 
     public User getUserByUserId(Long userId) {
         return userAccess.retrieveUserById(userId);
@@ -232,7 +230,6 @@ public class UserService {
         user.setId(userId);
         user.setTimeDeleted(TimeUtils.now());
         userAccess.updateUserById(user);
-
         userWriteOffLogAccess.insertUserWriteOffLog(userId, leaveReasonSelect, leaveReason);
     }
 
@@ -250,8 +247,8 @@ public class UserService {
         return ServerResponseEntity.success("修改成功");
     }
 
-    public ServerResponseEntity<NotificationSettingVO> getNotificationSetting(Long userIdParam) {
-        NotificationSetting notificationSetting = notificationSettingAccess.retrieveNotificationSetting(userIdParam);
+    public ServerResponseEntity<NotificationSettingVO> getNotificationSetting(Long userId) {
+        NotificationSetting notificationSetting = notificationSettingAccess.retrieveNotificationSetting(userId);
         return ServerResponseEntity.success(BeanUtil.copyProperties(notificationSetting, NotificationSettingVO.class));
     }
 

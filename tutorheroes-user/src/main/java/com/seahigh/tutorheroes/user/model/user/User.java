@@ -8,11 +8,6 @@ import lombok.EqualsAndHashCode;
 @Data
 public class User extends BaseModel {
     /**
-     * 雪花算法生成 id
-     */
-    private Long id;
-
-    /**
      * 邮箱
      */
     private String email;
