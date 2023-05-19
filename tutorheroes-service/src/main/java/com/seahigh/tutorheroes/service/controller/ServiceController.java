@@ -4,10 +4,10 @@ import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
-import com.seahigh.tutorheroes.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
 import com.seahigh.tutorheroes.service.VO.ServicePricePackageVO;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
@@ -79,6 +79,11 @@ public class ServiceController {
     @PutMapping("/on-sale")
     public ServerResponseEntity<String> onSale(@RequestParam Long id) {
         return serviceGoodsService.onSale(id);
+    }
+
+    @GetMapping("/basic-info")
+    public ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(@RequestParam Long id) {
+        return serviceGoodsService.getServiceGoodsBasicInfo(id);
     }
 
     /**

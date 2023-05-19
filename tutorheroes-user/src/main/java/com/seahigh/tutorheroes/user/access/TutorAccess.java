@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
-import com.seahigh.tutorheroes.common.utils.Snowflake;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorQueryDTO;
 import com.seahigh.tutorheroes.user.access.mapper.TutorMapper;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;

@@ -27,6 +27,8 @@ public class DefaultAuthConfigAdapter implements AuthConfigAdapter {
 	 */
 	private static final String EXTERNAL_URI = "/**/auth/**";
 
+	private static final String[] PAYMENT_NOTIFY = {"/payment/alipay/notify"};
+
 
 	@Override
 	public List<String> pathPatterns() {
@@ -38,6 +40,7 @@ public class DefaultAuthConfigAdapter implements AuthConfigAdapter {
 		List<String> arrayList = new ArrayList<>();
 		arrayList.add(FEIGN_INSIDER_URI);
 		arrayList.add(EXTERNAL_URI);
+		arrayList.addAll(Arrays.asList(PAYMENT_NOTIFY));
 		arrayList.addAll(Arrays.asList(paths));
 		return arrayList;
 	}

@@ -36,12 +36,17 @@
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-remote-service</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-remote-demand</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
-            <artifactId>tutorheroes-remote-service</artifactId>
+            <artifactId>tutorheroes-remote-order</artifactId>
             <version>${project.version}</version>
         </dependency>
 

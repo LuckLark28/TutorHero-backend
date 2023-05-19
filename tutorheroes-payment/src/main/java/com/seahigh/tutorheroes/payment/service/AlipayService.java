@@ -1,0 +1,265 @@
+package com.seahigh.tutorheroes.payment.service;
+
+import com.alibaba.fastjson.JSONObject;
+import com.alipay.api.AlipayApiException;
+import com.alipay.api.AlipayClient;
+import com.alipay.api.internal.util.AlipaySignature;
+import com.alipay.api.request.AlipayTradePagePayRequest;
+import com.alipay.api.request.AlipayTradeQueryRequest;
+import com.alipay.api.response.AlipayTradePagePayResponse;
+import com.alipay.api.response.AlipayTradeQueryResponse;
+import com.google.gson.Gson;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.order.constant.PaymentTypeEnum;
+import com.seahigh.tutorheroes.payment.access.AlipayAccess;
+import com.seahigh.tutorheroes.payment.access.PaymentAccess;
+import com.seahigh.tutorheroes.payment.config.AlipayClientConfig;
+import com.seahigh.tutorheroes.payment.model.AlipayPayment;
+import com.seahigh.tutorheroes.payment.model.Payment;
+import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
+import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
+import io.seata.spring.annotation.GlobalTransactional;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.locks.ReentrantLock;
+
+@Service
+@Slf4j
+public class AlipayService {
+    @Resource
+    private AlipayClient alipayClient;
+
+    @Resource
+    private AlipayClientConfig alipayClientConfig;
+
+    @Resource
+    private OrderFeignClient orderFeignClient;
+
+    @Resource
+    private ServiceGoodsFeignClient serviceGoodsFeignClient;
+
+    @Resource
+    private AlipayAccess alipayAccess;
+
+    @Resource
+    private PaymentAccess paymentAccess;
+
+    private final ReentrantLock lock = new ReentrantLock();
+
+    public String tradePagePay(Long orderId) {
+        AlipayTradePagePayRequest request = new AlipayTradePagePayRequest();
+        //异步接收地址，仅支持http/https，公网可访问
+        request.setNotifyUrl(alipayClientConfig.getNotify_url());
+        //同步跳转地址，仅支持http/https
+        request.setReturnUrl("http://localhost:5173/home");
+
+        // 拿到订单信息
+        ServerResponseEntity<OrderBasicInfoVO> orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+        if (!orderBasicInfo.isSuccess()) {
+            // TODO 报警
+            throw new TutorHeroesException("请求订单失败", orderBasicInfo.getData());
+        }
+        if (orderBasicInfo.getData() == null) {
+            throw new TutorHeroesException("订单不存在");
+        }
+        BigDecimal price = new BigDecimal(orderBasicInfo.getData().getPrice()).add(new BigDecimal(orderBasicInfo.getData().getServiceFee()));
+        log.info("price: {}", price);
+        // 拿到商品信息中的商品标题
+        Long serviceGoodsId = orderBasicInfo.getData().getServiceGoodsId();
+        ServerResponseEntity<ServiceGoodsBasicInfoVO> serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId);
+        if (!serviceBasicInfo.isSuccess()) {
+            // TODO 报警
+            throw new TutorHeroesException("请求商品失败", serviceBasicInfo.getData());
+        }
+        if (serviceBasicInfo.getData() == null) {
+            throw new TutorHeroesException("商品不存在");
+        }
+        String serviceGoodsName = serviceBasicInfo.getData().getTitle();
+
+        // 传参
+        JSONObject bizContent = new JSONObject();
+        bizContent.put("out_trade_no", orderId);
+        bizContent.put("product_code", "FAST_INSTANT_TRADE_PAY");
+        bizContent.put("total_amount", price.toString());
+        bizContent.put("subject", serviceGoodsName);
+        bizContent.put("qr_pay_mode", "4");
+        bizContent.put("qrcode_width", "250");
+        log.info(bizContent.toString());
+        // 订单绝对超时时间, 格式为yyyy-MM-dd HH:mm:ss
+        // bizContent.put("time_expire", "");
+        request.setBizContent(bizContent.toString());
+
+        request.setBizContent(bizContent.toString());
+        try {
+            AlipayTradePagePayResponse response = alipayClient.pageExecute(request);
+            if(response.isSuccess()){
+                log.info("调用成功, {}", response.getBody());
+            } else {
+                log.info("调用失败, {}", response.getBody());
+                throw new TutorHeroesException("支付宝支付失败", response.getBody());
+            }
+            return response.getBody();
+        } catch (AlipayApiException e) {
+            throw new TutorHeroesException("支付宝支付失败", e);
+        }
+    }
+
+    @SneakyThrows
+    public String tradeNotify(Map<String, String> paramsMap) {
+        String res = "failure";
+        log.info("notify params: {}", paramsMap);
+        // 验签
+        boolean signVerified = AlipaySignature.rsaCertCheckV1(paramsMap, alipayClientConfig.getALIPAY_PUBLIC_KEY(), alipayClientConfig.getCHARSET(), alipayClientConfig.getSIGNTYPE()); //调用SDK验证签名
+        if (!signVerified) {
+            // TODO 验签失败则记录异常日志，并在response中返回failure.
+            log.error("支付宝支付成功异步回调验签失败");
+            return res;
+        }
+        // 1. 验证该通知数据中的 out_trade_no 是否为商家系统中创建的订单号
+        Long orderId = Long.valueOf(paramsMap.get("out_trade_no"));
+        ServerResponseEntity<OrderBasicInfoVO> orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+        if (!orderBasicInfo.isSuccess()) {
+            // TODO 报警
+            log.error("orderBasicInfo 获取失败");
+            return res;
+        } else if (orderBasicInfo.getData() == null) {
+            log.error("支付宝支付回调验签失败, orderId: {} 不存在", orderId);
+            return res;
+        }
+
+        // 2. 验证该通知数据中的 total_amount 是否确实为该订单的实际金额（即商户订单创建时的金额）
+        BigDecimal totalAmount = new BigDecimal(paramsMap.get("total_amount"));
+        BigDecimal orderPrice = new BigDecimal(orderBasicInfo.getData().getPrice());
+        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getData().getServiceFee());
+        if (orderPrice.add(serviceFee).compareTo(totalAmount) != 0) {
+            log.error("支付宝支付成功异步回调验签失败, 回调传进来的: {}, 数据库里的是: {}", totalAmount, orderPrice.add(serviceFee));
+            return res;
+        }
+
+        // 3. 验证该通知数据中的 seller_id（或者seller_email) 是否为out_trade_no这笔单据的对应的操作方
+        String sellerId = paramsMap.get("seller_id");
+        String sellerIdExpected = alipayClientConfig.getSELLER_ID();
+        if (!Objects.equals(sellerId, sellerIdExpected)) {
+            log.error("支付宝支付成功异步回调验签失败, sellerId 传进来的: {}, 应该是: {}", sellerId, sellerIdExpected);
+            return res;
+        }
+        // 4. 验证该通知数据中的 app_id 是否为该商户本身
+        String appId = paramsMap.get("app_id");
+        String appIdExpected = alipayClientConfig.getAPPID();
+        if (!Objects.equals(appId, appIdExpected)) {
+            log.error("支付宝支付成功异步回调验签失败, appId 传进来的: {}, 应该是: {}", appId, appIdExpected);
+            return res;
+        }
+
+        // 5. 判断 Trade success
+        String tradeStatus = paramsMap.get("trade_status");
+        if (!"TRADE_SUCCESS".equals(tradeStatus)) {
+            log.error("支付未成功");
+            return res;
+        }
+
+        // 处理逻辑幂等，即使支付宝重复通知，也不会重复处理
+        // 同时加锁, 处理并发的问题
+        _newPayment(orderBasicInfo.getData(), paramsMap);
+
+        return res;
+    }
+
+    @GlobalTransactional
+    @SneakyThrows
+    private String _newPayment(OrderBasicInfoVO orderBasicInfoVO, Map<String, String> paramsMap) {
+
+        // 处理逻辑幂等，即使支付宝重复通知，也不会重复处理
+        // 同时加锁, 处理并发的问题
+        String res = "failure";
+        if (lock.tryLock()) {
+            try {
+                if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.PAID.getName())) {
+                    return res;
+                }
+
+                Long orderId = Long.valueOf(orderBasicInfoVO.getId());
+                Long customerId = orderBasicInfoVO.getCustomerId();
+                // 1. 插入 AlipayPayment 表
+                AlipayPayment alipayPayment = new AlipayPayment();
+                alipayPayment.setOrderId(orderId);
+                alipayPayment.setTradeNo(paramsMap.get("trade_no"));
+                alipayPayment.setBuyerId(paramsMap.get("buyer_id"));
+                alipayPayment.setSellerId(paramsMap.get("seller_id"));
+                alipayPayment.setTotalAmount(new BigDecimal(paramsMap.get("total_amount")));
+                alipayPayment.setReceiptAmount(new BigDecimal(paramsMap.get("receipt_amount")));
+                alipayPayment.setInvoiceAmount(new BigDecimal(paramsMap.get("invoice_amount")));
+                alipayPayment.setBuyerPayAmount(new BigDecimal(paramsMap.get("buyer_pay_amount")));
+                alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment")));
+                alipayPayment.setFundBillList(paramsMap.get("fund_bill_list"));
+                alipayAccess.createNewPayment(alipayPayment);
+
+                // 2， 插入 Payment 表
+                Payment payment = new Payment();
+                payment.setUserId(customerId);
+                payment.setOrderId(orderId);
+                payment.setPaymentType(PaymentTypeEnum.ALIPAY.getValue());
+                payment.setPaymentId(alipayPayment.getId());
+                payment.setTotalAmount(alipayPayment.getTotalAmount());
+                payment.setReceiptAmount(alipayPayment.getReceiptAmount());
+                payment.setInvoiceAmount(alipayPayment.getInvoiceAmount());
+                paymentAccess.createNewPayment(payment);
+
+                // 3. 修改订单状态
+                orderFeignClient.orderPaid(orderId);
+
+                res = "success";
+            } finally {
+                // 释放锁
+                lock.unlock();
+            }
+        }
+        return res;
+
+    }
+
+    @SneakyThrows
+    public void checkPaymentStatus(Long orderId) {
+        AlipayTradeQueryRequest request = new AlipayTradeQueryRequest();
+        JSONObject bizContent = new JSONObject();
+        bizContent.put("out_trade_no", orderId);
+        request.setBizContent(bizContent.toString());
+        AlipayTradeQueryResponse response = alipayClient.execute(request);
+        if (response.isSuccess()) {
+            // TODO
+            String body = response.getBody();
+            String tradeStatus = response.getTradeStatus();
+            if ("TRADE_SUCCESS".equals(tradeStatus)) {
+                ServerResponseEntity<OrderBasicInfoVO> orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+                if (orderBasicInfo.isSuccess()) {
+                    Gson gson = new Gson();
+                    HashMap hashMap = gson.fromJson(body, HashMap.class);
+                    _newPayment(orderBasicInfo.getData(), hashMap);
+                }
+            } else if ("WAIT_BUYER_PAY".equals(tradeStatus)) {
+                // TODO
+            } else if ("TRADE_CLOSED".equals(tradeStatus)) {
+                // TODO
+            } else if ("TRADE_FINISHED".equals(tradeStatus)) {
+                // TODO
+            }
+        } else {
+            log.error("checkPaymentStatus 失败, orderId: {} 还未创建", orderId);
+            // TODO 报警 查单失败
+
+        }
+
+    }
+}

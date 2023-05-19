@@ -33,3 +33,37 @@ create table if not exists tutorheroes_order.custom_offer_extra_field (
 
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table if not exists tutorheroes_order.`order` (
+    id bigint not null comment '主键',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    demand_id bigint not null default 0 comment '需求id',
+    offer_id bigint not null default 0 comment '定制offer id',
+    service_goods_id bigint not null comment '服务商品id',
+    customer_id bigint not null comment '客户id',
+    tutor_id bigint not null comment '导师id',
+    time_to_deliver bigint not null comment '交付时间',
+    status tinyint not null default 0 comment '0待支付, 1已支付, 2订单交付, 3订单revision, 4订单关闭, 发起退款, 退款成功, 超时失败',
+    price decimal(10, 2) not null comment '价格',
+    service_fee decimal(10, 2) not null comment '服务费',
+    pay_time bigint not null default 0 comment '支付时间',
+    time_closed bigint not null default 0 comment '关闭时间',
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table if not exists tutorheroes_order.order_refund (
+    id bigint not null comment '主键',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    refund_amount decimal(10, 2) not null default 0 comment '退款金额',
+    refund_reason varchar(128) not null default '' comment '退款原因',
+    refund_remark varchar(128) not null default '' comment '退款备注',
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;

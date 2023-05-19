@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
-import com.seahigh.tutorheroes.common.utils.Snowflake;
 import com.seahigh.tutorheroes.user.DTO.user.UserQueryDTO;
 import com.seahigh.tutorheroes.user.access.mapper.UserMapper;
 import com.seahigh.tutorheroes.user.model.user.User;
@@ -13,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 

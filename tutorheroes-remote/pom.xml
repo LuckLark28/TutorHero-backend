@@ -14,6 +14,10 @@
     <description>tutorheroes 对内接口</description>
     <modules>
         <module>tutorheroes-remote-user</module>
+        <module>tutorheroes-remote-service</module>
+        <module>tutorheroes-remote-university</module>
+        <module>tutorheroes-remote-demand</module>
+        <module>tutorheroes-remote-order</module>
     </modules>
 
 

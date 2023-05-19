@@ -1,7 +1,6 @@
-package com.seahigh.tutorheroes.service.VO;
+package com.seahigh.tutorheroes.remote.service.VO;
 
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
-import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import lombok.Data;
 
 /**
@@ -15,6 +14,8 @@ public class ServiceGoodsBasicInfoVO {
     private Long id;
 
     private String title;
+
+    private String tutorId;
 
     /**
      * tutor 的基础信息

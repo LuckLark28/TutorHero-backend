@@ -1,0 +1,62 @@
+package com.seahigh.tutorheroes.order.access;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.order.access.mapper.OrderMapper;
+import com.seahigh.tutorheroes.order.constant.OrderSourceType;
+import com.seahigh.tutorheroes.order.model.Order;
+import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import org.springframework.stereotype.Repository;
+
+import javax.annotation.Resource;
+import java.sql.Time;
+
+/**
+ * @author wangyonggang
+ * @date 2023/5/17
+ * @description
+ */
+@Repository
+public class OrderAccess {
+    @Resource
+    public OrderMapper orderMapper;
+
+    private final BaseQueryWrapperFactory<Order> queryFactory = new BaseQueryWrapperFactory<>();
+
+    /**
+     * 获取已经生成的，未超时订单
+     * @param customerId 客户 id
+     * @param sourceId demandId 或者 offerId
+     * @param type 订单来源类型 {@link OrderSourceType}
+     */
+    public Order retrieveValidOrder(Long sourceId, OrderSourceType type) {
+        QueryWrapper<Order> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.ne("status", OrderStatusEnum.TIMEOUT.getValue());
+        if (type == OrderSourceType.DEMAND) {
+            queryWrapper.eq("demand_id", sourceId);
+        } else if (type == OrderSourceType.OFFER) {
+            queryWrapper.eq("offer_id", sourceId);
+        }
+        return orderMapper.selectOne(queryWrapper);
+    }
+
+    public Order retrieveOrder(Long orderId) {
+        return orderMapper.selectById(orderId);
+    }
+
+    public Order createOrder(Order order) {
+        orderMapper.insert(order);
+        return order;
+    }
+
+    public boolean updateOrderStatus(Long orderId, Integer status) {
+        Order order = new Order();
+        order.setId(orderId);
+        order.setStatus(status);
+        if (OrderStatusEnum.PAID.getValue().equals(status)) {
+            order.setPayTime(TimeUtils.now());
+        }
+        return orderMapper.updateById(order) == 1;
+    }
+}

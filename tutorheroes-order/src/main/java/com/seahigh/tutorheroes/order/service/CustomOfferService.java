@@ -59,7 +59,7 @@ public class CustomOfferService {
         return ServerResponseEntity.success(customOfferVO);
     }
 
-    public ServerResponseEntity<CustomOfferVO> getCustomerOffer(Long customOfferId) {
+    public CustomOfferVO getCustomerOffer(Long customOfferId) {
         CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(customOfferId);
         CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);
         customOfferVO.setBusinessType(BusinessTypeConstant.getNameByValue(customOffer.getBusinessType()));
@@ -68,6 +68,6 @@ public class CustomOfferService {
         Map<String, String> collect = customOfferExtraFields.stream().collect(Collectors.toMap(CustomOfferExtraField::getFieldKey, CustomOfferExtraField::getFieldValue));
         customOfferVO.setExtraFields(collect);
 
-        return ServerResponseEntity.success(customOfferVO);
+        return customOfferVO;
     }
 }

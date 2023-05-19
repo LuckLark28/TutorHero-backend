@@ -20,9 +20,11 @@
         <module>tutorheroes-gateway</module>
         <module>tutorheroes-remote</module>
         <module>tutorheroes-background</module>
-        <module>tutorheroes-remote/tutorheroes-remote-university</module>
-        <module>tutorheroes-remote/tutorheroes-remote-service</module>
-        <module>tutorheroes-remote/tutorheroes-remote-demand</module>
+<!--        <module>tutorheroes-remote/tutorheroes-remote-university</module>-->
+<!--        <module>tutorheroes-remote/tutorheroes-remote-service</module>-->
+<!--        <module>tutorheroes-remote/tutorheroes-remote-demand</module>-->
+<!--        <module>tutorheroes-remote/tutorheroes-remote-order</module>-->
+<!--        <module>tutorheroes-remote/tutorheroes-remote-user</module>-->
         <module>tutorheroes-business</module>
     </modules>
     <packaging>pom</packaging>
@@ -64,6 +66,7 @@
 
         <qiniu.version>7.13.0</qiniu.version>
         <rongcloud.version>3.2.34</rongcloud.version>
+        <alipay.version>4.34.0.ALL</alipay.version>
     </properties>
 
     <dependencyManagement>
@@ -232,6 +235,12 @@
                 <groupId>cn.rongcloud.im</groupId>
                 <artifactId>server-sdk-java</artifactId>
                 <version>${rongcloud.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.alipay.sdk</groupId>
+                <artifactId>alipay-sdk-java</artifactId>
+                <version>${alipay.version}</version>
             </dependency>
 
         </dependencies>

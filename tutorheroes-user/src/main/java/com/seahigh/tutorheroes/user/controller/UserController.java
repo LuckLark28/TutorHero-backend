@@ -37,8 +37,8 @@ public class UserController {
     }
 
     // 获取 user 信息
-    @GetMapping()
-    public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserUuid(@RequestParam(required = false) Long userId) {
+    @GetMapping
+    public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(@RequestParam(required = false) Long userId) {
         User user = userService.getUserByUserId(Util._userId(userId));
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
     }

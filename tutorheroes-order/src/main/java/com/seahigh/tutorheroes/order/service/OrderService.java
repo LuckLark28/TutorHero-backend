@@ -1,0 +1,110 @@
+package com.seahigh.tutorheroes.order.service;
+
+import cn.hutool.core.bean.BeanUtil;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.order.VO.OrderVO;
+import com.seahigh.tutorheroes.order.access.CustomOfferAccess;
+import com.seahigh.tutorheroes.order.access.OrderAccess;
+import com.seahigh.tutorheroes.order.constant.CustomOfferStatus;
+import com.seahigh.tutorheroes.order.constant.OrderSourceType;
+import com.seahigh.tutorheroes.order.model.CustomOffer;
+import com.seahigh.tutorheroes.order.model.Order;
+import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
+import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Objects;
+
+/**
+ * @author wangyonggang
+ * @date 2023/5/17
+ * @description
+ */
+@Service
+@Slf4j
+public class OrderService {
+    @Resource
+    private OrderAccess orderAccess;
+
+    @Resource
+    private CustomOfferAccess customOfferAccess;
+
+    @Resource
+    private ServiceGoodsFeignClient serviceGoodsFeignClient;
+
+    public ServerResponseEntity<OrderVO> createOrderByOfferId(Long offerId) {
+        Order order = orderAccess.retrieveValidOrder(offerId, OrderSourceType.OFFER);
+        if (order != null) {
+            return ServerResponseEntity.success(BeanUtil.copyProperties(order, OrderVO.class));
+        }
+        // 获取报价信息
+        CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(offerId);
+        Order orderToSave = new Order();
+        orderToSave.setOfferId(offerId);
+        orderToSave.setCustomerId(customOffer.getTargetUserId());
+        orderToSave.setServiceGoodsId(customOffer.getServiceGoodsId());
+        orderToSave.setTimeToDeliver(customOffer.getTimeToDeliver());
+        orderToSave.setPrice(customOffer.getPrice());
+        orderToSave.setServiceFee(_calculateServiceFee(customOffer.getPrice()));
+        // 获取对应的服务商品信息，进而拿到 tutorId
+        ServerResponseEntity<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId());
+        if (!serviceGoodsBasicInfo.isSuccess()) {
+            throw new TutorHeroesException("获取服务商品信息失败");
+        }
+        ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = serviceGoodsBasicInfo.getData();
+        orderToSave.setTutorId(Long.valueOf(serviceGoodsBasicInfoVO.getTutorId()));
+        log.info("createOrderByOfferId 真实保存对象: {}", orderToSave);
+        orderAccess.createOrder(orderToSave);
+        // TODO 定时任务，超时未支付的订单，自动取消
+        return ServerResponseEntity.success(BeanUtil.copyProperties(orderToSave, OrderVO.class));
+    }
+
+    public Order getOrder(Long orderId) {
+        return orderAccess.retrieveOrder(orderId);
+    }
+
+    public String updateOrderPaid(Long orderId) {
+        Order order = orderAccess.retrieveOrder(orderId);
+        if (order == null) {
+            throw new TutorHeroesException("订单不存在");
+        }
+        // 更新订单状态
+        order.setStatus(1);
+        boolean updated = orderAccess.updateOrderStatus(orderId, OrderStatusEnum.PAID.getValue());
+        if (!updated) {
+            // TODO 报警
+            return "update order failed";
+        }
+        // 更新报价状态
+        if (order.getOfferId() != null) {
+            customOfferAccess.updateCustomOfferStatus(order.getOfferId(), CustomOfferStatus.ACCEPTED);
+        }
+        return "update order paid success";
+    }
+
+    public Boolean getOrderPaidStatus(Long orderId) {
+        return Objects.equals(orderAccess.retrieveOrder(orderId).getStatus(), OrderStatusEnum.PAID.getValue());
+    }
+
+    private boolean _updateOrderStatus(Long orderId, Integer status) {
+        Order order = orderAccess.retrieveOrder(orderId);
+        if (order == null) {
+            throw new TutorHeroesException("订单不存在");
+        }
+        // 更新订单状态
+        order.setStatus(1);
+        return orderAccess.updateOrderStatus(orderId, status);
+    }
+
+    private BigDecimal _calculateServiceFee(BigDecimal price) {
+        // 5% 的服务费
+        return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.CEILING);
+    }
+
+}

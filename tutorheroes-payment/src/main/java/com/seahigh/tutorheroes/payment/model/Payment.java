@@ -1,64 +1,50 @@
 package com.seahigh.tutorheroes.payment.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
-
-public class Payment extends BaseModel implements Serializable {
-    private static final long serialVersionUID = 1L;
-
-    // 分布式id的key 是做什么用的？
+@EqualsAndHashCode(callSuper = true)
+@Data
+public class Payment extends BaseModel {
     public static final String DISTRIBUTED_ID_KEY = "tutorheroes-payment";
 
     /**
-     * 支付单号
-     */
-    private Long paymentId;
-
-    /**
-     * 用户的idd
+     * 用户的id
      */
     private Long userId;
 
     /**
      * 本次支付关联的订单号
      */
-    private String orderId;
+    private Long orderId;
 
     /**
-     * 外部订单流水号
+     * 支付方式的类别, 0 -> 支付宝, 1 -> 微信
      */
-    private String bizPayNo;
+    private Integer paymentType;
 
     /**
-     * 支付状态
+     * 根据支付类别的不同, 去不同的表查对应支付详情
      */
-    private Integer paymentStatus;
+    private Long paymentId;
 
     /**
-     * 支付金额
+     * 订单金额
      */
-    private Double paymentAmount;
+    private BigDecimal totalAmount;
 
     /**
-     * 版本号
+     * 实收金额
      */
-    private Integer version;
+    private BigDecimal receiptAmount;
 
     /**
-     * 回调内容
+     * 开票金额
      */
-    private String callbackContent;
-
-    /**
-     * 回调时间
-     */
-    private Date callbackTime;
-
-    /**
-     * 确认时间
-     */
-    private Date confirmTime;
+    private BigDecimal invoiceAmount;
 }

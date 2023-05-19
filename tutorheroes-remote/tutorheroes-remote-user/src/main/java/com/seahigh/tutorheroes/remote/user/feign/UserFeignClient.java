@@ -23,6 +23,9 @@ public interface UserFeignClient {
     @GetMapping(value = "/user/getUserByUserIds")
     ServerResponseEntity<List<UserPublicVO>> getUserByUserIds(@RequestParam("userIds") List<Long> userIds);
 
+    @GetMapping(value = "/user")
+    ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(@RequestParam("userId") Long userId);
+
     /**
      * 获取用户数据
      * @param userId

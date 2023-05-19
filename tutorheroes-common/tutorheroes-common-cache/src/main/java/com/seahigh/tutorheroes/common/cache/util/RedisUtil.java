@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import java.util.*;
@@ -266,5 +267,20 @@ public class RedisUtil {
                 value);
 
         return !Objects.equals(result, 0L);
+    }
+
+    public static Set<Object> getZSet(String key, Long min, Long max) {
+        ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
+        return zSet.rangeByScore(key, min, max);
+    }
+
+    public static Boolean addZSet(String key, String value, Double score) {
+        ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
+        return zSet.add(key, value, score);
+    }
+
+    public static void removeZSet(String key, Long min, Long max) {
+        ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
+        zSet.removeRange(key, min, max);
     }
 }

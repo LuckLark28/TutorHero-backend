@@ -28,6 +28,6 @@ public class CustomOfferController {
 
     @GetMapping
     public ServerResponseEntity<CustomOfferVO> getCustomOffer(@RequestParam Long customOfferId) {
-        return customOfferService.getCustomerOffer(customOfferId);
+        return ServerResponseEntity.success(customOfferService.getCustomerOffer(customOfferId));
     }
 }

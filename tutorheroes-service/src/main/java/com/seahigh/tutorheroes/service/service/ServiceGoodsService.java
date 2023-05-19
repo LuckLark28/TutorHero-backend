@@ -8,12 +8,12 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.CompareUtils;
+import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
-import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.service.DTO.*;
 import com.seahigh.tutorheroes.service.VO.*;
@@ -189,6 +189,15 @@ public class ServiceGoodsService {
         }
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.ON_SALE);
         return ServerResponseEntity.success("上架成功！");
+    }
+
+    public ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceGoodsBasicInfo(Long id) {
+        ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
+        if (serviceGoods == null) {
+            return ServerResponseEntity.showFailMsg("服务商品不存在");
+        }
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVO = _mapServiceGoodsToServiceGoodsBasicInfoVO(Collections.singletonList(serviceGoods), false, false);
+        return ServerResponseEntity.success(serviceGoodsBasicInfoVO.get(0));
     }
 
     public ServerResponseEntity<PageVO<ServiceGoodsBasicInfoVO>> getServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
