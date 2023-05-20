@@ -20,11 +20,6 @@
         <module>tutorheroes-gateway</module>
         <module>tutorheroes-remote</module>
         <module>tutorheroes-background</module>
-<!--        <module>tutorheroes-remote/tutorheroes-remote-university</module>-->
-<!--        <module>tutorheroes-remote/tutorheroes-remote-service</module>-->
-<!--        <module>tutorheroes-remote/tutorheroes-remote-demand</module>-->
-<!--        <module>tutorheroes-remote/tutorheroes-remote-order</module>-->
-<!--        <module>tutorheroes-remote/tutorheroes-remote-user</module>-->
         <module>tutorheroes-business</module>
     </modules>
     <packaging>pom</packaging>
@@ -55,6 +50,7 @@
         <orika.version>1.5.4</orika.version>
         <jsoup.version>1.15.3</jsoup.version>
         <elasticsearch.version>7.17.5</elasticsearch.version>
+        <captcha.version>1.2.5</captcha.version>
 
         <log4j.version>1.2.17</log4j.version>
         <lombok.version>1.18.20</lombok.version>
@@ -137,6 +133,11 @@
                 <groupId>org.jsoup</groupId>
                 <artifactId>jsoup</artifactId>
                 <version>${jsoup.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.anji-plus</groupId>
+                <artifactId>captcha</artifactId>
+                <version>${captcha.version}</version>
             </dependency>
             <dependency>
                 <groupId>ma.glasnost.orika</groupId>

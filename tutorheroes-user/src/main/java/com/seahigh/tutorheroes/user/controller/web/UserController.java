@@ -1,13 +1,11 @@
-package com.seahigh.tutorheroes.user.controller;
+package com.seahigh.tutorheroes.user.controller.web;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
-import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
+import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
 import com.seahigh.tutorheroes.user.DTO.user.NotificationSettingDTO;
-import com.seahigh.tutorheroes.user.DTO.user.UserQueryDTO;
 import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.user.model.user.User;
@@ -22,14 +20,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@RestController
+@RestController("webUserController")
 @RequestMapping("/user")
 @Slf4j
 public class UserController {
 
     @Resource
     private UserService userService;
-
 
     @GetMapping("/ping")
     public ServerResponseEntity<String> ping() {
@@ -44,8 +41,8 @@ public class UserController {
     }
 
     @GetMapping("/detail")
-    public ServerResponseEntity<UserDetailVO> getUserByUserId(@RequestParam(required = false) Long userId) {
-        User user = userService.getUserByUserId(Util._userId(userId));
+    public ServerResponseEntity<UserDetailVO> getUserByUserId() {
+        User user = userService.getUserByUserId(AuthUserContext.get().getId());
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserDetailVO.class));
     }
 
@@ -55,8 +52,8 @@ public class UserController {
     }
 
     @GetMapping("/account-security-setting")
-    public ServerResponseEntity<Map<String, Boolean>> getUserAccountSecuritySetting(@RequestParam(required = false) Long userId) {
-        User user = userService.getUserByUserId(Util._userId(userId));
+    public ServerResponseEntity<Map<String, Boolean>> getUserAccountSecuritySetting() {
+        User user = userService.getUserByUserId(AuthUserContext.get().getId());
         Map<String, Boolean> res = new HashMap<>();
         res.put("phone", !user.getPhone().isEmpty());
         res.put("email", !user.getEmail().isEmpty());
@@ -72,25 +69,9 @@ public class UserController {
         return ServerResponseEntity.success("更新成功");
     }
 
-    @GetMapping("/user-page")
-    public ServerResponseEntity<PageVO<UserDetailVO>> getUserPage(@Valid PageDTO pageDTO, UserQueryDTO userQueryDTO) {
-        return ServerResponseEntity.success(userService.page(pageDTO, userQueryDTO));
-    }
-
-    @PostMapping("/freeze")
-    public ServerResponseEntity<String> freezeUser(@RequestBody Long userId) {
-        return userService.freezeUser(userId);
-    }
-
-    @PostMapping("/unfreeze")
-    public ServerResponseEntity<String> unfreezeUser(@RequestBody Long userId) {
-        return userService.unfreezeUser(userId);
-    }
-
     @DeleteMapping
-    public ServerResponseEntity<String> deleteUser(@RequestParam(required = false) Long id, @RequestParam String leaveReasonSelect, @RequestParam String leaveReason) {
-        Long userId = Util._userId(id);
-        userService.userWriteOff(userId, leaveReasonSelect, leaveReason);
+    public ServerResponseEntity<String> deleteUser(@RequestParam String leaveReasonSelect, @RequestParam String leaveReason) {
+        userService.userWriteOff(AuthUserContext.get().getId(), leaveReasonSelect, leaveReason);
         return ServerResponseEntity.success("注销成功");
     }
 
@@ -103,8 +84,8 @@ public class UserController {
     }
 
     @GetMapping("/notification-setting")
-    public ServerResponseEntity<NotificationSettingVO> getNotificationSetting(@RequestParam(required = false) Long userId) {
-        return userService.getNotificationSetting(Util._userId(userId));
+    public ServerResponseEntity<NotificationSettingVO> getNotificationSetting() {
+        return userService.getNotificationSetting(AuthUserContext.get().getId());
     }
 
     @PutMapping("/notification-setting")

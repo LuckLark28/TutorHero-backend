@@ -1,11 +1,11 @@
-package com.seahigh.tutorheroes.user.controller;
+package com.seahigh.tutorheroes.user.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.PrincipalUtil;
 import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
 import com.seahigh.tutorheroes.user.DTO.user.RefreshTokenDTO;
 import com.seahigh.tutorheroes.user.VO.user.TokenInfoVO;
-import com.seahigh.tutorheroes.user.service.UserService;
+import com.seahigh.tutorheroes.user.service.LoginService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +21,7 @@ import javax.validation.Valid;
 public class LoginController {
 
     @Resource
-    private UserService userService;
+    private LoginService loginService;
 
     /**
      * 发送验证码
@@ -36,9 +36,9 @@ public class LoginController {
             return ServerResponseEntity.showFailMsg("发送验证码失败，手机号格式不正确");
         }
         if (authenticationDTO.getEmail() != null) {
-            return userService.sendEmailVerificationCode(authenticationDTO.getEmail());
+            return loginService.sendEmailVerificationCode(authenticationDTO.getEmail());
         } else {
-            return userService.sendPhoneVerificationCode(authenticationDTO.getPhone());
+            return loginService.sendPhoneVerificationCode(authenticationDTO.getPhone());
         }
     }
 
@@ -56,7 +56,7 @@ public class LoginController {
         } else if (authenticationDTO.getVerificationCode() == null) {
             return ServerResponseEntity.showFailMsg("登录失败，验证码不能为空");
         }
-        return userService.login(authenticationDTO);
+        return loginService.login(authenticationDTO);
     }
 
     /**
@@ -65,12 +65,12 @@ public class LoginController {
      */
     @PostMapping("/logout")
     public ServerResponseEntity<TokenInfoVO> logOut() {
-        return userService.logout();
+        return loginService.logout();
     }
 
     @PostMapping("/refresh")
     public ServerResponseEntity<TokenInfoVO> refreshToken(@Valid @RequestBody RefreshTokenDTO refreshTokenDTO) {
-        return userService.refreshToken(refreshTokenDTO);
+        return loginService.refreshToken(refreshTokenDTO);
     }
 
 }

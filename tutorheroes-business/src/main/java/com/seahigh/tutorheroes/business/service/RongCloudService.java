@@ -9,6 +9,7 @@ import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -40,11 +41,12 @@ public class RongCloudService {
         UserChat userChat = userChatAccess.retrieveUserChatById(userId);
         // 用户不存在，新增用户
         if (userChat == null) {
-            ServerResponseEntity<UserDetailVO> userData = userFeignClient.getUserData(userId);
+            ServerResponseEntity<UserPublicVO> userData = userFeignClient.getUserPublicInfoByUserId(userId);
             if (!userData.isSuccess()) {
+                // TODO 报警
                 return ServerResponseEntity.showFailMsg("用户异常");
             }
-            UserDetailVO data = userData.getData();
+            UserPublicVO data = userData.getData();
             if (data == null) {
                 return ServerResponseEntity.showFailMsg("用户不存在");
             }

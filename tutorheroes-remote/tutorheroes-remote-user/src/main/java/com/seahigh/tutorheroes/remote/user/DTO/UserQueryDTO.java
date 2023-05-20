@@ -1,9 +1,11 @@
-package com.seahigh.tutorheroes.user.DTO.user;
+package com.seahigh.tutorheroes.remote.user.DTO;
 
 import lombok.Data;
 
 /**
- * 后台筛选用户会传递的参数
+ * @author wangyonggang
+ * @date 2023/5/20
+ * @description
  */
 @Data
 public class UserQueryDTO {
