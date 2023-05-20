@@ -11,7 +11,7 @@ import com.seahigh.tutorheroes.common.utils.CompareUtils;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
-import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
+import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -56,7 +56,7 @@ public class ServiceGoodsService {
     private TutorFeignClient tutorFeignClient;
 
     @Resource
-    private UniversityFeignClient universityFeignClient;
+    private CourseCategoryFeignClient courseCategoryFeignClient;
 
     private final String[] serviceGoodsModifiableFields = {"title", "description", "courseCategoryId", "images", "searchTags"};
 
@@ -138,7 +138,7 @@ public class ServiceGoodsService {
         serviceGoodsVO.setPricePackages(pricePackages);
 
         // 3. 从远程服务中获取 courseCategory
-        CourseCategoryVO courseCategoryVO = universityFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId()).getData();
+        CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId()).getData();
         serviceGoodsVO.setCourseCategory(courseCategoryVO);
 
         return ServerResponseEntity.success(serviceGoodsVO);
@@ -241,7 +241,7 @@ public class ServiceGoodsService {
     }
 
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByCourseCategoryAndBusinessType(Long courseCategoryId, String businessType) {
-        ServerResponseEntity<List<CourseCategoryVO>> children = universityFeignClient.getCourseCategoriesByParentId(courseCategoryId);
+        ServerResponseEntity<List<CourseCategoryVO>> children = courseCategoryFeignClient.getCourseCategoriesByParentId(courseCategoryId);
         if (!children.isSuccess()) {
             log.error(children.getMsg());
             throw new TutorHeroesException("获取课程分类失败");
@@ -352,7 +352,7 @@ public class ServiceGoodsService {
         if (includingCourseCategory) {
             List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
             if (!courseCategoryIds.isEmpty()) {
-                List<CourseCategoryVO> courseCategories = universityFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
+                List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
                 courseCategoryMap = courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
             }
         }

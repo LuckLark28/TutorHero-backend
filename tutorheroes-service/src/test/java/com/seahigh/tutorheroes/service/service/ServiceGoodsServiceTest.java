@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
+import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
@@ -41,7 +42,7 @@ import static org.mockito.Mockito.when;
 class ServiceGoodsServiceTest {
 
     @MockBean
-    private UniversityFeignClient universityFeignClient;
+    private CourseCategoryFeignClient courseCategoryFeignClient;
 
     @MockBean
     private TutorFeignClient tutorFeignClient;
@@ -112,7 +113,7 @@ class ServiceGoodsServiceTest {
     void getServiceGoods() {
         CourseCategoryVO courseCategoryVO = new CourseCategoryVO();
         courseCategoryVO.setId(COURSE_CATEGORY_ID);
-        when(universityFeignClient.getCourseCategoryById(COURSE_CATEGORY_ID)).thenReturn(ServerResponseEntity.success(courseCategoryVO));
+        when(courseCategoryFeignClient.getCourseCategoryById(COURSE_CATEGORY_ID)).thenReturn(ServerResponseEntity.success(courseCategoryVO));
         TutorBasicInfoVO tutorBasicInfoVO = new TutorBasicInfoVO();
         tutorBasicInfoVO.setId(TUTOR_ID.toString());
         when(tutorFeignClient.getTutorBasicInfo(TUTOR_ID)).thenReturn(ServerResponseEntity.success(tutorBasicInfoVO));

@@ -8,6 +8,7 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
+import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -57,6 +58,9 @@ public class TutorService {
 
     @Resource
     private UniversityFeignClient universityFeignClient;
+
+    @Resource
+    private CourseCategoryFeignClient courseCategoryFeignClient;
 
     /**
      * 分页获取导师列表
@@ -327,7 +331,7 @@ public class TutorService {
             return ServerResponseEntity.success(Collections.emptyList());
         }
         List<Long> abilityIds = tutorAbilityMaps.stream().map(TutorAbilityMap::getCourseCategoryId).collect(Collectors.toList());
-        return universityFeignClient.getCourseCategoriesByIds(abilityIds);
+        return courseCategoryFeignClient.getCourseCategoriesByIds(abilityIds);
     }
 
     public ServerResponseEntity<String> getTutorName(Long tutorId) {

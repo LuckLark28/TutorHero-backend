@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
+import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_INSIDE_URL_PREFIX;
+
 /**
  * @author wangyonggang
  * @date 2023/4/10
@@ -17,21 +19,9 @@ import java.util.List;
  */
 @FeignClient(value="tutorheroes-university", contextId = "university")
 public interface UniversityFeignClient {
-    @GetMapping(value = "/university/basic-info")
+    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/university/basic-info")
     ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(@RequestParam("universityId")  Long id);
 
-    @GetMapping(value = "/university/list-basic-info-by-ids")
+    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/university/list-basic-info-by-ids")
     ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByIds(@RequestParam("universityIds") List<Long> ids);
-
-    @GetMapping(value="/university/course-category/by-ids")
-    ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByIds(@RequestParam("ids") List<Long> ids);
-
-    @GetMapping(value="/university/course-category/chinese-names")
-    ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(@RequestParam("ids") List<Long> ids);
-
-    @GetMapping(value="/university/course-category/by-id")
-    ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(@RequestParam("id") Long id);
-
-    @GetMapping("/university/course-category/children")
-    ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByParentId(@RequestParam("parentId") Long parentId);
 }
