@@ -9,7 +9,6 @@ import java.util.List;
 
 @RefreshScope
 @Configuration
-@ConfigurationProperties("feign.inside")
 public class FeignInsideAuthConfig {
 
     /**
