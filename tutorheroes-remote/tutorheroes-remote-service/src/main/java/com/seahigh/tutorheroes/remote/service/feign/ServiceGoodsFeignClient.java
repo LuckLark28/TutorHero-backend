@@ -6,6 +6,8 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_INSIDE_URL_PREFIX;
+
 /**
  * @author wangyonggang
  * @date 2023/5/17
@@ -13,6 +15,6 @@ import org.springframework.web.bind.annotation.RequestParam;
  */
 @FeignClient(value="tutorheroes-service", contextId = "service")
 public interface ServiceGoodsFeignClient {
-    @GetMapping(value = "/service/basic-info")
+    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/service/basic-info")
     ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(@RequestParam(value = "id") Long id);
 }

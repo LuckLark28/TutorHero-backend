@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.service.controller;
+package com.seahigh.tutorheroes.service.controller.web;
 
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-@RestController
+@RestController("webServiceController")
 @RequestMapping("/service")
 @Slf4j
 public class ServiceController {
@@ -34,14 +34,8 @@ public class ServiceController {
     }
 
     @PostMapping("/save")
-    public ServerResponseEntity<String> saveNewService(@RequestBody ServiceGoodsDTO serviceGoodsDTO) {
-        if (serviceGoodsDTO.getTutorId() != null) {
-            if (!Objects.equals(AuthUserContext.get().getSysType(),SystemTypeEnum.PLATFORM.value())) {
-                return ServerResponseEntity.showFailMsg("非法操作");
-            }
-        } else {
-            serviceGoodsDTO.setTutorId(AuthUserContext.get().getId());
-        }
+    public ServerResponseEntity<String> saveNewService(@Valid @RequestBody ServiceGoodsDTO serviceGoodsDTO) {
+        serviceGoodsDTO.setTutorId(AuthUserContext.get().getId());
         if (serviceGoodsDTO.getId() == null) {
             log.info("save new service goods: {}", serviceGoodsDTO);
             return serviceGoodsService.saveNewServiceGoods(serviceGoodsDTO);
@@ -61,16 +55,6 @@ public class ServiceController {
         return serviceGoodsService.publishService(id);
     }
 
-    @PutMapping("/audit-pass")
-    public ServerResponseEntity<String> auditPass(@RequestParam Long id) {
-        return serviceGoodsService.auditPass(id);
-    }
-
-    @PutMapping("/audit-reject")
-    public ServerResponseEntity<String> auditReject(@RequestParam Long id) {
-        return serviceGoodsService.auditReject(id);
-    }
-
     @PutMapping("/pause")
     public ServerResponseEntity<String> pause(@RequestParam Long id) {
         return serviceGoodsService.pause(id);
@@ -88,7 +72,6 @@ public class ServiceController {
 
     /**
      * tutor 获取自己的服务列表，不做分页
-     * @return
      */
     @GetMapping("/list-by-tutor")
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfoByTutorId(@RequestParam(required = false) Long tutorId, @RequestParam(required = false) Integer status) {
@@ -96,18 +79,6 @@ public class ServiceController {
             tutorId = AuthUserContext.get().getId();
         }
         return serviceGoodsService.getServiceGoodsBasicInfoByTutorId(tutorId, status);
-    }
-
-    @GetMapping("/page")
-    public ServerResponseEntity<PageVO<ServiceGoodsBasicInfoVO>> getServiceGoodsInPage(@Valid PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
-        if (queryDTO.getTutorId() != null) {
-            if (!Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value())) {
-                return ServerResponseEntity.showFailMsg("非法操作");
-            }
-        } else {
-            queryDTO.setTutorId(AuthUserContext.get().getId());
-        }
-        return serviceGoodsService.getServiceGoodsInPage(pageDTO, queryDTO);
     }
 
     @GetMapping("/home-recommend")

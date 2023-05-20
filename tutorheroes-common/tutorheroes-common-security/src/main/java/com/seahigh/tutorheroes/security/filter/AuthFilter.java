@@ -13,7 +13,6 @@ import com.seahigh.tutorheroes.security.adapter.AuthConfigAdapter;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 
@@ -34,7 +33,7 @@ import java.util.Objects;
 @Component
 public class AuthFilter implements Filter {
 
-	private static Logger logger = LoggerFactory.getLogger(AuthFilter.class);
+	private static final Logger logger = LoggerFactory.getLogger(AuthFilter.class);
 
 	@Resource
 	private AuthConfigAdapter authConfigAdapter;
