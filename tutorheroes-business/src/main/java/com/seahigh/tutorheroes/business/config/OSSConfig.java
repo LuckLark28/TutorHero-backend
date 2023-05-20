@@ -1,0 +1,31 @@
+package com.seahigh.tutorheroes.business.config;
+
+import lombok.Data;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * @author wangyonggang
+ * @date 2023/4/11
+ * @description
+ */
+@RefreshScope
+@Configuration
+@Data
+public class OSSConfig {
+    @Value("${oss.bucket}")
+    private String bucket;
+    @Value("${oss.access-key}")
+    private String accessKey;
+    @Value("${oss.secret-key}")
+    private String secretKey;
+    @Value("${oss.type}")
+    private Integer ossType;
+
+    /**
+     * 最大上传长度单位m，默认2G
+     */
+    @Value("${oss.max-length:2048}")
+    private Integer maxLength;
+}

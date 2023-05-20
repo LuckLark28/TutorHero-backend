@@ -24,14 +24,14 @@ public class ServiceGoodsVO extends BaseVO {
     private String description;
 
     /**
-     * tutor 的基础信息
+     * tutor 的id
      */
-    private TutorBasicInfoVO tutorBasicInfoVO;
+    private Long tutorId;
 
     /**
      * 服务商品的类目
      */
-    private CourseCategoryVO courseCategoryVO;
+    private CourseCategoryVO courseCategory;
 
     /**
      * 主图
@@ -48,6 +48,8 @@ public class ServiceGoodsVO extends BaseVO {
     private Float averageRate;
 
     private List<String> searchTags;
+
+    private String businessType;
 
     private Map<String, ServicePricePackageVO> pricePackages;
 }

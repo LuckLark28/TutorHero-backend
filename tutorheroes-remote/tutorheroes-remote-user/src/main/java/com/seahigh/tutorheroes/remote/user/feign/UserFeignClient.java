@@ -1,8 +1,8 @@
 package com.seahigh.tutorheroes.remote.user.feign;
 
-import com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.remote.user.VO.UserApiVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,22 +21,14 @@ public interface UserFeignClient {
      * @return 用户列表信息
      */
     @GetMapping(value = "/user/getUserByUserIds")
-    ServerResponseEntity<List<UserApiVO>> getUserByUserIds(@RequestParam("userIds") List<Long> userIds);
-
-    /**
-     * 根据用户id获取用户详细信息
-     * @param userId 用户id
-     * @return 用户详细信息
-     */
-    @GetMapping(value = "/user/getUserAndOpenIdsByUserId")
-    ServerResponseEntity<UserApiVO> getUserAndOpenIdsByUserId(@RequestParam("userId") Long userId);
+    ServerResponseEntity<List<UserPublicVO>> getUserByUserIds(@RequestParam("userIds") List<Long> userIds);
 
     /**
      * 获取用户数据
      * @param userId
      * @return
      */
-    @GetMapping(value = "/user/getUserData")
-    ServerResponseEntity<UserApiVO> getUserData(@RequestParam("userId")  Long userId);
+    @GetMapping(value = "/user/detail")
+    ServerResponseEntity<UserDetailVO> getUserData(@RequestParam("userId")  Long userId);
 
 }

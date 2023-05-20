@@ -4,12 +4,12 @@ import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
 import com.seahigh.tutorheroes.user.DTO.user.NotificationSettingDTO;
 import com.seahigh.tutorheroes.user.DTO.user.UserQueryDTO;
 import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
-import com.seahigh.tutorheroes.user.VO.user.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.user.model.user.User;
 import com.seahigh.tutorheroes.user.service.UserService;
@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/user")
@@ -36,17 +39,33 @@ public class UserController {
     // 获取 user 信息
     @GetMapping()
     public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserUuid(@RequestParam(required = false) Long userId) {
-        User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
         log.info(String.valueOf(AuthUserContext.get().getId()));
+        User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
     }
-
 
     @GetMapping("/detail")
     public ServerResponseEntity<UserDetailVO> getUserByUserUuid(@RequestParam(required = false) Long userId) {
         User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserDetailVO.class));
     }
+
+    @GetMapping("/public-infos")
+    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfos(@RequestParam List<Long> userIds) {
+
+        return userService.getUserPublicInfoList(userIds);
+    }
+
+    @GetMapping("/account-security-setting")
+    public ServerResponseEntity<Map<String, Boolean>> getUserAccountSecuritySetting(@RequestParam(required = false) Long userId) {
+        User user = userService.getUserByUserId(userId == null ? AuthUserContext.get().getId() : userId);
+        Map<String, Boolean> res = new HashMap<>();
+        res.put("phone", !user.getPhone().isEmpty());
+        res.put("email", !user.getEmail().isEmpty());
+        res.put("wechat", !user.getOpenId().isEmpty());
+        return ServerResponseEntity.success(res);
+    }
+
 
     @PutMapping
     public ServerResponseEntity<String> updateUser(@RequestBody User user) {

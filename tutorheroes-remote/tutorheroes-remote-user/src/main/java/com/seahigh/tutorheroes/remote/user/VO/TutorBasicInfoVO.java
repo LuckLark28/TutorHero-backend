@@ -1,12 +1,15 @@
 package com.seahigh.tutorheroes.remote.user.VO;
 
+import lombok.Data;
+
 /**
  * @author wangyonggang
  * @date 2023/4/7
  * @description
  */
+@Data
 public class TutorBasicInfoVO {
-    private String tutorId;
+    private String id;
 
     /**
      * 这些字段 由 user 表提供
@@ -14,6 +17,10 @@ public class TutorBasicInfoVO {
     private String nickname;
     private String avatar;
 
-    private String level;
+    private Integer level;
+
+    private String country;
+
+    private Long timeCreated;
 
 }

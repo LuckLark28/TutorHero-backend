@@ -28,4 +28,10 @@ public interface UniversityFeignClient {
 
     @GetMapping(value="/university/course-category/chinese-names")
     ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(@RequestParam("ids") List<Long> ids);
+
+    @GetMapping(value="/university/course-category/by-id")
+    ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(@RequestParam("id") Long id);
+
+    @GetMapping("/university/course-category/children")
+    ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByParentId(@RequestParam("parentId") Long parentId);
 }

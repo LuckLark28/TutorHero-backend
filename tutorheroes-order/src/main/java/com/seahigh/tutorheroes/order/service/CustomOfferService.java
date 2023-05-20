@@ -1,0 +1,73 @@
+package com.seahigh.tutorheroes.order.service;
+
+import cn.hutool.core.bean.BeanUtil;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.order.DTO.CustomOfferDTO;
+import com.seahigh.tutorheroes.order.DTO.CustomOfferExtraFieldsDTO;
+import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
+import com.seahigh.tutorheroes.order.access.CustomOfferAccess;
+import com.seahigh.tutorheroes.order.access.CustomOfferExtraFieldAccess;
+import com.seahigh.tutorheroes.order.model.CustomOffer;
+import com.seahigh.tutorheroes.order.model.CustomOfferExtraField;
+import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * @author wangyonggang
+ * @date 2023/5/7
+ * @description
+ */
+@Service
+@Slf4j
+public class CustomOfferService {
+
+    @Resource
+    private CustomOfferAccess customOfferAccess;
+
+    @Resource
+    private CustomOfferExtraFieldAccess customOfferExtraFieldAccess;
+
+
+    @Transactional
+    public ServerResponseEntity<CustomOfferVO> create(CustomOfferDTO customOfferDTO) {
+        log.info("CustomOfferService.create: 入参 {}", customOfferDTO);
+        // 新建 CustomerOffer 记录
+        CustomOffer customOffer = BeanUtil.copyProperties(customOfferDTO, CustomOffer.class, "businessType");
+        customOffer.setBusinessType(BusinessTypeConstant.getValueByName(customOfferDTO.getBusinessType()));
+        customOffer = customOfferAccess.createNew(customOffer);
+        Long customOfferId = customOffer.getId();
+
+        // 新建 CustomerOfferExtraFields 记录
+        List<CustomOfferExtraFieldsDTO> extraFieldsDTOS = customOfferDTO.getExtraFields();
+        List<CustomOfferExtraField> customOfferExtraFields = BeanUtil.copyToList(extraFieldsDTOS, CustomOfferExtraField.class);
+        customOfferExtraFields.forEach(e -> e.setCustomOfferId(customOfferId));
+        customOfferExtraFields.forEach(e -> customOfferExtraFieldAccess.create(e));
+
+        CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);
+        customOfferVO.setBusinessType(BusinessTypeConstant.getNameByValue(customOffer.getBusinessType()));
+
+        Map<String, String> collect = customOfferExtraFields.stream().collect(Collectors.toMap(CustomOfferExtraField::getFieldKey, CustomOfferExtraField::getFieldValue));
+        customOfferVO.setExtraFields(collect);
+
+        return ServerResponseEntity.success(customOfferVO);
+    }
+
+    public ServerResponseEntity<CustomOfferVO> getCustomerOffer(Long customOfferId) {
+        CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(customOfferId);
+        CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);
+        customOfferVO.setBusinessType(BusinessTypeConstant.getNameByValue(customOffer.getBusinessType()));
+
+        List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOfferId);
+        Map<String, String> collect = customOfferExtraFields.stream().collect(Collectors.toMap(CustomOfferExtraField::getFieldKey, CustomOfferExtraField::getFieldValue));
+        customOfferVO.setExtraFields(collect);
+
+        return ServerResponseEntity.success(customOfferVO);
+    }
+}

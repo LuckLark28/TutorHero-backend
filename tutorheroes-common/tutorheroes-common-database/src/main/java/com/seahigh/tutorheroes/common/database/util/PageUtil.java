@@ -39,6 +39,7 @@ public class PageUtil<T extends BaseModel, K> {
 
             for (int i = 0; i < pageDTO.getColumns().length; i++) {
                 String column = pageDTO.getColumns()[i];
+                column = PageDTO.humpConversionUnderscore(column);
                 String order = pageDTO.getOrders()[i];
                 if (PageDTO.ASC.equals(order)) {
                     userQueryWrapper.orderByAsc(column);

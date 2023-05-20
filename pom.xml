@@ -6,7 +6,7 @@
 
     <groupId>com.seahigh.tutorheroes</groupId>
     <artifactId>TutorHeroes</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>0.6.0</version>
     <modules>
         <module>tutorheroes-payment</module>
         <module>tutorheroes-common</module>
@@ -21,10 +21,9 @@
         <module>tutorheroes-remote</module>
         <module>tutorheroes-background</module>
         <module>tutorheroes-remote/tutorheroes-remote-university</module>
-        <module>tutorheroes-remote/tutorheroes-remote-tutor</module>
         <module>tutorheroes-remote/tutorheroes-remote-service</module>
         <module>tutorheroes-remote/tutorheroes-remote-demand</module>
-        <module>tutorheroes-oss</module>
+        <module>tutorheroes-business</module>
     </modules>
     <packaging>pom</packaging>
 
@@ -32,6 +31,8 @@
         <project.encoding>UTF-8</project.encoding>
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
+
+        <java.version>11</java.version>
         <maven-compiler-plugin.version>3.8.1</maven-compiler-plugin.version>
         <maven-resources-plugin.version>3.1.0</maven-resources-plugin.version>
         <spring-javaformat.version>0.0.22</spring-javaformat.version>
@@ -52,13 +53,17 @@
         <orika.version>1.5.4</orika.version>
         <jsoup.version>1.15.3</jsoup.version>
         <elasticsearch.version>7.17.5</elasticsearch.version>
-        <minio.version>8.2.2</minio.version>
-        <rocketmq-springboot.version>2.2.2</rocketmq-springboot.version>
 
         <log4j.version>1.2.17</log4j.version>
         <lombok.version>1.18.20</lombok.version>
         <mysql-starter.version>5.1.47</mysql-starter.version>
         <druid.version>1.1.16</druid.version>
+        <springboot-starter-test.version>2.5.6</springboot-starter-test.version>
+        <junit.version>5.9.2</junit.version>
+        <mockito.version>4.4.0</mockito.version>
+
+        <qiniu.version>7.13.0</qiniu.version>
+        <rongcloud.version>3.2.34</rongcloud.version>
     </properties>
 
     <dependencyManagement>
@@ -145,11 +150,11 @@
                 <artifactId>elasticsearch</artifactId>
                 <version>${elasticsearch.version}</version>
             </dependency>
-            <dependency>
-                <groupId>io.minio</groupId>
-                <artifactId>minio</artifactId>
-                <version>${minio.version}</version>
-            </dependency>
+<!--            <dependency>-->
+<!--                <groupId>io.minio</groupId>-->
+<!--                <artifactId>minio</artifactId>-->
+<!--                <version>${minio.version}</version>-->
+<!--            </dependency>-->
             <dependency>
                 <groupId>org.elasticsearch.client</groupId>
                 <artifactId>elasticsearch-rest-client</artifactId>
@@ -160,11 +165,6 @@
                         <groupId>commons-logging</groupId>
                     </exclusion>
                 </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.rocketmq</groupId>
-                <artifactId>rocketmq-spring-boot-starter</artifactId>
-                <version>${rocketmq-springboot.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.alibaba</groupId>
@@ -196,6 +196,42 @@
                 <artifactId>lombok</artifactId>
                 <version>${lombok.version}</version>
                 <scope>provided</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-test</artifactId>
+                <version>${springboot-starter-test.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter-api</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter-engine</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-core</artifactId>
+                <version>${mockito.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>com.qiniu</groupId>
+                <artifactId>qiniu-java-sdk</artifactId>
+                <version>${qiniu.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.rongcloud.im</groupId>
+                <artifactId>server-sdk-java</artifactId>
+                <version>${rongcloud.version}</version>
             </dependency>
 
         </dependencies>
@@ -253,7 +289,6 @@
                     </delimiters>
                     <useDefaultDelimiters>false</useDefaultDelimiters>
                 </configuration>
-
             </plugin>
         </plugins>
         <resources>
@@ -282,14 +317,14 @@
             <id>test</id>
             <properties>
                 <profiles.active>test</profiles.active>
-                <nacos.namespace>tutorheroes</nacos.namespace>
+                <nacos.namespace>74a4f9d8-fb56-4165-a197-284a26ad2f82</nacos.namespace>
             </properties>
         </profile>
         <profile>
             <id>prod</id>
             <properties>
                 <profiles.active>prod</profiles.active>
-                <nacos.namespace>tutorheroes</nacos.namespace>
+                <nacos.namespace>9a0d9cda-3cbe-4505-a4dc-d1e8aea73e17</nacos.namespace>
             </properties>
         </profile>
     </profiles>

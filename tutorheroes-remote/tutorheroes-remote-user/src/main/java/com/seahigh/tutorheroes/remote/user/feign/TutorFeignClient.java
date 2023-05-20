@@ -6,6 +6,8 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 /**
  * @author wangyonggang
  * @date 2023/4/18
@@ -16,4 +18,7 @@ public interface TutorFeignClient {
 
     @GetMapping("/tutor/basic-info")
     ServerResponseEntity<TutorBasicInfoVO> getTutorBasicInfo(@RequestParam("tutorId") Long tutorId);
+
+    @GetMapping("tutor/basic-info-list-by-ids")
+    ServerResponseEntity<List<TutorBasicInfoVO>> getTutorBasicInfosById(@RequestParam("tutorIds") List<Long> tutorIds);
 }

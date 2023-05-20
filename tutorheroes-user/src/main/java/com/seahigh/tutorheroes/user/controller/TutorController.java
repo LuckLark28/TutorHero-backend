@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.user.controller;
 
+import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author wangyonggang
@@ -53,6 +55,11 @@ public class TutorController {
         return tutorService.getTutorBasicInfo(tutorId);
     }
 
+    @GetMapping("/basic-info-list-by-ids")
+    public ServerResponseEntity<List<TutorBasicInfoVO>> getTutorBasicInfosById(@RequestParam List<Long> tutorIds) {
+        return tutorService.getTutorBasicInfosById(tutorIds);
+    }
+
 
     @PostMapping("/save-tutor-name-and-abilities")
     public ServerResponseEntity<TutorVO> becomeTutorStepTwo(@RequestBody TutorDTO tutorDTO) {
@@ -85,17 +92,28 @@ public class TutorController {
     }
 
     @GetMapping("/tutor-education-by-user")
-    public ServerResponseEntity<List<TutorEducationVO>> getEducation(@RequestParam(required = false) Long userId) {
-        if (userId == null) {
-            userId = AuthUserContext.forceGet().getId();
+    public ServerResponseEntity<List<TutorEducationVO>> getEducation(@RequestParam(required = false) Long tutorId) {
+        if (tutorId == null) {
+            tutorId = AuthUserContext.forceGet().getId();
         }
-        return tutorService.getTutorEducationByUserId(userId);
+        return tutorService.getTutorEducationByTutorId(tutorId);
+    }
+
+    @GetMapping("/tutor-highest-education")
+    public ServerResponseEntity<TutorEducationVO> getHighestEducation(@RequestParam(required = false) Long tutorId) {
+        if (tutorId == null) {
+            tutorId = AuthUserContext.forceGet().getId();
+        }
+        return tutorService.getTutorHighestEducationByTutorId(tutorId);
     }
 
     @GetMapping("/tutor-name")
     public ServerResponseEntity<String> getTutorName(@RequestParam(required = false) Long tutorId) {
-        if(tutorId == null)
+        if (tutorId != null && !Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value())) {
+            return ServerResponseEntity.showFailMsg("非法操作");
+        } else if (tutorId == null) {
             tutorId = AuthUserContext.get().getId();
+        }
         return tutorService.getTutorName(tutorId);
     }
 

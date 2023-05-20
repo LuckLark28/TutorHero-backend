@@ -7,7 +7,7 @@ import java.util.Properties;
 
 public class EmailUtils {
     private final static String HOST = "smtp.163.com";
-    private final static String PORT = "25";
+    private final static String PORT = "465";
     private final static String USER = "wangyg0042@163.com";
     private final static String PASSWORD = "VIORVIARKAFKIXMW";
 
@@ -20,6 +20,11 @@ public class EmailUtils {
             properties.put("mail.smtp.port", PORT);
             properties.put("mail.user", USER);
             properties.put("mail.password", PASSWORD);
+            properties.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+            properties.put("mail.smtp.socketFactory.port", PORT);
+            properties.put("mail.smtp.socketFactory.fallback", "false");
+            properties.put("mail.smtp.ssl.enable", true);
+            properties.put("mail.smtp.ssl.protocols", "TLSv1.2");
 //            properties.put("mail.protocol", "smtps");
             // 构建授权信息，用于进行SMTP进行身份验证
             Authenticator authenticator = new Authenticator() {

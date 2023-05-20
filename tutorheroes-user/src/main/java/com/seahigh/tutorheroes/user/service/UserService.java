@@ -9,8 +9,10 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.common.rocketmq.constant.RocketMQConstant;
+import com.seahigh.tutorheroes.common.utils.EnglishNameGenerator;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
@@ -20,27 +22,25 @@ import com.seahigh.tutorheroes.user.DTO.user.RefreshTokenDTO;
 import com.seahigh.tutorheroes.user.DTO.user.UserQueryDTO;
 import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
 import com.seahigh.tutorheroes.user.VO.user.TokenInfoVO;
-import com.seahigh.tutorheroes.user.VO.user.UserDetailVO;
 import com.seahigh.tutorheroes.user.access.NotificationSettingAccess;
 import com.seahigh.tutorheroes.user.access.UserAccess;
 import com.seahigh.tutorheroes.user.access.UserWriteOffLogAccess;
+import com.seahigh.tutorheroes.user.asyncTasks.SendEmailTask;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.security.TokenManager;
 import com.seahigh.tutorheroes.user.model.user.NotificationSetting;
 import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.client.producer.SendCallback;
-import org.apache.rocketmq.client.producer.SendResult;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
-import org.springframework.messaging.support.GenericMessage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import javax.validation.Valid;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
@@ -60,8 +60,9 @@ public class UserService {
     @Resource
     private UserWriteOffLogAccess userWriteOffLogAccess;
 
-    @Resource
-    private RocketMQTemplate verificationNotifyTemplate;
+    private final ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(10, 20, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
+//    @Resource
+//    private RocketMQTemplate verificationNotifyTemplate;
 
     public User getUserByUserId(Long userId) {
         return userAccess.retrieveUserById(userId);
@@ -91,8 +92,10 @@ public class UserService {
 
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + email;
         RedisUtil.set(verificationCodeKey, code, VERIFICATION_EXPIRE_TIME); // 10 分钟有效
-
-        _asyncSendEmailVerificationCode(email, code);
+        log.info("验证码：{}", code);
+        if (!email.contains("tutorheroes.com")) {
+            _asyncSendEmailVerificationCode(email, code);
+        }
 
         return ServerResponseEntity.success("验证码发送成功");
     }
@@ -137,8 +140,6 @@ public class UserService {
         if (user == null) {
             // 用户不存在，创建用户
             user = _createNewUser(BeanUtil.copyProperties(authenticationDTO, User.class));
-            User newUser = BeanUtil.copyProperties(authenticationDTO, User.class);
-
         }
 
         UserInfoInTokenBO userInfoInTokenBO = BeanUtil.copyProperties(user, UserInfoInTokenBO.class);
@@ -155,6 +156,7 @@ public class UserService {
 
     @Transactional(rollbackFor = Exception.class)
     protected User _createNewUser(User newUser) {
+        newUser.setNickname(EnglishNameGenerator.generate());
         User user = userAccess.createUser(newUser);
         notificationSettingAccess.insertNotificationSetting(user.getId());
         return user;
@@ -176,28 +178,9 @@ public class UserService {
         return ServerResponseEntity.success(BeanUtil.copyProperties(tokenInfoBO, TokenInfoVO.class));
     }
 
-    private String _generateVerificationCode() {
-        return String.valueOf(new Random().nextInt(899999) + 100000);
-
-    }
-
-    private void _asyncSendPhoneVerificationCode(String phone, String code) {
-
-        //TODO
-    }
-
-    private void _asyncSendEmailVerificationCode(String email, String code) {
-        verificationNotifyTemplate.asyncSend(RocketMQConstant.VERIFICATION_CODE_TOPIC, new GenericMessage<>(new String[]{email, code}), new SendCallback() {
-            
-            public void onSuccess(SendResult sendResult) {
-                log.info(sendResult.toString());
-            }
-
-            
-            public void onException(Throwable throwable) {
-                log.warn(throwable.getMessage());
-            }
-        });
+    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfoList(List<Long> userIds) {
+        List<User> users = userAccess.retrieveUsersByIds(userIds);
+        return ServerResponseEntity.success(BeanUtil.copyToList(users, UserPublicVO.class));
     }
 
     public PageVO<UserDetailVO> page(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
@@ -302,5 +285,20 @@ public class UserService {
         }
         notificationSettingAccess.updateNotificationSetting(notificationSetting);
         return ServerResponseEntity.success("修改成功");
+    }
+
+    private String _generateVerificationCode() {
+        return String.valueOf(new Random().nextInt(899999) + 100000);
+
+    }
+
+    private void _asyncSendPhoneVerificationCode(String phone, String code) {
+
+        //TODO
+    }
+
+    private void _asyncSendEmailVerificationCode(String email, String code) {
+        log.info("发送邮箱验证码：{}", code);
+        threadPoolExecutor.execute(new SendEmailTask(code, email));
     }
 }

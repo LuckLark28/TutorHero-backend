@@ -1,8 +1,10 @@
 package com.seahigh.tutorheroes.service.access;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.access.mapper.ServiceGoodsMapper;
@@ -10,6 +12,8 @@ import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -23,6 +27,8 @@ public class ServiceGoodsAccess {
     private ServiceGoodsMapper serviceGoodsMapper;
 
     private final PageUtil<ServiceGoods, ServiceGoodsQueryDTO> pageUtil = new PageUtil<>();
+
+    private final BaseQueryWrapperFactory<ServiceGoods> queryFactory = new BaseQueryWrapperFactory<>();
 
 
     public void insert(ServiceGoods serviceGoods) {
@@ -47,5 +53,34 @@ public class ServiceGoodsAccess {
         QueryWrapper<ServiceGoods> queryWrapper = pageUtil.retrievePage(pageDTO, queryDTO);
 
         return serviceGoodsMapper.selectPage(page, queryWrapper);
+    }
+
+    public List<ServiceGoods> retrieveServiceGoodsByTutorIdAndStatus(Long tutorId, Integer status) {
+        QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("tutor_id", tutorId);
+        if (status != null) {
+            queryWrapper.eq("status", status);
+        }
+        return serviceGoodsMapper.selectList(queryWrapper);
+    }
+
+    public void updateServiceGoodsById(ServiceGoods passedInServiceGoods, String... modifyFields) {
+        ServiceGoods serviceGoods = new ServiceGoods();
+        serviceGoods.setId(passedInServiceGoods.getId());
+        for (String modifyField : modifyFields) {
+            BeanUtil.setProperty(serviceGoods, modifyField, BeanUtil.getProperty(passedInServiceGoods, modifyField));
+        }
+        serviceGoodsMapper.updateById(serviceGoods);
+    }
+
+    public List<ServiceGoods> retrieveServiceGoodsByCourseCategoryIds(List<Long> courseCategoryIds, Integer businessType) {
+        if (courseCategoryIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("course_category_id", courseCategoryIds);
+        queryWrapper.eq("business_type", businessType);
+        queryWrapper.orderByDesc("time_created").last("limit 8");
+        return serviceGoodsMapper.selectList(queryWrapper);
     }
 }

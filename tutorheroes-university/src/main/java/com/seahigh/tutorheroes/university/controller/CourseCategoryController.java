@@ -40,10 +40,21 @@ public class CourseCategoryController {
         return courseCategoryService.getCourseCategoriesByIds(ids);
     }
 
+    @GetMapping("/by-id")
+    public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(@RequestParam Long id) {
+        return courseCategoryService.getCourseCategoryById(id);
+    }
+
     @GetMapping(value="/chinese-names")
     ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(@RequestParam List<Long> ids){
         return courseCategoryService.getCourseCategoryChineseNamesByIds(ids);
     }
+
+    @GetMapping(value="/by-level")
+    ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByLevel(@RequestParam Integer level){
+        return courseCategoryService.getCourseCategoriesByLevel(level);
+    }
+
 
 
 }

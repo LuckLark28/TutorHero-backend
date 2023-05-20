@@ -28,7 +28,6 @@ import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
 import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -131,6 +130,27 @@ public class TutorService {
         TutorVO tutorVO = BeanUtil.copyProperties(tutor, TutorVO.class);
         tutorVO.setNickname(user.getNickname());
         tutorVO.setAvatar(user.getAvatar());
+
+        log.info("请求 CourseCategory, 参数: tutorId: {}", tutorId);
+        ServerResponseEntity<List<CourseCategoryVO>> courseCategoryByTutorId = getCourseCategoryByTutorId(tutorId);
+        tutorVO.setAbilities(courseCategoryByTutorId.getData());
+
+        log.info("获取 Tutor Education");
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
+        List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
+        log.info("获取 Tutor Education 的 university, 参数: universityIds: {}", universityIds);
+        ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
+        List<UniversityBasicInfoVO> universityBasicInfoVOS = universityBasicInfoByIds.getData();
+
+        Map<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = universityBasicInfoVOS.stream().collect(Collectors.toMap(UniversityBasicInfoVO::getId, e->e));
+        List<TutorEducationVO> tutorEducationVOS = new ArrayList<>();
+        tutorEducations.forEach(e -> {
+            TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(e, TutorEducationVO.class);
+            tutorEducationVO.setUniversityBasicInfo(universityBasicInfoVOMap.get(e.getUniversityId()));
+            tutorEducationVOS.add(tutorEducationVO);
+        });
+
+        tutorVO.setEducationBackground(tutorEducationVOS);
         return ServerResponseEntity.success(tutorVO);
     }
 
@@ -184,6 +204,7 @@ public class TutorService {
         }
 
         user.setIsTutor(true);
+        log.info(user.toString());
         userAccess.updateUserById(user);
         return ServerResponseEntity.success("注册成功");
     }
@@ -191,7 +212,9 @@ public class TutorService {
     /* START ================================= 以下是导师的学历背景的修改 ================================= */
 
     public ServerResponseEntity<TutorEducationVO> saveTutorEducation(TutorEducationDTO tutorEducationDTO) {
-        if (!Objects.equals(tutorEducationDTO.getTutorId(), AuthUserContext.get().getId()) && !(Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value()))) {
+        log.info("保存导师的学历背景, 参数: tutorEducationDTO: {}", tutorEducationDTO);
+        if (tutorEducationDTO.getTutorId() != null && !(Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value()))) {
+            log.info("非法参数，传入了 tutorId ，但不是管理后台操作");
             return ServerResponseEntity.showFailMsg("非法操作");
         } else if (tutorEducationDTO.getTutorId() == null) {
             tutorEducationDTO.setTutorId(AuthUserContext.get().getId());
@@ -203,14 +226,17 @@ public class TutorService {
         // 查看有没有重复的学历
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUniversityAndDegree(tutorEducationDTO.getTutorId(), tutorEducationDTO.getUniversityId(), tutorEducationDTO.getDegree());
         if (tutorEducations.size() > 0) {
-            return ServerResponseEntity.showFailMsg(StrUtil.format("已经存在{}-{}的学历", tutorEducationDTO.getMajor(), TutorDegreeEnum.getNameByValue(tutorEducationDTO.getDegree())));
+            String failMessage = StrUtil.format("已经存在{}-{}的学历", tutorEducationDTO.getMajor(), TutorDegreeEnum.getNameByValue(tutorEducationDTO.getDegree()));
+            log.info(failMessage);
+            return ServerResponseEntity.showFailMsg(failMessage);
         }
 
         TutorEducation tutorEducation = tutorEducationAccess.insert(tmpTutorEducation);
         TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
         // 请求 university 数据
+        log.info("请求 university 数据, universityId: {}", tutorEducation.getUniversityId());
         ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
-        log.info(universityBasicInfo.toString());
+        log.info("获得 university 返回: {}", universityBasicInfo.toString());
         if (universityBasicInfo.isSuccess()) {
             tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());
         }
@@ -228,17 +254,17 @@ public class TutorService {
         return ServerResponseEntity.success("删除成功");
     }
 
-    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducationByUserId(Long userId) {
-        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(userId);
-
+    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducationByTutorId(Long tutorId) {
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
+        if (tutorEducations.size() == 0) {
+            return ServerResponseEntity.success(Collections.emptyList());
+        }
         List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
 
-        // 请求 university 数据
+        // 请求 university 数据, 如果没有数据, let it crash
         ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
         HashMap<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = new HashMap<>();
-        universityBasicInfoByIds.getData().forEach(e -> {
-            universityBasicInfoVOMap.put(e.getId(), e);
-        });
+        universityBasicInfoByIds.getData().forEach(e -> universityBasicInfoVOMap.put(e.getId(), e));
 
         List<TutorEducationVO> res = new ArrayList<>();
         tutorEducations.forEach(e -> {
@@ -250,6 +276,26 @@ public class TutorService {
         });
         return ServerResponseEntity.success(res);
     }
+
+    public ServerResponseEntity<TutorEducationVO> getTutorHighestEducationByTutorId(Long tutorId) {
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
+        List<TutorEducation> collect = tutorEducations.stream().filter(e -> e.getVerified() == 1).collect(Collectors.toList());
+        TutorEducation tutorEducation;
+        if (collect.size() == 0) {
+            tutorEducation = tutorEducations.stream().max(Comparator.comparing(TutorEducation::getDegree)).orElse(null);
+        } else {
+            tutorEducation = collect.stream().max(Comparator.comparing(TutorEducation::getDegree)).orElse(null);
+        }
+        if (tutorEducation != null) {
+            ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
+            TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
+            tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(tutorEducation.getDegree()));
+            tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());
+            return ServerResponseEntity.success(tutorEducationVO);
+        }
+        return ServerResponseEntity.showFailMsg("没有学历信息");
+    }
+
 
     public ServerResponseEntity<String> verifyTutorEducation(Long tutorEducationId) {
         TutorEducation tutorEducation = new TutorEducation();
@@ -277,22 +323,49 @@ public class TutorService {
      */
     public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoryByTutorId(Long tutorId) {
         List<TutorAbilityMap> tutorAbilityMaps = tutorAbilityMapAccess.retrieveTutorAbilityMapByTutorId(tutorId);
+        if (tutorAbilityMaps.size() == 0) {
+            return ServerResponseEntity.success(Collections.emptyList());
+        }
         List<Long> abilityIds = tutorAbilityMaps.stream().map(TutorAbilityMap::getCourseCategoryId).collect(Collectors.toList());
         return universityFeignClient.getCourseCategoriesByIds(abilityIds);
     }
 
     public ServerResponseEntity<String> getTutorName(Long tutorId) {
-        if (tutorId != null && !Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value())) {
-            return ServerResponseEntity.showFailMsg("非法操作");
-        } else if (tutorId == null) {
-            tutorId = AuthUserContext.get().getId();
-        }
+        log.info("TutorService # getTutorName tutorId: {}", tutorId);
         Tutor tutor = tutorAccess.retrieveTutorById(tutorId);
-        return ServerResponseEntity.success(tutor.getName());
+        if (tutor != null) {
+            return ServerResponseEntity.success(tutor.getName());
+        }
+        return ServerResponseEntity.showFailMsg("tutor 异常");
     }
 
     public ServerResponseEntity<TutorBasicInfoVO> getTutorBasicInfo(Long tutorId) {
         Tutor tutor = tutorAccess.retrieveTutorById(tutorId);
-        return ServerResponseEntity.success(BeanUtil.copyProperties(tutor, TutorBasicInfoVO.class));
+        User user = userAccess.retrieveUserById(tutorId);
+
+        TutorBasicInfoVO tutorBasicInfoVO = _mapUserAndTutorToTutorBasicInfoVO(user, tutor);
+
+        return ServerResponseEntity.success(tutorBasicInfoVO);
     }
+
+    public ServerResponseEntity<List<TutorBasicInfoVO>> getTutorBasicInfosById(List<Long> tutorIds) {
+        List<Tutor> tutors = tutorAccess.retrieveTutorsByIds(tutorIds);
+        List<User> users = userAccess.retrieveUsersByIds(tutorIds);
+        Map<Long, User> userIdMap = users.stream().collect(Collectors.toMap(User::getId, e -> e));
+
+        List<TutorBasicInfoVO> tutorBasicInfoVOs = new ArrayList<>();
+        for (Tutor tutor : tutors) {
+            User user = userIdMap.get(tutor.getId());
+            TutorBasicInfoVO tutorBasicInfoVO = _mapUserAndTutorToTutorBasicInfoVO(user, tutor);
+            tutorBasicInfoVOs.add(tutorBasicInfoVO);
+        }
+        return ServerResponseEntity.success(tutorBasicInfoVOs);
+    }
+
+    private TutorBasicInfoVO _mapUserAndTutorToTutorBasicInfoVO(User user, Tutor tutor) {
+        TutorBasicInfoVO tutorBasicInfoVO = BeanUtil.copyProperties(user, TutorBasicInfoVO.class);
+        tutorBasicInfoVO.setLevel(tutor.getLevel());
+        return tutorBasicInfoVO;
+    }
+
 }

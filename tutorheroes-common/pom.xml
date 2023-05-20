@@ -5,7 +5,7 @@
     <parent>
         <artifactId>TutorHeroes</artifactId>
         <groupId>com.seahigh.tutorheroes</groupId>
-        <version>1.0-SNAPSHOT</version>
+        <version>0.6.0</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -15,7 +15,6 @@
         <module>tutorheroes-common-core</module>
         <module>tutorheroes-common-cache</module>
         <module>tutorheroes-common-database</module>
-        <module>tutorheroes-common-rocketmq</module>
         <module>tutorheroes-common-security</module>
     </modules>
 
