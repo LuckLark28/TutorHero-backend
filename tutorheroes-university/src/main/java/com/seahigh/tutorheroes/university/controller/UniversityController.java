@@ -1,12 +1,7 @@
 package com.seahigh.tutorheroes.university.controller;
 
-import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
-import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
-import com.seahigh.tutorheroes.university.DTO.UniversityDTO;
-import com.seahigh.tutorheroes.university.DTO.UniversityQueryDTO;
-import com.seahigh.tutorheroes.university.VO.UniversityVO;
 import com.seahigh.tutorheroes.university.service.UniversityService;
 import org.springframework.web.bind.annotation.*;
 
