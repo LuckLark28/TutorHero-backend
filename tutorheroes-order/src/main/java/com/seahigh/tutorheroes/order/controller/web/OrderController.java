@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.order.controller;
+package com.seahigh.tutorheroes.order.controller.web;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
@@ -8,7 +8,6 @@ import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.CustomOfferService;
 import com.seahigh.tutorheroes.order.service.OrderService;
-import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
@@ -57,13 +56,6 @@ public class OrderController {
         }
     }
 
-    @GetMapping("/basic-info")
-    public ServerResponseEntity<OrderBasicInfoVO> getOrderBasicInfo(@RequestParam Long orderId) {
-        Order order = orderService.getOrder(orderId);
-        OrderBasicInfoVO orderVO = BeanUtil.copyProperties(order, OrderBasicInfoVO.class);
-        return ServerResponseEntity.success(orderVO);
-    }
-
     @GetMapping
     public ServerResponseEntity<OrderVO> getOrder(@RequestParam Long orderId) {
         Order order = orderService.getOrder(orderId);
@@ -106,10 +98,5 @@ public class OrderController {
     @GetMapping("/order-paid-status")
     public ServerResponseEntity<Boolean> getOrderPaidStatus(@RequestParam Long orderId) {
         return ServerResponseEntity.success(orderService.getOrderPaidStatus(orderId));
-    }
-
-    @PostMapping("/order-paid")
-    public ServerResponseEntity<String> orderPaid(@RequestParam Long orderId) {
-        return ServerResponseEntity.success(orderService.updateOrderPaid(orderId));
     }
 }

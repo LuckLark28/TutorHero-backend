@@ -59,4 +59,10 @@ public class OrderAccess {
         }
         return orderMapper.updateById(order) == 1;
     }
+
+    public Order retrieveOrderByOfferId(Long offerId) {
+        QueryWrapper<Order> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("offer_id", offerId);
+        return orderMapper.selectOne(queryWrapper);
+    }
 }

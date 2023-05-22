@@ -24,8 +24,8 @@ create table if not exists tutorheroes_payment.alipay_payment (
 
     order_id bigint not null comment '订单id',
     trade_no varchar(64) not null comment '支付宝交易号',
-    buyer_id bigint not null comment '买家支付宝用户号',
-    seller_id bigint not null comment '卖家支付宝用户号',
+    buyer_id bigint not null default 0 comment '买家支付宝用户号',
+    seller_id bigint not null default 0 comment '卖家支付宝用户号',
     total_amount decimal(10,2) not null comment '订单总金额',
     receipt_amount decimal(10,2) not null comment '实收金额',
     invoice_amount decimal(10,2) not null comment '开票金额',

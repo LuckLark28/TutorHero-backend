@@ -6,7 +6,7 @@ package com.seahigh.tutorheroes.payment.task;
  * @description
  */
 public enum TaskEnum {
-    ALIPAY_CHECK("alipay-check")
+    ALIPAY_CHECK("alipay-check"),
     ;
 
     private final String key;

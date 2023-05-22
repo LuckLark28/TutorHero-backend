@@ -1,6 +1,6 @@
 package com.seahigh.tutorheroes.payment.controller;
 
-import com.alipay.api.internal.util.AlipaySignature;
+import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.payment.service.AlipayService;
 import lombok.extern.slf4j.Slf4j;
@@ -34,5 +34,10 @@ public class AlipayController {
     public String tradeNotify(@RequestParam Map<String, String> paramsMap) {
         log.info("notifyData: {}", paramsMap);
         return alipayService.tradeNotify(paramsMap);
+    }
+
+    @GetMapping(value="queryOrder")
+    public AlipayTradeQueryResponse queryOrder(@RequestParam Long orderId) {
+        return alipayService.queryOrder(orderId);
     }
 }

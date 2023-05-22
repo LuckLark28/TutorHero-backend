@@ -7,7 +7,7 @@ import com.seahigh.tutorheroes.order.DTO.CustomOfferExtraFieldsDTO;
 import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
 import com.seahigh.tutorheroes.order.access.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.CustomOfferExtraFieldAccess;
-import com.seahigh.tutorheroes.order.constant.CustomOfferStatus;
+import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.model.CustomOffer;
 import com.seahigh.tutorheroes.order.model.CustomOfferExtraField;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
@@ -17,14 +17,11 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.when;
 
 /**
@@ -68,7 +65,7 @@ class CustomOfferServiceTest {
         customOffer.setTimeToDeliver(TIME_TO_DELIVER);
         customOffer.setDescription(DESCRIPTION);
         customOffer.setBusinessType(BusinessTypeConstant.APPLICATION);
-        customOffer.setStatus(CustomOfferStatus.VALID);
+        customOffer.setStatus(CustomOfferStatusEnum.VALID.getValue());
 
         for (String applicationExtraField : APPLICATION_EXTRA_FIELDS) {
             CustomOfferExtraField customOfferExtraField = new CustomOfferExtraField();
@@ -100,7 +97,7 @@ class CustomOfferServiceTest {
         assertEquals(data.getPrice().compareTo(String.valueOf(PRICE)), 0);
         assertEquals(DESCRIPTION, data.getDescription());
         assertEquals(BusinessTypeConstant.APPLICATION, BusinessTypeConstant.getValueByName(data.getBusinessType()));
-        assertEquals(CustomOfferStatus.VALID, Integer.valueOf(data.getStatus()));
+        assertEquals(CustomOfferStatusEnum.VALID.getValue(), Integer.valueOf(data.getStatus()));
         assertEquals(APPLICATION_EXTRA_FIELDS.length, data.getExtraFields().size());
         data.getExtraFields().forEach((k, v) -> {
             assertEquals(v, k + " value");
