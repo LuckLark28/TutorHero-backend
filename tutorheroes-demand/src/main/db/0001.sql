@@ -21,7 +21,7 @@ create table demand
 )
     comment '学业需求表';
 
-create table tutor_bid_demand
+create table bid
 (
     id            bigint                  not null comment '主键id',
     tutor_id      bigint                  not null comment '竞标的tutor',

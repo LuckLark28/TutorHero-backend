@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.demand.controller;
 import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.demand.DTO.DemandDTO;
+import com.seahigh.tutorheroes.demand.VO.DemandVO;
 import com.seahigh.tutorheroes.demand.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.demand.model.Demand;
 import com.seahigh.tutorheroes.demand.service.DemandService;
@@ -34,5 +35,11 @@ public class DemandController {
         log.info("creating new demand {}", demand.getDescription());
         demandService.createDemand(demand);
         return ServerResponseEntity.success("OK");
+    }
+
+    @GetMapping
+    public ServerResponseEntity<DemandVO> getDemand(@RequestParam Long demandId) {
+        DemandVO demandVO = demandService.getDemand(demandId);
+        return ServerResponseEntity.success(demandVO);
     }
 }
