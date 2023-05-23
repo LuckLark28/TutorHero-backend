@@ -64,4 +64,9 @@ public class TutorController {
     public ServerResponseEntity<String> getTutorName() {
         return tutorService.getTutorName(AuthUserContext.get().getId());
     }
+
+    @GetMapping("/abilities")
+    public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities() {
+        return tutorService.getCourseCategoryByTutorId(AuthUserContext.get().getId());
+    }
 }

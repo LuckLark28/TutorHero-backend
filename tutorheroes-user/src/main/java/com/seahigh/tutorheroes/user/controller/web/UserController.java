@@ -10,18 +10,15 @@ import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.user.model.user.User;
 import com.seahigh.tutorheroes.user.service.UserService;
-import com.seahigh.tutorheroes.user.utils.Util;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @RestController("webUserController")
-//@RequestMapping
 @Slf4j
 public class UserController {
 

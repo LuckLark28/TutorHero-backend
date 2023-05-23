@@ -2,7 +2,6 @@ package com.seahigh.tutorheroes.user.controller.web;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
@@ -41,13 +40,13 @@ public class UnAuthController {
      *  ============================= User ============================
      */
     // 获取 user 信息
-    @GetMapping("/user")
+    @GetMapping
     public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(@RequestParam Long userId) {
         User user = userService.getUserByUserId(userId);
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
     }
 
-    @GetMapping("/user/public-infos")
+    @GetMapping("/public-infos")
     public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfos(@RequestParam List<Long> userIds) {
         return userService.getUserPublicInfoList(userIds);
     }
@@ -68,10 +67,5 @@ public class UnAuthController {
     @GetMapping("/tutor/tutor-highest-education")
     public ServerResponseEntity<TutorEducationVO> getHighestEducation(@RequestParam Long tutorId) {
         return tutorService.getTutorHighestEducationByTutorId(tutorId);
-    }
-
-    @GetMapping("/tutor/abilities")
-    public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities(@RequestParam Long tutorId) {
-        return tutorService.getCourseCategoryByTutorId(tutorId);
     }
 }
