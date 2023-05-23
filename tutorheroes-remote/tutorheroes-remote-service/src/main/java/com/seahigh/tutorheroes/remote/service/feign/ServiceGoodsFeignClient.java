@@ -15,6 +15,6 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
  */
 @FeignClient(value="tutorheroes-service", contextId = "service")
 public interface ServiceGoodsFeignClient {
-    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/service/basic-info")
+    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/basic-info")
     ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(@RequestParam(value = "id") Long id);
 }

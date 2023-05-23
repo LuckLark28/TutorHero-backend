@@ -26,6 +26,7 @@ import java.util.Objects;
  * @description
  */
 @RestController("backstageServiceController")
+@RequestMapping("/backstage")
 @Slf4j
 public class ServiceController {
 

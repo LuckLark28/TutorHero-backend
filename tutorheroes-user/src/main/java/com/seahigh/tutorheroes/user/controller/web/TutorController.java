@@ -34,11 +34,6 @@ public class TutorController {
         return tutorService.saveProfile(tutorDTO);
     }
 
-    @GetMapping
-    public ServerResponseEntity<TutorVO> getTutorProfile(@RequestParam(required = false) Long tutorId) {
-        return tutorService.getTutorProfile(Util._userId(tutorId));
-    }
-
     @PostMapping("/save-tutor-name-and-abilities")
     public ServerResponseEntity<TutorVO> becomeTutorStepTwo(@RequestBody TutorDTO tutorDTO) {
         if (tutorDTO.getName() == null) {
@@ -65,23 +60,8 @@ public class TutorController {
         return tutorService.deleteTutorEducation(tutorEducationId);
     }
 
-    @GetMapping("/tutor-education-by-user")
-    public ServerResponseEntity<List<TutorEducationVO>> getEducation(@RequestParam(required = false) Long tutorId) {
-        return tutorService.getTutorEducationByTutorId(Util._userId(tutorId));
-    }
-
-    @GetMapping("/tutor-highest-education")
-    public ServerResponseEntity<TutorEducationVO> getHighestEducation(@RequestParam(required = false) Long tutorId) {
-        return tutorService.getTutorHighestEducationByTutorId(Util._userId(tutorId));
-    }
-
     @GetMapping("/tutor-name")
     public ServerResponseEntity<String> getTutorName() {
         return tutorService.getTutorName(AuthUserContext.get().getId());
-    }
-
-    @GetMapping("/abilities")
-    public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities() {
-        return tutorService.getCourseCategoryByTutorId(AuthUserContext.get().getId());
     }
 }

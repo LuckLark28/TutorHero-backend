@@ -23,6 +23,6 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 @FeignClient(value = "tutorheroes-user",contextId = "user")
 public interface UserFeignClient {
 
-    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/user")
+    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/user")
     ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(@RequestParam("userId") Long userId);
 }

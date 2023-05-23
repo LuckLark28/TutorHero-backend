@@ -1,0 +1,77 @@
+package com.seahigh.tutorheroes.user.controller.web;
+
+import cn.hutool.core.bean.BeanUtil;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
+import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
+import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
+import com.seahigh.tutorheroes.user.model.user.User;
+import com.seahigh.tutorheroes.user.service.TutorService;
+import com.seahigh.tutorheroes.user.service.UserService;
+import com.seahigh.tutorheroes.user.utils.Util;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * @author wangyonggang
+ * @date 2023/5/23
+ * @description
+ */
+@RestController
+@RequestMapping("/ua")
+public class UnAuthController {
+    @Resource
+    private TutorService tutorService;
+
+    @Resource
+    private UserService userService;
+
+    @GetMapping("/ping")
+    public ServerResponseEntity<String> ping() {
+        return ServerResponseEntity.success("user pong");
+    }
+
+    /*
+     *  ============================= User ============================
+     */
+    // 获取 user 信息
+    @GetMapping("/user")
+    public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(@RequestParam Long userId) {
+        User user = userService.getUserByUserId(userId);
+        return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
+    }
+
+    @GetMapping("/user/public-infos")
+    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfos(@RequestParam List<Long> userIds) {
+        return userService.getUserPublicInfoList(userIds);
+    }
+
+    /*
+     *  ============================= Tutor ============================
+     */
+    @GetMapping("/tutor")
+    public ServerResponseEntity<TutorVO> getTutorProfile(@RequestParam(required = false) Long tutorId) {
+        return tutorService.getTutorProfile(Util._userId(tutorId));
+    }
+
+    @GetMapping("/tutor/tutor-education-by-user")
+    public ServerResponseEntity<List<TutorEducationVO>> getEducation(@RequestParam Long tutorId) {
+        return tutorService.getTutorEducationByTutorId(tutorId);
+    }
+
+    @GetMapping("/tutor/tutor-highest-education")
+    public ServerResponseEntity<TutorEducationVO> getHighestEducation(@RequestParam Long tutorId) {
+        return tutorService.getTutorHighestEducationByTutorId(tutorId);
+    }
+
+    @GetMapping("/tutor/abilities")
+    public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities(@RequestParam Long tutorId) {
+        return tutorService.getCourseCategoryByTutorId(tutorId);
+    }
+}

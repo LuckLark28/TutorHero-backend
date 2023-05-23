@@ -9,7 +9,7 @@ import javax.annotation.Resource;
 import java.util.List;
 
 @RestController
-@RequestMapping("/university")
+@RequestMapping("/ua")
 public class UniversityController {
     @Resource
     private UniversityService universityService;
@@ -21,13 +21,11 @@ public class UniversityController {
 
     @GetMapping("/basic-info")
     public ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(@RequestParam Long universityId) {
-
         return universityService.getUniversityBasicInfo(universityId);
     }
 
     @GetMapping("/list-basic-info-by-name")
     public ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByName(@RequestParam(required = false) String name) {
-
         return universityService.getUniversityBasicInfoList(name);
     }
 }

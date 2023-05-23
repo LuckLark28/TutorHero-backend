@@ -293,7 +293,12 @@ public class TutorService {
         } else {
             tutorEducation = collect.stream().max(Comparator.comparing(TutorEducation::getDegree)).orElse(null);
         }
+        if (tutorEducation == null) {
+            return ServerResponseEntity.success();
+        }
+        log.info("获得最高学历: {}", tutorEducation);
         ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
+        log.info("获得 university 返回: {}", universityBasicInfo.toString());
         TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
         tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(tutorEducation.getDegree()));
         tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());

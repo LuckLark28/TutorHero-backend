@@ -21,22 +21,16 @@ import java.util.List;
 import java.util.Map;
 
 @RestController("webUserController")
-@RequestMapping("/user")
+//@RequestMapping
 @Slf4j
 public class UserController {
 
     @Resource
     private UserService userService;
 
-    @GetMapping("/ping")
-    public ServerResponseEntity<String> ping() {
-        return ServerResponseEntity.success("user pong");
-    }
-
-    // 获取 user 信息
     @GetMapping
-    public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(@RequestParam(required = false) Long userId) {
-        User user = userService.getUserByUserId(Util._userId(userId));
+    public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId() {
+        User user = userService.getUserByUserId(AuthUserContext.get().getId());
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
     }
 
@@ -44,11 +38,6 @@ public class UserController {
     public ServerResponseEntity<UserDetailVO> getUserByUserId() {
         User user = userService.getUserByUserId(AuthUserContext.get().getId());
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserDetailVO.class));
-    }
-
-    @GetMapping("/public-infos")
-    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfos(@RequestParam List<Long> userIds) {
-        return userService.getUserPublicInfoList(userIds);
     }
 
     @GetMapping("/account-security-setting")

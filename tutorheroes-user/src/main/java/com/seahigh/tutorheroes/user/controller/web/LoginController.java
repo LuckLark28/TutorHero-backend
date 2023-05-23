@@ -16,7 +16,7 @@ import javax.annotation.Resource;
 import javax.validation.Valid;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/ua/auth")
 @Slf4j
 public class LoginController {
 

@@ -19,7 +19,7 @@ import java.util.List;
  */
 @RestController
 @Slf4j
-@RequestMapping("/university/course-category")
+@RequestMapping("/ua/course-category")
 public class CourseCategoryController {
 
     @Resource

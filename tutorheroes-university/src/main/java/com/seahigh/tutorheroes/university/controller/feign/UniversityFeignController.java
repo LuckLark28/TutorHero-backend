@@ -4,6 +4,7 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.university.service.UniversityService;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.List;
  * @date 2023/5/20
  * @description
  */
+@RestController
 public class UniversityFeignController implements UniversityFeignClient {
 
     @Resource
@@ -20,7 +22,7 @@ public class UniversityFeignController implements UniversityFeignClient {
 
     @Override
     public ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(Long id) {
-        return null;
+        return universityService.getUniversityBasicInfo(id);
     }
 
     @Override
