@@ -2,7 +2,9 @@ package com.seahigh.tutorheroes.user.controller.web;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
+import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
 import com.seahigh.tutorheroes.user.model.user.User;
@@ -67,5 +69,10 @@ public class UnAuthController {
     @GetMapping("/tutor/tutor-highest-education")
     public ServerResponseEntity<TutorEducationVO> getHighestEducation(@RequestParam Long tutorId) {
         return tutorService.getTutorHighestEducationByTutorId(tutorId);
+    }
+
+    @GetMapping("/tutor/abilities")
+    public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities(@RequestParam Long tutorId) {
+        return tutorService.getCourseCategoryByTutorId(tutorId);
     }
 }
