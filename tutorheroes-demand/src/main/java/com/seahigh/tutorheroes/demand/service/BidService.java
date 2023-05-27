@@ -16,4 +16,6 @@ public class BidService {
     public void createBid(Bid bid){
         bidAccess.insertBid(bid);
     }
+
+    public Bid getBidById(Long bidId) { return bidAccess.retrieveBidById(bidId); }
 }

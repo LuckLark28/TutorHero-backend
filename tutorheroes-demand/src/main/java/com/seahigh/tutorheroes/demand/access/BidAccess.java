@@ -17,4 +17,6 @@ public class BidAccess {
         bidMapper.insert(bid);
         return bid;
     }
+
+    public Bid retrieveBidById(Long id) { return bidMapper.selectById(id); }
 }
