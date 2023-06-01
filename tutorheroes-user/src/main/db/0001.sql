@@ -28,7 +28,7 @@ create table user (
 
     status tinyint unsigned not null default 1 comment '用户状态',
     primary key (id)
-) comment '用户表';
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '用户表';
 
 create table user_write_off_log (
     id bigint not null auto_increment comment '主键',
@@ -40,7 +40,7 @@ create table user_write_off_log (
     leave_reason_select VARCHAR(32) not null default '' comment '注销的选择原因',
     leave_reason VARCHAR(256) not null default '' comment '注销的文字原因',
     primary key (id)
-) comment '用户注销记录表';
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '用户注销记录表';
 
 create table notification_setting (
     id bigint not null comment '主键',
@@ -57,7 +57,7 @@ create table notification_setting (
     allow_audio tinyint unsigned not null default 1 comment '允许声音',
 
     primary key (id)
-) comment '用户通知设置表';
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '用户通知设置表';
 
 create table tutor (
     id bigint not null comment '主键 跟user id 唯一映射',
@@ -74,7 +74,7 @@ create table tutor (
 
     primary key (id)
 
-) comment '导师表';
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '导师表';
 
 create table tutor_education (
     id bigint not null auto_increment comment '主键',
@@ -91,7 +91,7 @@ create table tutor_education (
     certificate VARCHAR(1024) not null default '' comment '证书的链接',
     verified tinyint unsigned not null default 0 comment '是否认证',
     primary key (id)
-) comment '导师学历背景表';
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '导师学历背景表';
 
 
 create table tutor_ability_map (
@@ -103,4 +103,4 @@ create table tutor_ability_map (
     tutor_id bigint not null comment '导师id',
     course_category_id varchar(32) not null default '' comment '课程分类id',
     primary key (id)
-) comment '导师能力表';
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '导师能力表';

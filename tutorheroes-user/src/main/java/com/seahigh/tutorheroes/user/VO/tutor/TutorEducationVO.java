@@ -53,8 +53,8 @@ public class TutorEducationVO {
     private List<String> certificate;
 
     /**
-     * 是否被验证通过
+     * 是否被验证通过 0 待审核，1 已认证，2 未通过
      */
-    private Boolean verified;
+    private Integer verified;
 
 }

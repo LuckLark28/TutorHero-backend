@@ -14,7 +14,7 @@ public class ServiceGoodsQueryDTO {
 
     private Long courseCategoryId;
 
-    private String[] searchTags;
+    private String searchTags;
 
     private String businessType;
 

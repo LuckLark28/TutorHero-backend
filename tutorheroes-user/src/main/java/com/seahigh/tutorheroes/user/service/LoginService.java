@@ -7,11 +7,11 @@ import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.EnglishNameGenerator;
 import com.seahigh.tutorheroes.security.AuthUserContext;
+import com.seahigh.tutorheroes.security.VO.TokenInfoVO;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
 import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
 import com.seahigh.tutorheroes.user.DTO.user.RefreshTokenDTO;
-import com.seahigh.tutorheroes.user.VO.user.TokenInfoVO;
 import com.seahigh.tutorheroes.user.access.NotificationSettingAccess;
 import com.seahigh.tutorheroes.user.access.UserAccess;
 import com.seahigh.tutorheroes.user.asyncTasks.SendEmailTask;
@@ -83,6 +83,7 @@ public class LoginService {
         return ServerResponseEntity.success(code);
     }
 
+    @Transactional
     public ServerResponseEntity<TokenInfoVO> login(AuthenticationDTO authenticationDTO) {
         if ("debug@debug.com".equals(authenticationDTO.getEmail())) {
             // 调试模式
@@ -122,8 +123,7 @@ public class LoginService {
         return ServerResponseEntity.success(tokenInfoVO);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    protected User _createNewUser(User newUser) {
+    public User _createNewUser(User newUser) {
         newUser.setNickname(EnglishNameGenerator.generate());
         User user = userAccess.createUser(newUser);
         notificationSettingAccess.insertNotificationSetting(user.getId());
@@ -148,7 +148,6 @@ public class LoginService {
 
     private String _generateVerificationCode() {
         return String.valueOf(new Random().nextInt(899999) + 100000);
-
     }
 
     private void _asyncSendPhoneVerificationCode(String phone, String code) {

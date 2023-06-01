@@ -26,8 +26,6 @@ public class OssController {
     @Resource
     private OSSConfig ossConfig;
 
-
-
     @GetMapping("/token")
     public ServerResponseEntity<String> getTokens() {
         log.info(ossConfig.toString());

@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.user.VO.user;
+package com.seahigh.tutorheroes.security.VO;
 
 /**
  * token信息，该信息用户返回给前端，前端请求携带accessToken进行用户校验

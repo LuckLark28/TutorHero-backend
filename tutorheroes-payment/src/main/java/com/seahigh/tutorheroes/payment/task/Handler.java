@@ -22,7 +22,7 @@ public class Handler {
         Set<Object> zSet = RedisUtil.getZSet(TaskEnum.ALIPAY_CHECK.getKey(), 0L, System.currentTimeMillis());
         if (!zSet.isEmpty()) {
             for (Object object : zSet) {
-                alipayService.
+//                alipayService.
             }
         }
     }

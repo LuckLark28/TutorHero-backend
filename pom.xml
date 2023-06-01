@@ -19,7 +19,7 @@
         <module>tutorheroes-university</module>
         <module>tutorheroes-gateway</module>
         <module>tutorheroes-remote</module>
-        <module>tutorheroes-background</module>
+        <module>tutorheroes-backstage</module>
         <module>tutorheroes-business</module>
     </modules>
     <packaging>pom</packaging>

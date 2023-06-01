@@ -2,9 +2,9 @@ package com.seahigh.tutorheroes.user.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.PrincipalUtil;
+import com.seahigh.tutorheroes.security.VO.TokenInfoVO;
 import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
 import com.seahigh.tutorheroes.user.DTO.user.RefreshTokenDTO;
-import com.seahigh.tutorheroes.user.VO.user.TokenInfoVO;
 import com.seahigh.tutorheroes.user.service.LoginService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;

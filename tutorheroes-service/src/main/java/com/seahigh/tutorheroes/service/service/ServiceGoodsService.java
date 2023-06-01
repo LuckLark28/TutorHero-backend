@@ -173,6 +173,15 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success("审核驳回！");
     }
 
+    public ServerResponseEntity<String> offSale(Long id) {
+        ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
+        if (!serviceGoods.getStatus().equals(ServiceGoodsStatusConstant.ON_SALE)) {
+            return ServerResponseEntity.showFailMsg("服务商品状态异常");
+        }
+        serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.VIOLATION);
+        return ServerResponseEntity.success("下架成功！");
+    }
+
     public ServerResponseEntity<String> pause(Long id) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         if (!serviceGoods.getStatus().equals(ServiceGoodsStatusConstant.ON_SALE)) {
@@ -200,10 +209,10 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success(serviceGoodsBasicInfoVO.get(0));
     }
 
-    public ServerResponseEntity<PageVO<ServiceGoodsBasicInfoVO>> getServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
+    public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
         Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, queryDTO);
 
-        PageVO<ServiceGoodsBasicInfoVO> pageVO = new PageVO<>();
+        PageVO<ServiceGoodsVO> pageVO = new PageVO<>();
         pageVO.setTotal(serviceGoodsPage.getTotal());
         pageVO.setCurrent(serviceGoodsPage.getCurrent());
 
@@ -213,7 +222,7 @@ public class ServiceGoodsService {
             return ServerResponseEntity.success(pageVO);
         }
 
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(records);
+        List<ServiceGoodsVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToVO(records);
         pageVO.setList(serviceGoodsBasicInfoVOS);
         return ServerResponseEntity.success(pageVO);
     }
@@ -338,6 +347,26 @@ public class ServiceGoodsService {
         serviceGoodsVO.setBusinessType(BusinessTypeConstant.getNameByValue(serviceGoods.getBusinessType()));
         return serviceGoodsVO;
     }
+
+    private List<ServiceGoodsVO> _mapServiceGoodsToVO(List<ServiceGoods> serviceGoods) {
+        List<ServiceGoodsVO> serviceGoodsVOS = new ArrayList<>();
+        List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
+        ServerResponseEntity<List<CourseCategoryVO>> courseCategoriesByIds = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
+        if (!courseCategoriesByIds.isSuccess()) {
+            // TODO 报警
+            log.error("获取课程分类失败，{}", courseCategoriesByIds);
+        }
+        List<CourseCategoryVO> courseCategoryVOS = courseCategoriesByIds.getData();
+        Map<Long, CourseCategoryVO> CourseCategoryIdVOMap = courseCategoryVOS.stream().collect(Collectors.toMap(CourseCategoryVO::getId, e -> e));
+        for (ServiceGoods serviceGood : serviceGoods) {
+            ServiceGoodsVO serviceGoodsVO = _mapServiceGoodsToVO(serviceGood);
+            serviceGoodsVO.setCourseCategory(CourseCategoryIdVOMap.get(serviceGood.getCourseCategoryId()));
+            serviceGoodsVO.setStatus(ServiceGoodsStatusConstant.getNameByValue(serviceGood.getStatus()));
+            serviceGoodsVOS.add(serviceGoodsVO);
+        }
+        return serviceGoodsVOS;
+    }
+
 
     private List<ServiceGoodsBasicInfoVO> _mapServiceGoodsToServiceGoodsBasicInfoVO(List<ServiceGoods> serviceGoods, boolean includingCourseCategory, boolean includingTutor) {
         List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = new ArrayList<>();

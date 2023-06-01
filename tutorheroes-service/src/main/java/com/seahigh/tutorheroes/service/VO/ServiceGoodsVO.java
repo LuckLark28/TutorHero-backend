@@ -26,7 +26,12 @@ public class ServiceGoodsVO extends BaseVO {
     /**
      * tutor 的id
      */
-    private Long tutorId;
+    private String tutorId;
+
+    /**
+     * 服务商品的类目 id
+     */
+    private String courseCategoryId;
 
     /**
      * 服务商品的类目
@@ -52,4 +57,6 @@ public class ServiceGoodsVO extends BaseVO {
     private String businessType;
 
     private Map<String, ServicePricePackageVO> pricePackages;
+
+    private String status;
 }

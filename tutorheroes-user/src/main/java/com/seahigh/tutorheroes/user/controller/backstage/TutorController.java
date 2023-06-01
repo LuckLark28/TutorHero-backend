@@ -4,12 +4,10 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorQueryDTO;
+import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
 import com.seahigh.tutorheroes.user.service.TutorService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
@@ -30,19 +28,18 @@ public class TutorController {
         return tutorService.getTutorsInPage(pageDTO, tutorQueryDTO);
     }
 
-    @PostMapping("/tutor-education-verify")
-    public ServerResponseEntity<String> verifyEducation(@RequestBody TutorEducationDTO tutorEducationDTO) {
-        if (tutorEducationDTO.getId() == null) {
-            return ServerResponseEntity.showFailMsg("id 不能为空");
-        }
-        return tutorService.verifyTutorEducation(tutorEducationDTO.getId());
+    @PutMapping("/tutor-education-verify")
+    public ServerResponseEntity<String> verifyEducation(@RequestParam Long id) {
+        return tutorService.verifyTutorEducation(id);
     }
 
-    @PostMapping("/tutor-education-reject")
-    public ServerResponseEntity<String> rejectEducation(@RequestBody TutorEducationDTO tutorEducationDTO) {
-        if (tutorEducationDTO.getId() == null) {
-            return ServerResponseEntity.showFailMsg("id 不能为空");
-        }
-        return tutorService.rejectTutorEducation(tutorEducationDTO.getId());
+    @PutMapping("/tutor-education-reject")
+    public ServerResponseEntity<String> rejectEducation(@RequestParam Long id) {
+        return tutorService.rejectTutorEducation(id);
+    }
+
+    @GetMapping("/unverified-tutor-education")
+    public ServerResponseEntity<List<TutorEducationVO>> getUnverifiedTutorEducation() {
+        return tutorService.getUnverifiedTutorEducation();
     }
 }

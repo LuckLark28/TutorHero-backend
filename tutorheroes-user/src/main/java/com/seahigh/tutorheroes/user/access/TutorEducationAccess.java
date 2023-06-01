@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.user.access.mapper.TutorEducationMapper;
+import com.seahigh.tutorheroes.user.constants.TutorEducationStatusEnum;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
 import com.seahigh.tutorheroes.user.model.user.User;
@@ -62,6 +63,12 @@ public class TutorEducationAccess {
         queryWrapper.eq("tutor_id", tutorId);
         queryWrapper.eq("university_id", universityId);
         queryWrapper.eq("degree", degree);
+        return tutorEducationMapper.selectList(queryWrapper);
+    }
+
+    public List<TutorEducation> retrieveUnverifiedTutorEducations() {
+        QueryWrapper<TutorEducation> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("verified", TutorEducationStatusEnum.WAIT_FOR_VERIFY.getValue());
         return tutorEducationMapper.selectList(queryWrapper);
     }
 }

@@ -141,20 +141,12 @@ public class TutorService {
 
         log.info("获取 Tutor Education");
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
-        List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
-        log.info("获取 Tutor Education 的 university, 参数: universityIds: {}", universityIds);
-        ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
-        List<UniversityBasicInfoVO> universityBasicInfoVOS = universityBasicInfoByIds.getData();
 
-        Map<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = universityBasicInfoVOS.stream().collect(Collectors.toMap(UniversityBasicInfoVO::getId, e->e));
-        List<TutorEducationVO> tutorEducationVOS = new ArrayList<>();
-        tutorEducations.forEach(e -> {
-            TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(e, TutorEducationVO.class);
-            tutorEducationVO.setUniversityBasicInfo(universityBasicInfoVOMap.get(e.getUniversityId()));
-            tutorEducationVOS.add(tutorEducationVO);
-        });
+        if (tutorEducations.size() > 0) {
+            List<TutorEducationVO> tutorEducationVOS = _mapTutorEducationToVO(tutorEducations);
+            tutorVO.setEducationBackground(tutorEducationVOS);
+        }
 
-        tutorVO.setEducationBackground(tutorEducationVOS);
         return ServerResponseEntity.success(tutorVO);
     }
 
@@ -263,21 +255,7 @@ public class TutorService {
         if (tutorEducations.size() == 0) {
             return ServerResponseEntity.success(Collections.emptyList());
         }
-        List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
-
-        // 请求 university 数据, 如果没有数据, let it crash
-        ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
-        HashMap<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = new HashMap<>();
-        universityBasicInfoByIds.getData().forEach(e -> universityBasicInfoVOMap.put(e.getId(), e));
-
-        List<TutorEducationVO> res = new ArrayList<>();
-        tutorEducations.forEach(e -> {
-            TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(e, TutorEducationVO.class);
-            tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(e.getDegree()));
-            tutorEducationVO.setUniversityBasicInfo(universityBasicInfoVOMap.get(e.getUniversityId()));
-            tutorEducationVO.setCertificate(Arrays.asList(e.getCertificate().split(",")));
-            res.add(tutorEducationVO);
-        });
+        List<TutorEducationVO> res = _mapTutorEducationToVO(tutorEducations);
         return ServerResponseEntity.success(res);
     }
 
@@ -305,6 +283,13 @@ public class TutorService {
         return ServerResponseEntity.success(tutorEducationVO);
     }
 
+    public ServerResponseEntity<List<TutorEducationVO>> getUnverifiedTutorEducation() {
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveUnverifiedTutorEducations();
+        if (tutorEducations.size() == 0) {
+            return ServerResponseEntity.success(Collections.emptyList());
+        }
+        return ServerResponseEntity.success(_mapTutorEducationToVO(tutorEducations));
+    }
 
     public ServerResponseEntity<String> verifyTutorEducation(Long tutorEducationId) {
         TutorEducation tutorEducation = new TutorEducation();
@@ -319,7 +304,7 @@ public class TutorService {
         tutorEducation.setId(tutorEducationId);
         tutorEducation.setVerified(TutorEducationStatusEnum.VERIFY_FAIL.getValue());
         tutorEducationAccess.updateTutorEducation(tutorEducation);
-        return ServerResponseEntity.success("审核不通过！");
+        return ServerResponseEntity.success("审核成功驳回！");
     }
 
      /* END ================================= 以上是导师的学历背景的修改 ================================= */
@@ -377,4 +362,22 @@ public class TutorService {
         return tutorBasicInfoVO;
     }
 
+    private List<TutorEducationVO> _mapTutorEducationToVO(List<TutorEducation> tutorEducations) {
+        List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
+
+        // 请求 university 数据, 如果没有数据, let it crash
+        ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
+        HashMap<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = new HashMap<>();
+        universityBasicInfoByIds.getData().forEach(e -> universityBasicInfoVOMap.put(e.getId(), e));
+
+        List<TutorEducationVO> res = new ArrayList<>();
+        tutorEducations.forEach(e -> {
+            TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(e, TutorEducationVO.class);
+            tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(e.getDegree()));
+            tutorEducationVO.setUniversityBasicInfo(universityBasicInfoVOMap.get(e.getUniversityId()));
+            tutorEducationVO.setCertificate(Arrays.asList(e.getCertificate().split(",")));
+            res.add(tutorEducationVO);
+        });
+        return res;
+    }
 }

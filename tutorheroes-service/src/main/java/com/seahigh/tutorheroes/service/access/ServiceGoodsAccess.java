@@ -47,7 +47,6 @@ public class ServiceGoodsAccess {
     }
 
     public Page<ServiceGoods> retrieveServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
-
         Page<ServiceGoods> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
 
         QueryWrapper<ServiceGoods> queryWrapper = pageUtil.retrievePage(pageDTO, queryDTO);

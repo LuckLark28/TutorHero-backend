@@ -32,7 +32,7 @@ public class PageUtil<T extends BaseModel, K> {
         }
 
         methodMap.forEach((k, v) -> {
-            userQueryWrapper.eq(v != null, k, v);
+            userQueryWrapper.like(v != null, k, v);
         });
 
         if (pageDTO.getColumns() != null) {

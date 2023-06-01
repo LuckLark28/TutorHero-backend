@@ -26,14 +26,13 @@ import java.util.Objects;
  * @description
  */
 @RestController("backstageServiceController")
-@RequestMapping("/backstage")
 @Slf4j
 public class ServiceController {
 
     @Resource
     private ServiceGoodsService serviceGoodsService;
 
-    @PostMapping("/save")
+    @PostMapping("/backstage-save")
     public ServerResponseEntity<String> saveNewService(@Valid @RequestBody ServiceGoodsDTO serviceGoodsDTO) {
         if (serviceGoodsDTO.getTutorId() == null) {
             return ServerResponseEntity.showFailMsg("tutor id 不可以为 null");
@@ -57,15 +56,18 @@ public class ServiceController {
         return serviceGoodsService.auditReject(id);
     }
 
+    @PutMapping("/off-sale")
+    public ServerResponseEntity<String> offSale(@RequestParam Long id) {
+        return serviceGoodsService.offSale(id);
+    }
+
     @GetMapping("/page")
-    public ServerResponseEntity<PageVO<ServiceGoodsBasicInfoVO>> getServiceGoodsInPage(@Valid PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
-        if (queryDTO.getTutorId() != null) {
-            if (!Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value())) {
-                return ServerResponseEntity.showFailMsg("非法操作");
-            }
-        } else {
-            queryDTO.setTutorId(AuthUserContext.get().getId());
+    public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(@Valid PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
+        if (Objects.equals(queryDTO.getStatus(), -1)) {
+            queryDTO.setStatus(null);
         }
+        log.info("get service goods in page: {}", queryDTO);
+        log.info("page: {}", pageDTO);
         return serviceGoodsService.getServiceGoodsInPage(pageDTO, queryDTO);
     }
 }
