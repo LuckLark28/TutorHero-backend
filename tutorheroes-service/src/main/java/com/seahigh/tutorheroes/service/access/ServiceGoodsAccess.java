@@ -8,6 +8,7 @@ import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperF
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.access.mapper.ServiceGoodsMapper;
+import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
 import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import org.springframework.stereotype.Repository;
 
@@ -79,6 +80,7 @@ public class ServiceGoodsAccess {
         QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.in("course_category_id", courseCategoryIds);
         queryWrapper.eq("business_type", businessType);
+        queryWrapper.eq("status", ServiceGoodsStatusConstant.ON_SALE);
         queryWrapper.orderByDesc("time_created").last("limit 8");
         return serviceGoodsMapper.selectList(queryWrapper);
     }

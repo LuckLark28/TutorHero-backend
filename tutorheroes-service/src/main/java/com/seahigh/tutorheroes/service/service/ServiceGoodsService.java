@@ -243,7 +243,9 @@ public class ServiceGoodsService {
         pageDTO.setPageSize(8);
         pageDTO.setColumns(new String[]{"timeCreated"});
         pageDTO.setOrders(new String[]{"desc"});
-        Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, new ServiceGoodsQueryDTO());
+        ServiceGoodsQueryDTO serviceGoodsQueryDTO = new ServiceGoodsQueryDTO();
+        serviceGoodsQueryDTO.setStatus(ServiceGoodsStatusConstant.ON_SALE);
+        Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, serviceGoodsQueryDTO);
         log.info("查询首页推荐商品，查询结果：{}", serviceGoodsPage.getRecords());
         List<ServiceGoods> records = serviceGoodsPage.getRecords();
         return ServerResponseEntity.success(_mapServiceGoodsToServiceGoodsBasicInfoVO(records, true, true));
