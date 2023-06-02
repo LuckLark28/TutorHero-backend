@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 
 @RestController
-@RequestMapping("/order")
+@RequestMapping
 @Slf4j
 public class OrderController {
 
@@ -55,13 +55,6 @@ public class OrderController {
         } else {
             return ServerResponseEntity.showFailMsg("invalid params");
         }
-    }
-
-    @GetMapping("/basic-info")
-    public ServerResponseEntity<OrderBasicInfoVO> getOrderBasicInfo(@RequestParam Long orderId) {
-        Order order = orderService.getOrder(orderId);
-        OrderBasicInfoVO orderVO = BeanUtil.copyProperties(order, OrderBasicInfoVO.class);
-        return ServerResponseEntity.success(orderVO);
     }
 
     @GetMapping
@@ -106,10 +99,5 @@ public class OrderController {
     @GetMapping("/order-paid-status")
     public ServerResponseEntity<Boolean> getOrderPaidStatus(@RequestParam Long orderId) {
         return ServerResponseEntity.success(orderService.getOrderPaidStatus(orderId));
-    }
-
-    @PostMapping("/order-paid")
-    public ServerResponseEntity<String> orderPaid(@RequestParam Long orderId) {
-        return ServerResponseEntity.success(orderService.updateOrderPaid(orderId));
     }
 }

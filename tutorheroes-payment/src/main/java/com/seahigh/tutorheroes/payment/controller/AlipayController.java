@@ -15,7 +15,7 @@ import java.util.Map;
  * @description
  */
 @RestController
-@RequestMapping("/payment/alipay")
+@RequestMapping("/alipay")
 @Slf4j
 public class AlipayController {
     @Resource

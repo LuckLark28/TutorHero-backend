@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_INSIDE_URL_PREFIX;
+
 /**
  * @author wangyonggang
  * @date 2023/5/18
@@ -15,9 +17,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 @FeignClient(value = "tutorheroes-order",contextId = "order")
 public interface OrderFeignClient {
 
-    @GetMapping("/order/basic-info")
+    @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/basic-info")
     ServerResponseEntity<OrderBasicInfoVO> getOrderBasicInfo(@RequestParam(value = "orderId") Long orderId);
 
-    @PostMapping("/order/order-paid")
+    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/order-paid")
     ServerResponseEntity<String> orderPaid(@RequestParam(value = "orderId") Long orderId);
 }

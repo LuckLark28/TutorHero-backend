@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController("/payment")
+@RestController
 public class PaymentController {
     private static final Logger log = LoggerFactory.getLogger(ServerResponseEntity.class);
 

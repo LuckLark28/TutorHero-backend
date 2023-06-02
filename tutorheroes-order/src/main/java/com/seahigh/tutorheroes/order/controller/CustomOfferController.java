@@ -15,7 +15,7 @@ import javax.annotation.Resource;
  * @description
  */
 @RestController
-@RequestMapping("/order/custom-offer")
+@RequestMapping("/custom-offer")
 @Slf4j
 public class CustomOfferController {
     @Resource
