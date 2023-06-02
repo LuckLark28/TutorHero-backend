@@ -1,20 +1,23 @@
 package com.seahigh.tutorheroes.order.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.access.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.OrderAccess;
-import com.seahigh.tutorheroes.order.constant.CustomOfferStatus;
+import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.constant.OrderSourceType;
 import com.seahigh.tutorheroes.order.model.CustomOffer;
 import com.seahigh.tutorheroes.order.model.Order;
+import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -61,7 +64,6 @@ public class OrderService {
         orderToSave.setTutorId(Long.valueOf(serviceGoodsBasicInfoVO.getTutorId()));
         log.info("createOrderByOfferId 真实保存对象: {}", orderToSave);
         orderAccess.createOrder(orderToSave);
-        // TODO 定时任务，超时未支付的订单，自动取消
         return ServerResponseEntity.success(BeanUtil.copyProperties(orderToSave, OrderVO.class));
     }
 
@@ -69,23 +71,30 @@ public class OrderService {
         return orderAccess.retrieveOrder(orderId);
     }
 
+    @Transactional
     public String updateOrderPaid(Long orderId) {
         Order order = orderAccess.retrieveOrder(orderId);
         if (order == null) {
             throw new TutorHeroesException("订单不存在");
         }
-        // 更新订单状态
-        order.setStatus(1);
         boolean updated = orderAccess.updateOrderStatus(orderId, OrderStatusEnum.PAID.getValue());
         if (!updated) {
             // TODO 报警
             return "update order failed";
         }
-        // 更新报价状态
+        // 更新报价状态, 同时删除 offer 的定时任务
         if (order.getOfferId() != null) {
-            customOfferAccess.updateCustomOfferStatus(order.getOfferId(), CustomOfferStatus.ACCEPTED);
+            customOfferAccess.updateCustomOfferStatus(order.getOfferId(), CustomOfferStatusEnum.ACCEPTED.getValue());
+            RedisUtil.removeZSet(TaskEnum.OFFER_TIMEOUT.getKey(), order.getOfferId().toString());
+        } else {
+            // TODO 更新投标的状态
         }
         return "update order paid success";
+    }
+
+    public String updateOrderTimeout(Long orderId) {
+        orderAccess.updateOrderStatus(orderId, OrderStatusEnum.TIMEOUT.getValue());
+        return "update order timeout success";
     }
 
     public Boolean getOrderPaidStatus(Long orderId) {
@@ -97,8 +106,6 @@ public class OrderService {
         if (order == null) {
             throw new TutorHeroesException("订单不存在");
         }
-        // 更新订单状态
-        order.setStatus(1);
         return orderAccess.updateOrderStatus(orderId, status);
     }
 
@@ -106,5 +113,4 @@ public class OrderService {
         // 5% 的服务费
         return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.CEILING);
     }
-
 }

@@ -274,13 +274,25 @@ public class RedisUtil {
         return zSet.rangeByScore(key, min, max);
     }
 
-    public static Boolean addZSet(String key, String value, Double score) {
+    public static Set<Object> popZSet(String key, Long min, Long max) {
+        ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
+        Set<Object> result = zSet.rangeByScore(key, min, max);
+        zSet.removeRangeByScore(key, min, max);
+        return result;
+    }
+
+    public static Boolean addZSet(String key, String value, Long score) {
         ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
         return zSet.add(key, value, score);
     }
 
     public static void removeZSet(String key, Long min, Long max) {
         ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
-        zSet.removeRange(key, min, max);
+        zSet.removeRangeByScore(key, min, max);
+    }
+
+    public static void removeZSet(String key, String value) {
+        ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
+        zSet.remove(key, value);
     }
 }

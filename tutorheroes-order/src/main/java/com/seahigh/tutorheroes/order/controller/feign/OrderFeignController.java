@@ -12,12 +12,15 @@ import javax.annotation.Resource;
 
 /**
  * @author wangyonggang
+<<<<<<< HEAD
  * @date 2023/6/2
+=======
+ * @date 2023/5/22
+>>>>>>> origin/v0.7.0-alipay
  * @description
  */
 @RestController
 public class OrderFeignController implements OrderFeignClient {
-
     @Resource
     private OrderService orderService;
 

@@ -8,7 +8,7 @@ import com.alipay.api.request.AlipayTradePagePayRequest;
 import com.alipay.api.request.AlipayTradeQueryRequest;
 import com.alipay.api.response.AlipayTradePagePayResponse;
 import com.alipay.api.response.AlipayTradeQueryResponse;
-import com.google.gson.Gson;
+import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
@@ -18,6 +18,7 @@ import com.seahigh.tutorheroes.payment.access.PaymentAccess;
 import com.seahigh.tutorheroes.payment.config.AlipayClientConfig;
 import com.seahigh.tutorheroes.payment.model.AlipayPayment;
 import com.seahigh.tutorheroes.payment.model.Payment;
+import com.seahigh.tutorheroes.payment.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
@@ -110,6 +111,9 @@ public class AlipayService {
                 log.info("调用失败, {}", response.getBody());
                 throw new TutorHeroesException("支付宝支付失败", response.getBody());
             }
+            // 开启定时任务，监听 支付宝支付状态，避免因为 alipay 的回调失败, value 为 5-订单号，5 表示重试次数
+            RedisUtil.addZSet(TaskEnum.ALIPAY_CHECK.getKey(), "5-" + orderId.toString(), TimeUtils.now() + 30);
+
             return response.getBody();
         } catch (AlipayApiException e) {
             throw new TutorHeroesException("支付宝支付失败", e);
@@ -119,7 +123,6 @@ public class AlipayService {
     @SneakyThrows
     public String tradeNotify(Map<String, String> paramsMap) {
         String res = "failure";
-        log.info("notify params: {}", paramsMap);
         // 验签
         boolean signVerified = AlipaySignature.rsaCertCheckV1(paramsMap, alipayClientConfig.getALIPAY_PUBLIC_KEY(), alipayClientConfig.getCHARSET(), alipayClientConfig.getSIGNTYPE()); //调用SDK验证签名
         if (!signVerified) {
@@ -170,8 +173,6 @@ public class AlipayService {
             return res;
         }
 
-        // 处理逻辑幂等，即使支付宝重复通知，也不会重复处理
-        // 同时加锁, 处理并发的问题
         _newPayment(orderBasicInfo.getData(), paramsMap);
 
         return res;
@@ -180,15 +181,16 @@ public class AlipayService {
     @GlobalTransactional
     @SneakyThrows
     private String _newPayment(OrderBasicInfoVO orderBasicInfoVO, Map<String, String> paramsMap) {
+        String res = "failure";
+
+        if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.PAID.getName())) {
+            return res;
+        }
 
         // 处理逻辑幂等，即使支付宝重复通知，也不会重复处理
         // 同时加锁, 处理并发的问题
-        String res = "failure";
         if (lock.tryLock()) {
             try {
-                if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.PAID.getName())) {
-                    return res;
-                }
 
                 Long orderId = Long.valueOf(orderBasicInfoVO.getId());
                 Long customerId = orderBasicInfoVO.getCustomerId();
@@ -196,13 +198,18 @@ public class AlipayService {
                 AlipayPayment alipayPayment = new AlipayPayment();
                 alipayPayment.setOrderId(orderId);
                 alipayPayment.setTradeNo(paramsMap.get("trade_no"));
-                alipayPayment.setBuyerId(paramsMap.get("buyer_id"));
+                if (paramsMap.get("buyer_id") != null) {
+                    alipayPayment.setBuyerId(paramsMap.get("buyer_id"));
+                } else if (paramsMap.get("buyer_user_id") != null) {
+                    // 这个 if 是针对手动查单的时候，返回参数名不一样
+                    alipayPayment.setBuyerId(paramsMap.get("buy_user_id"));
+                }
                 alipayPayment.setSellerId(paramsMap.get("seller_id"));
                 alipayPayment.setTotalAmount(new BigDecimal(paramsMap.get("total_amount")));
                 alipayPayment.setReceiptAmount(new BigDecimal(paramsMap.get("receipt_amount")));
                 alipayPayment.setInvoiceAmount(new BigDecimal(paramsMap.get("invoice_amount")));
                 alipayPayment.setBuyerPayAmount(new BigDecimal(paramsMap.get("buyer_pay_amount")));
-                alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment")));
+                alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment"), "EEE MMM dd HH:mm:ss zzz yyyy", java.util.Locale.US));
                 alipayPayment.setFundBillList(paramsMap.get("fund_bill_list"));
                 alipayAccess.createNewPayment(alipayPayment);
 
@@ -220,6 +227,9 @@ public class AlipayService {
                 // 3. 修改订单状态
                 orderFeignClient.orderPaid(orderId);
 
+                // 4.删除定时任务
+                RedisUtil.removeZSet(TaskEnum.ALIPAY_CHECK.getKey(), "*-" + orderId);
+
                 res = "success";
             } finally {
                 // 释放锁
@@ -231,21 +241,27 @@ public class AlipayService {
     }
 
     @SneakyThrows
-    public void checkPaymentStatus(Long orderId) {
+    public AlipayTradeQueryResponse queryOrder(Long orderId) {
         AlipayTradeQueryRequest request = new AlipayTradeQueryRequest();
         JSONObject bizContent = new JSONObject();
         bizContent.put("out_trade_no", orderId);
+        bizContent.put("query_options", new String[] {"trade_settle_info", "fund_bill_list"});
         request.setBizContent(bizContent.toString());
-        AlipayTradeQueryResponse response = alipayClient.execute(request);
+        AlipayTradeQueryResponse response = alipayClient.certificateExecute(request);
         if (response.isSuccess()) {
-            // TODO
-            String body = response.getBody();
             String tradeStatus = response.getTradeStatus();
             if ("TRADE_SUCCESS".equals(tradeStatus)) {
                 ServerResponseEntity<OrderBasicInfoVO> orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
-                if (orderBasicInfo.isSuccess()) {
-                    Gson gson = new Gson();
-                    HashMap hashMap = gson.fromJson(body, HashMap.class);
+                if (orderBasicInfo.isSuccess() && OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getData().getStatus())) {
+                    Map<String, String> hashMap = new HashMap<>();
+                    hashMap.put("total_amount", response.getTotalAmount());
+                    hashMap.put("receipt_amount", response.getReceiptAmount());
+                    hashMap.put("invoice_amount", response.getInvoiceAmount());
+                    hashMap.put("buyer_pay_amount", response.getBuyerPayAmount());
+                    hashMap.put("fund_bill_list", response.getFundBillList().toString());
+                    hashMap.put("gmt_payment", response.getSendPayDate().toString());
+                    hashMap.put("trade_no", response.getTradeNo());
+                    hashMap.put("buyer_user_id", response.getBuyerUserId());
                     _newPayment(orderBasicInfo.getData(), hashMap);
                 }
             } else if ("WAIT_BUYER_PAY".equals(tradeStatus)) {
@@ -258,8 +274,7 @@ public class AlipayService {
         } else {
             log.error("checkPaymentStatus 失败, orderId: {} 还未创建", orderId);
             // TODO 报警 查单失败
-
         }
-
+        return response;
     }
 }

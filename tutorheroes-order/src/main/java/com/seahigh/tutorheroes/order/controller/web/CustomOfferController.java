@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.order.controller;
+package com.seahigh.tutorheroes.order.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.DTO.CustomOfferDTO;
