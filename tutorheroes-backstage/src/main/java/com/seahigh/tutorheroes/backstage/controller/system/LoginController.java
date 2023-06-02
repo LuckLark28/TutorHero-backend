@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.backstage.controller;
+package com.seahigh.tutorheroes.backstage.controller.system;
 
 import com.seahigh.tutorheroes.backstage.DTO.AccountDTO;
 import com.seahigh.tutorheroes.backstage.service.AccountService;
