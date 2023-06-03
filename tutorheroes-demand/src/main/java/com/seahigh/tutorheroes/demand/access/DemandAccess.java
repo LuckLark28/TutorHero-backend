@@ -1,6 +1,11 @@
 package com.seahigh.tutorheroes.demand.access;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.demand.DTO.DemandQueryDTO;
 import com.seahigh.tutorheroes.demand.access.mapper.DemandMapper;
 import com.seahigh.tutorheroes.demand.model.Demand;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +18,8 @@ import javax.annotation.Resource;
 public class DemandAccess {
     @Resource
     private DemandMapper demandMapper;
+
+    private final PageUtil<Demand, DemandQueryDTO> pageUtil = new PageUtil<>();
 
     public Demand insertDemand(Demand demand) {
         demandMapper.insert(demand);
@@ -32,5 +39,12 @@ public class DemandAccess {
         demand.setId(id);
         log.info("deleteDemand: {}", demand);
         demandMapper.updateById(demand);
+    }
+
+    public Page<Demand> retrieveDemandPage(PageDTO pageDTO, DemandQueryDTO demandQueryDTO) {
+        Page<Demand> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
+
+        QueryWrapper<Demand> demandQueryWrapper = pageUtil.retrievePage(pageDTO, demandQueryDTO);
+        return demandMapper.selectPage(page, demandQueryWrapper);
     }
 }

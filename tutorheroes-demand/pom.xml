@@ -57,6 +57,12 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-remote-university</artifactId>
+            <version>0.6.0</version>
+            <scope>compile</scope>
+        </dependency>
     </dependencies>
 
 </project>

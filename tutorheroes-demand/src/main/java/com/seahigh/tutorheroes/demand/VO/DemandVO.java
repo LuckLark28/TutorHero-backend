@@ -4,6 +4,8 @@ import com.seahigh.tutorheroes.common.vo.BaseVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.List;
+
 /**
  * @author wangyonggang
  * @date 2023/4/7
@@ -25,8 +27,9 @@ public class DemandVO extends BaseVO {
 
     /**
      * 需求需要的能力，即专业方向
+     * ['jisuanji, 'C++']
      */
-    private String[] abilities;
+    private List<String> abilities;
 
     /**
      * 学校 id
