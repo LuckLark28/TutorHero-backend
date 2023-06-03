@@ -40,6 +40,10 @@ public class ServiceGoodsAccess {
         return serviceGoodsMapper.selectById(id);
     }
 
+    public List<ServiceGoods> retrieveServiceGoodsByIds(List<Long> ids) {
+        return serviceGoodsMapper.selectBatchIds(ids);
+    }
+
     public void updateServiceGoodsStatus(Long id, Integer status) {
         ServiceGoods serviceGoods = new ServiceGoods();
         serviceGoods.setId(id);

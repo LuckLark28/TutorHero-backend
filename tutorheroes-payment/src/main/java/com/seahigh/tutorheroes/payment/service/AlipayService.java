@@ -183,7 +183,7 @@ public class AlipayService {
     private String _newPayment(OrderBasicInfoVO orderBasicInfoVO, Map<String, String> paramsMap) {
         String res = "failure";
 
-        if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.PAID.getName())) {
+        if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.PAID.getValue())) {
             return res;
         }
 

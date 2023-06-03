@@ -7,6 +7,7 @@ import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -21,5 +22,10 @@ public class ServiceFeignController implements ServiceGoodsFeignClient {
     @Override
     public ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(Long id) {
         return serviceGoodsService.getServiceGoodsBasicInfo(id);
+    }
+
+    @Override
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceBasicInfos(List<Long> ids) {
+        return serviceGoodsService.getServiceGoodsBasicInfos(ids);
     }
 }

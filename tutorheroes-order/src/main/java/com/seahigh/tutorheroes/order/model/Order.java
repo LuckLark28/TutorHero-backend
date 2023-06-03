@@ -19,7 +19,7 @@ public class Order extends BaseModel {
     /**
      * 需求的 id
      */
-    private Long demandId;
+    private Long bidId;
 
     /**
      * 报价的 id
@@ -27,22 +27,22 @@ public class Order extends BaseModel {
     private Long offerId;
 
     /**
-     * 订单的服务商品 id，这是一个冗余，因为可以从 demand 或者 offer 拿到
+     * 订单的服务商品 id，这是一个冗余，因为可以从 bid 或者 offer 拿到
      */
     private Long serviceGoodsId;
 
     /**
-     * 订单的 customer，这是一个 冗余，因为可以从 demand 或者 offer 拿到
+     * 订单的 customer，这是一个 冗余，因为可以从 bid 或者 offer 拿到
      */
     private Long customerId;
 
     /**
-     * 订单的tutor，这是一个 冗余，因为可以从 demand 或者 offer 拿到
+     * 订单的tutor，这是一个 冗余，因为可以从 bid 或者 offer 拿到
      */
     private Long tutorId;
 
     /**
-     * 订单的交付时间，这是一个冗余，因为可以从 demand 或者 offer 拿到
+     * 订单的交付时间，这是一个冗余，因为可以从 bid 或者 offer 拿到
      */
     private Long timeToDeliver;
 

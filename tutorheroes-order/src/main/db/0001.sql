@@ -40,7 +40,7 @@ create table if not exists tutorheroes_order.`order` (
     time_updated bigint not null default 0  comment '更新时间',
     time_deleted bigint not null default 0 comment '删除时间',
 
-    demand_id bigint not null default 0 comment '需求id',
+    bid_id bigint not null default 0 comment '需求id',
     offer_id bigint not null default 0 comment '定制offer id',
     service_goods_id bigint not null comment '服务商品id',
     customer_id bigint not null comment '客户id',

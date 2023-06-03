@@ -47,6 +47,10 @@ public class UserService {
         return userAccess.retrieveUserById(userId);
     }
 
+    public List<User> getUserListByIds(List<Long> userIds) {
+        return userAccess.retrieveUsersByIds(userIds);
+    }
+
     public User getUserByEmail(String email) {
         return userAccess.retrieveUserByEmail(email);
     }

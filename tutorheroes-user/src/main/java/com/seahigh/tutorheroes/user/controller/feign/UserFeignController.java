@@ -13,6 +13,7 @@ import com.seahigh.tutorheroes.user.service.UserService;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -28,5 +29,11 @@ public class UserFeignController implements UserFeignClient {
     public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(Long userId) {
         User user = userService.getUserByUserId(userId);
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
+    }
+
+    @Override
+    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfosByIds(List<Long> customerIds) {
+        List<User> users = userService.getUserListByIds(customerIds);
+        return ServerResponseEntity.success(BeanUtil.copyToList(users, UserPublicVO.class));
     }
 }

@@ -36,6 +36,11 @@
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-common-security</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-remote-user</artifactId>
             <version>${project.version}</version>
         </dependency>

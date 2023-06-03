@@ -1,9 +1,12 @@
 package com.seahigh.tutorheroes.order.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.access.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.OrderAccess;
@@ -15,6 +18,7 @@ import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
+import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -69,6 +74,18 @@ public class OrderService {
 
     public Order getOrder(Long orderId) {
         return orderAccess.retrieveOrder(orderId);
+    }
+
+    public Page<Order> getOrderPageByUserId(PageDTO pageDTO, OrderQueryDTO orderQueryDTO, Boolean isTutor) {
+        if (isTutor) {
+            Page<Order> orderPage = orderAccess.retrieveOrdersInPageByTutorId(AuthUserContext.get().getId(), pageDTO, orderQueryDTO);
+            for (Order record : orderPage.getRecords()) {
+                record.setServiceFee(null);
+            }
+            return orderPage;
+        } else {
+            return orderAccess.retrieveOrdersInPageByCustomerId(AuthUserContext.get().getId(), pageDTO, orderQueryDTO);
+        }
     }
 
     @Transactional

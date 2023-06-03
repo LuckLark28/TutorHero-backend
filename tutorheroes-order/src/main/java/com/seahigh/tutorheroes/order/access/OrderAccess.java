@@ -1,16 +1,23 @@
 package com.seahigh.tutorheroes.order.access;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
+import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.access.mapper.OrderMapper;
 import com.seahigh.tutorheroes.order.constant.OrderSourceType;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
-import java.sql.Time;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -18,11 +25,14 @@ import java.sql.Time;
  * @description
  */
 @Repository
+@Slf4j
 public class OrderAccess {
     @Resource
     public OrderMapper orderMapper;
 
     private final BaseQueryWrapperFactory<Order> queryFactory = new BaseQueryWrapperFactory<>();
+
+    private final PageUtil<Order, OrderQueryDTO> pageUtil = new PageUtil<>();
 
     /**
      * 获取已经生成的，未超时订单
@@ -65,4 +75,21 @@ public class OrderAccess {
         queryWrapper.eq("offer_id", offerId);
         return orderMapper.selectOne(queryWrapper);
     }
+
+    public Page<Order> retrieveOrdersInPageByCustomerId(Long userId, PageDTO pageDTO, OrderQueryDTO orderQueryDTO) {
+        Page<Order> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
+        QueryWrapper<Order> queryWrapper = pageUtil.retrievePage(pageDTO, orderQueryDTO);
+        queryWrapper.orderByAsc("time_to_deliver");
+        queryWrapper.eq("customer_id", userId);
+        return orderMapper.selectPage(page, queryWrapper);
+    }
+
+    public Page<Order> retrieveOrdersInPageByTutorId(Long userId, PageDTO pageDTO, OrderQueryDTO orderQueryDTO) {
+        Page<Order> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
+        QueryWrapper<Order> queryWrapper = pageUtil.retrievePage(pageDTO, orderQueryDTO);
+        queryWrapper.orderByAsc("time_to_deliver");
+        queryWrapper.eq("tutor_id", userId);
+        return orderMapper.selectPage(page, queryWrapper);
+    }
+
 }

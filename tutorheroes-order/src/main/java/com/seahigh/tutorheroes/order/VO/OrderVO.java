@@ -48,7 +48,7 @@ public class OrderVO extends BaseVO {
     /**
      * 对应的 tutor
      */
-    private TutorBasicInfoVO tutorInfo;
+    private UserPublicVO tutorInfo;
 
     /**
      * 订单的交付时间

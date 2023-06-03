@@ -6,6 +6,7 @@ import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -26,6 +27,10 @@ public class CustomOfferAccess {
 
     public CustomOffer retrieveCustomerOffer(Long customOfferId) {
         return customOfferMapper.selectById(customOfferId);
+    }
+
+    public List<CustomOffer> retrieveCustomerOfferList(List<Long> customOfferIds) {
+        return customOfferMapper.selectBatchIds(customOfferIds);
     }
 
     public void updateCustomOfferStatus(Long offerId, Integer status) {

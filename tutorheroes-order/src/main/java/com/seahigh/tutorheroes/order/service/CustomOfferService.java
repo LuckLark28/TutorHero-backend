@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -86,6 +87,31 @@ public class CustomOfferService {
         customOfferVO.setExtraFields(collect);
 
         return customOfferVO;
+    }
+
+    public List<CustomOfferVO> getCustomOfferList(List<Long> customOfferIds) {
+        return getCustomOfferList(customOfferIds, true);
+    }
+
+    public List<CustomOfferVO> getCustomOfferList(List<Long> customOfferIds, Boolean includingExtraFields) {
+        List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferList(customOfferIds);
+        List<CustomOfferVO> customOfferVOS = new ArrayList<>();
+        for (CustomOffer customOffer : customOffers) {
+            CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);
+            customOfferVO.setBusinessType(BusinessTypeConstant.getNameByValue(customOffer.getBusinessType()));
+            customOfferVO.setStatus(Objects.requireNonNull(CustomOfferStatusEnum.getByValue(customOffer.getStatus())).getName());
+            customOfferVOS.add(customOfferVO);
+        }
+        if (!includingExtraFields) {
+            return customOfferVOS;
+        }
+        List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOfferIds);
+        Map<Long, List<CustomOfferExtraField>> customOfferIdExtraFieldsMap = customOfferExtraFields.stream().collect(Collectors.groupingBy(CustomOfferExtraField::getCustomOfferId));
+        for (CustomOfferVO customOfferVO : customOfferVOS) {
+            List<CustomOfferExtraField> customOfferExtraFields1 = customOfferIdExtraFieldsMap.get(Long.valueOf(customOfferVO.getId()));
+            customOfferVO.setExtraFields(customOfferExtraFields1.stream().collect(Collectors.toMap(CustomOfferExtraField::getFieldKey, CustomOfferExtraField::getFieldValue)));
+        }
+        return customOfferVOS;
     }
 
     @Transactional

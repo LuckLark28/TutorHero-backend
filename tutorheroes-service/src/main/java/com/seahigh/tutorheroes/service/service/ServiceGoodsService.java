@@ -209,6 +209,15 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success(serviceGoodsBasicInfoVO.get(0));
     }
 
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfos(List<Long> ids) {
+        List<ServiceGoods> serviceGoodsList = serviceGoodsAccess.retrieveServiceGoodsByIds(ids);
+        if (serviceGoodsList == null || serviceGoodsList.size() == 0) {
+            return ServerResponseEntity.showFailMsg("服务商品不存在");
+        }
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOs = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, false, false);
+        return ServerResponseEntity.success(serviceGoodsBasicInfoVOs);
+    }
+
     public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
         Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, queryDTO);
 
