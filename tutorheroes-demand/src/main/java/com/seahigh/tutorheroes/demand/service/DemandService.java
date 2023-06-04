@@ -12,6 +12,7 @@ import com.seahigh.tutorheroes.demand.constant.DemandBudgetCurrencyEnum;
 import com.seahigh.tutorheroes.demand.constant.DemandTypeEnum;
 import com.seahigh.tutorheroes.demand.model.Demand;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
+import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -74,31 +75,22 @@ public class DemandService {
 
         // Manually copy the fileUrl to attachments
         if (demand.getFileUrl() != null && !demand.getFileUrl().isEmpty()) {
-            demandVO.setAttachments(demand.getFileUrl().split(","));
+            demandVO.setAttachments(List.of(demand.getFileUrl().split(",")));
         }
 
-        // Copy courseCategoryId to abilities.
-        // 从university服务中查询，但并不知道其长啥样
+        // Map courseCategoryId to abilities.
         if(demand.getCourseCategoryId() != null && !demand.getCourseCategoryId().isEmpty()) {
             CourseCategoryVO courseCategoryVO = universityFeignClient.getCourseCategoryById(
                     Long.valueOf(demand.getCourseCategoryId())).getData();
-            // Get all the parent ids of the courseCategory
-            List<Long> parentIds = new java.util.ArrayList<>();
-            CourseCategoryVO parent = courseCategoryVO.getParent();
-            while (parent != null) {
-                parentIds.add(parent.getId());
-                parent = parent.getParent();
-            }
-            // Add the courseCategory itself to the parentIds
-            parentIds.add(courseCategoryVO.getId());
+            demandVO.setAbility(courseCategoryVO);
+            log.info("courseCategoryVO: {}", courseCategoryVO);
+            log.info("courseCategoryVO.getParent(): {}", courseCategoryVO.getParent());
+        }
 
-            // Map parentIds to abilities using CourseCategoryVO ChineseName
-            List<String> abilities = new java.util.ArrayList<>();
-            for (Long parentId : parentIds) {
-                CourseCategoryVO courseCategory = universityFeignClient.getCourseCategoryById(parentId).getData();
-                abilities.add(courseCategory.getChineseName());
-            }
-            demandVO.setAbilities(abilities);
+        // Map universityId from Demand to UniversityBasicInfoVO
+        if(demand.getUniversityId() != null && demand.getUniversityId() != 0) {
+            UniversityBasicInfoVO universityBasicInfoVO = universityFeignClient.getUniversityBasicInfo(demand.getUniversityId()).getData();
+            demandVO.setUniversity(universityBasicInfoVO);
         }
 
         // Copy budgetCurrency from Integer to String,

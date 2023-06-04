@@ -49,6 +49,8 @@ public class DemandController {
 
     /**
      * 公寓需求池 （分页展示）
+     * // TODO 后续需要改为 DemandBasicInfoVO，并且通过feignClient来调用page接口（后台管理）
+     * // 现在用于测试数据
      */
     @GetMapping("page")
     public ServerResponseEntity<PageVO<DemandVO>> getDemandInPage(@Valid PageDTO pageDTO, DemandQueryDTO demandQueryDTO){

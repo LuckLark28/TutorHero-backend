@@ -1,6 +1,8 @@
 package com.seahigh.tutorheroes.demand.VO;
 
 import com.seahigh.tutorheroes.common.vo.BaseVO;
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
+import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -27,14 +29,13 @@ public class DemandVO extends BaseVO {
 
     /**
      * 需求需要的能力，即专业方向
-     * ['jisuanji, 'C++']
      */
-    private List<String> abilities;
+    private CourseCategoryVO ability;
 
     /**
-     * 学校 id
+     * 学校信息
      */
-    private Long universityId;
+    private UniversityBasicInfoVO university;
 
     /**
      * 课程编号
@@ -50,7 +51,7 @@ public class DemandVO extends BaseVO {
     /**
      * 相关附件的URL，最多5个
      */
-    private String[] attachments;
+    private List<String> attachments;
 
     /**
      * 需求的截止日期，deadline
