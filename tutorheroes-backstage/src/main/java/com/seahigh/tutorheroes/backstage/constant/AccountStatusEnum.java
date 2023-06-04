@@ -5,7 +5,7 @@ package com.seahigh.tutorheroes.backstage.constant;
  * @date 2023/5/25
  * @description
  */
-public enum StatusEnum {
+public enum AccountStatusEnum {
     /**
      * 正常
      */
@@ -18,7 +18,7 @@ public enum StatusEnum {
 
     private final Integer value;
 
-    StatusEnum(Integer value) {
+    AccountStatusEnum(Integer value) {
         this.value = value;
     }
 

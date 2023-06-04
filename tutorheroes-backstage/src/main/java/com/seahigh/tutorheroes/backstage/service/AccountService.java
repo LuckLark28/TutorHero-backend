@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.backstage.DTO.AccountDTO;
 import com.seahigh.tutorheroes.backstage.VO.AccountVO;
 import com.seahigh.tutorheroes.backstage.access.AccountAccess;
-import com.seahigh.tutorheroes.backstage.constant.StatusEnum;
+import com.seahigh.tutorheroes.backstage.constant.AccountStatusEnum;
 import com.seahigh.tutorheroes.backstage.model.Account;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -100,7 +100,7 @@ public class AccountService {
     public ServerResponseEntity<String> disableAccount(Long accountId) {
         Account account = new Account();
         account.setId(accountId);
-        account.setStatus(StatusEnum.DISABLE.getValue());
+        account.setStatus(AccountStatusEnum.DISABLE.getValue());
         if (accountAccess.updateAccountById(account)) {
             return ServerResponseEntity.success("禁用成功");
         }
@@ -110,7 +110,7 @@ public class AccountService {
     public ServerResponseEntity<String> enableAccount(Long accountId) {
         Account account = new Account();
         account.setId(accountId);
-        account.setStatus(StatusEnum.NORMAL.getValue());
+        account.setStatus(AccountStatusEnum.NORMAL.getValue());
         if (accountAccess.updateAccountById(account)) {
             return ServerResponseEntity.success("恢复成功");
         }
