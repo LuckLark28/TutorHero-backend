@@ -2,6 +2,7 @@ package com.seahigh.tutorheroes.order.service;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mysql.fabric.Server;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
@@ -116,6 +117,14 @@ public class OrderService {
 
     public Boolean getOrderPaidStatus(Long orderId) {
         return Objects.equals(orderAccess.retrieveOrder(orderId).getStatus(), OrderStatusEnum.PAID.getValue());
+    }
+
+    public ServerResponseEntity<String> closeOrder(Long orderId) {
+        if (orderAccess.updateOrderStatus(orderId, OrderStatusEnum.CLOSED.getValue())) {
+            return ServerResponseEntity.success("成功关闭订单！");
+        } else {
+            return ServerResponseEntity.showFailMsg("关闭订单失败！");
+        }
     }
 
     private boolean _updateOrderStatus(Long orderId, Integer status) {

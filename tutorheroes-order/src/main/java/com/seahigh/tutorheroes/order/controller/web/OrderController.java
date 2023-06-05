@@ -46,9 +46,6 @@ public class OrderController {
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
 
     @Resource
-    private TutorFeignClient tutorFeignClient;
-
-    @Resource
     private UserFeignClient userFeignClient;
 
     @PostMapping
@@ -185,5 +182,10 @@ public class OrderController {
     @GetMapping("/order-paid-status")
     public ServerResponseEntity<Boolean> getOrderPaidStatus(@RequestParam Long orderId) {
         return ServerResponseEntity.success(orderService.getOrderPaidStatus(orderId));
+    }
+
+    @PutMapping("/close-order")
+    public ServerResponseEntity<String> closeOrder(@RequestParam Long orderId) {
+        return orderService.closeOrder(orderId);
     }
 }

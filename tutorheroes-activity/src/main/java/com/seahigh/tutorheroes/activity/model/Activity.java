@@ -1,6 +1,12 @@
 package com.seahigh.tutorheroes.activity.model;
 
-public class Activity {
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+@EqualsAndHashCode(callSuper = true)
+@Data
+public class Activity extends BaseModel {
     /*
      * 订单日志 id, 雪花算法生成
      */
@@ -34,5 +40,5 @@ public class Activity {
     /**
      * 发送者的 id
      */
-    private String messageSenderId;
+    private Long messageSenderId;
 }

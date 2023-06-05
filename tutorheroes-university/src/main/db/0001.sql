@@ -13,7 +13,7 @@ create table if not exists tutorheroes_university.university (
     address varchar(1024) not null default '' comment '学校地址',
     logo varchar(1024) not null default '' comment '学校logo',
     introduction varchar(1024) not null default '' comment '学校简介',
-    level Integer not null default 0 comment 'QS排名',
+    qs_rank Integer not null default 0 comment 'QS排名',
 
     city varchar(32) not null default '' comment '城市',
     province varchar(32) not null default '' comment '省份',

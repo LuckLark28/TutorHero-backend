@@ -1,0 +1,65 @@
+package com.seahigh.tutorheroes.activity.service;
+
+import cn.hutool.core.bean.BeanUtil;
+import com.seahigh.tutorheroes.activity.DTO.ActivityDTO;
+import com.seahigh.tutorheroes.activity.VO.ActivityVO;
+import com.seahigh.tutorheroes.activity.access.ActivityAccess;
+import com.seahigh.tutorheroes.activity.constant.ActivityTypeEnum;
+import com.seahigh.tutorheroes.activity.model.Activity;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.security.AuthUserContext;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author wangyonggang
+ * @date 2023/6/4
+ * @description
+ */
+@Service
+public class ActivityService {
+    @Resource
+    private ActivityAccess activityAccess;
+
+    public ServerResponseEntity<ActivityVO> createDelivery(ActivityDTO deliveryDTO) {
+        Activity activity = new Activity();
+        activity.setOrderId(deliveryDTO.getOrderId());
+        activity.setContent(deliveryDTO.getContent());
+        activity.setAttachments(String.join(",", deliveryDTO.getAttachments()));
+        activity.setType(ActivityTypeEnum.DELIVERY.getValue());
+        activity.setMessageSenderId(AuthUserContext.get().getId());
+        Activity savedActivity = activityAccess.create(activity);
+
+        ActivityVO activityVO = BeanUtil.copyProperties(savedActivity, ActivityVO.class);
+        activityVO.setAttachments(List.of(savedActivity.getAttachments().split(",")));
+
+        return ServerResponseEntity.success(activityVO);
+    }
+
+    public ServerResponseEntity<List<ActivityVO>> getActivityList(Long orderId) {
+        List<Activity> activities = activityAccess.retrieveActivityListByOrderId(orderId);
+
+        List<ActivityVO> activityVOS = new ArrayList<>();
+        for (Activity activity : activities) {
+            ActivityVO activityVO = BeanUtil.copyProperties(activity, ActivityVO.class);
+            activityVO.setAttachments(List.of(activity.getAttachments().split(",")));
+            activityVOS.add(activityVO);
+        }
+        return ServerResponseEntity.success(activityVOS);
+    }
+
+    public ServerResponseEntity<String> deleteDelivery(Long activityId) {
+        Activity activity = activityAccess.retrieveActivityById(activityId);
+        if (activity == null || !activity.getType().equals(ActivityTypeEnum.DELIVERY.getValue())) {
+            return ServerResponseEntity.showFailMsg("交付记录不存在");
+        }
+        if (activityAccess.deleteDelivery(activityId)) {
+            return ServerResponseEntity.success("成功删除交付记录");
+        } else {
+            return ServerResponseEntity.showFailMsg("删除交付记录失败，请重试！");
+        }
+    }
+}
