@@ -45,3 +45,24 @@ create table if not exists tutorheroes_service.price_package_field (
     field_value varchar(32) not null default '' comment '字段值',
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table if not exists tutorheroes_service.service_rate_statistics (
+    id bigint not null comment 'ServiceGoods id',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    total_rate_count bigint not null default 0 comment '总评价数',
+    one_star_count bigint not null default 0 comment '一星评价数',
+    two_star_count bigint not null default 0 comment '二星评价数',
+    three_star_count bigint not null default 0 comment '三星评价数',
+    four_star_count bigint not null default 0 comment '四星评价数',
+    five_star_count bigint not null default 0 comment '五星评价数',
+
+    breakdown1_total bigint not null default 0 comment '细项1总数',
+    breakdown2_total bigint not null default 0 comment '细项2总数',
+    breakdown3_total bigint not null default 0 comment '细项3总数',
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+

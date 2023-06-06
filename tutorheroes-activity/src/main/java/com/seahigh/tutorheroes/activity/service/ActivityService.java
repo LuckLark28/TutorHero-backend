@@ -7,8 +7,11 @@ import com.seahigh.tutorheroes.activity.access.ActivityAccess;
 import com.seahigh.tutorheroes.activity.constant.ActivityTypeEnum;
 import com.seahigh.tutorheroes.activity.model.Activity;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
+import io.seata.spring.annotation.GlobalTransactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -24,6 +27,11 @@ public class ActivityService {
     @Resource
     private ActivityAccess activityAccess;
 
+    @Resource
+    private OrderFeignClient orderFeignClient;
+
+    @Transactional(rollbackFor = Exception.class)
+    @GlobalTransactional
     public ServerResponseEntity<ActivityVO> createDelivery(ActivityDTO deliveryDTO) {
         Activity activity = new Activity();
         activity.setOrderId(deliveryDTO.getOrderId());
@@ -32,6 +40,9 @@ public class ActivityService {
         activity.setType(ActivityTypeEnum.DELIVERY.getValue());
         activity.setMessageSenderId(AuthUserContext.get().getId());
         Activity savedActivity = activityAccess.create(activity);
+
+        // 修改订单状态为 交付待确认
+        orderFeignClient.orderDelivered(deliveryDTO.getOrderId());
 
         ActivityVO activityVO = BeanUtil.copyProperties(savedActivity, ActivityVO.class);
         activityVO.setAttachments(List.of(savedActivity.getAttachments().split(",")));

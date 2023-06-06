@@ -14,7 +14,7 @@ public class Activity extends BaseModel {
     /**
      * 订单 id
      */
-    private String orderId;
+    private Long orderId;
 
     /**
      * 标题

@@ -9,21 +9,16 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
-import com.seahigh.tutorheroes.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.CustomOfferService;
 import com.seahigh.tutorheroes.order.service.OrderService;
-import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
-import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
-import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.catalina.User;
-import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -179,6 +174,11 @@ public class OrderController {
         return ServerResponseEntity.success(orderVOPageVO);
     }
 
+    @GetMapping("/order-count")
+    public ServerResponseEntity<Map<Integer, Long>> getOrderCount(@RequestParam Boolean isTutor) {
+        return ServerResponseEntity.success(orderService.getOrderCount(AuthUserContext.get().getId(), isTutor));
+    }
+
     @GetMapping("/order-paid-status")
     public ServerResponseEntity<Boolean> getOrderPaidStatus(@RequestParam Long orderId) {
         return ServerResponseEntity.success(orderService.getOrderPaidStatus(orderId));
@@ -186,6 +186,6 @@ public class OrderController {
 
     @PutMapping("/close-order")
     public ServerResponseEntity<String> closeOrder(@RequestParam Long orderId) {
-        return orderService.closeOrder(orderId);
+        return orderService.confirmDeliveredOrder(orderId);
     }
 }

@@ -18,7 +18,7 @@ public class ActivityDTO {
      * 订单id
      */
     @NotNull(message = "订单id不能为空")
-    private String orderId;
+    private Long orderId;
 
     /**
      * 标题

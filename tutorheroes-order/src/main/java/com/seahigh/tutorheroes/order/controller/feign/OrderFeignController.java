@@ -35,4 +35,9 @@ public class OrderFeignController implements OrderFeignClient {
     public ServerResponseEntity<String> orderPaid(Long orderId) {
         return ServerResponseEntity.success(orderService.updateOrderPaid(orderId));
     }
+
+    @Override
+    public Boolean orderDelivered(Long orderId) {
+        return orderService.updateOrderDelivered(orderId);
+    }
 }

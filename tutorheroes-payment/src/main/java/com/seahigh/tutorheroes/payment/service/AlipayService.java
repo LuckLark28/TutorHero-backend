@@ -28,6 +28,7 @@ import io.seata.spring.annotation.GlobalTransactional;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -120,6 +121,8 @@ public class AlipayService {
         }
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @GlobalTransactional
     @SneakyThrows
     public String tradeNotify(Map<String, String> paramsMap) {
         String res = "failure";
@@ -178,12 +181,11 @@ public class AlipayService {
         return res;
     }
 
-    @GlobalTransactional
     @SneakyThrows
     private String _newPayment(OrderBasicInfoVO orderBasicInfoVO, Map<String, String> paramsMap) {
         String res = "failure";
 
-        if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.PAID.getValue())) {
+        if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.IN_PROGRESS.getValue())) {
             return res;
         }
 
@@ -240,6 +242,8 @@ public class AlipayService {
 
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @GlobalTransactional
     @SneakyThrows
     public AlipayTradeQueryResponse queryOrder(Long orderId) {
         AlipayTradeQueryRequest request = new AlipayTradeQueryRequest();

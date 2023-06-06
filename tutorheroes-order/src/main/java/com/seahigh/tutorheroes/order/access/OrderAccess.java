@@ -15,9 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * @author wangyonggang
@@ -64,7 +61,7 @@ public class OrderAccess {
         Order order = new Order();
         order.setId(orderId);
         order.setStatus(status);
-        if (OrderStatusEnum.PAID.getValue().equals(status)) {
+        if (OrderStatusEnum.IN_PROGRESS.getValue().equals(status)) {
             order.setPayTime(TimeUtils.now());
         }
         return orderMapper.updateById(order) == 1;
@@ -92,4 +89,15 @@ public class OrderAccess {
         return orderMapper.selectPage(page, queryWrapper);
     }
 
+    public Long retrieveOrderCount(Long userId, Boolean isTutor, OrderStatusEnum statusEnum) {
+        QueryWrapper<Order> queryWrapper = queryFactory.getQueryWrapper();
+        if (isTutor) {
+            queryWrapper.eq("tutor_id", userId);
+        } else {
+            queryWrapper.eq("customer_id", userId);
+        }
+        queryWrapper.eq("status", statusEnum.getValue());
+        return orderMapper.selectCount(queryWrapper);
+
+    }
 }

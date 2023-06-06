@@ -2,7 +2,6 @@ package com.seahigh.tutorheroes.order.service;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.mysql.fabric.Server;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
@@ -27,8 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * @author wangyonggang
@@ -95,7 +93,7 @@ public class OrderService {
         if (order == null) {
             throw new TutorHeroesException("订单不存在");
         }
-        boolean updated = orderAccess.updateOrderStatus(orderId, OrderStatusEnum.PAID.getValue());
+        boolean updated = orderAccess.updateOrderStatus(orderId, OrderStatusEnum.IN_PROGRESS.getValue());
         if (!updated) {
             // TODO 报警
             return "update order failed";
@@ -110,29 +108,42 @@ public class OrderService {
         return "update order paid success";
     }
 
+    public Boolean updateOrderDelivered(Long orderId) {
+        return orderAccess.updateOrderStatus(orderId, OrderStatusEnum.DELIVERED.getValue());
+    }
+
     public String updateOrderTimeout(Long orderId) {
         orderAccess.updateOrderStatus(orderId, OrderStatusEnum.TIMEOUT.getValue());
         return "update order timeout success";
     }
 
     public Boolean getOrderPaidStatus(Long orderId) {
-        return Objects.equals(orderAccess.retrieveOrder(orderId).getStatus(), OrderStatusEnum.PAID.getValue());
+        return Objects.equals(orderAccess.retrieveOrder(orderId).getStatus(), OrderStatusEnum.IN_PROGRESS.getValue());
     }
 
-    public ServerResponseEntity<String> closeOrder(Long orderId) {
-        if (orderAccess.updateOrderStatus(orderId, OrderStatusEnum.CLOSED.getValue())) {
+    public Map<Integer, Long> getOrderCount(Long userId, Boolean isTutor) {
+        List<OrderStatusEnum> orderStatuses = new ArrayList<>();
+        orderStatuses.add(OrderStatusEnum.IN_PROGRESS);
+        orderStatuses.add(OrderStatusEnum.DELIVERED);
+        orderStatuses.add(OrderStatusEnum.REVISION);
+        orderStatuses.add(OrderStatusEnum.WAIT_RATE);
+        if (!isTutor) {
+            orderStatuses.add(OrderStatusEnum.PENDING_PAYMENT);
+        }
+        Map<Integer, Long> map = new HashMap<>();
+        for (OrderStatusEnum orderStatus : orderStatuses) {
+            Long count = orderAccess.retrieveOrderCount(userId, isTutor, orderStatus);
+            map.put(orderStatus.getValue(), count);
+        }
+        return map;
+    }
+
+    public ServerResponseEntity<String> confirmDeliveredOrder(Long orderId) {
+        if (orderAccess.updateOrderStatus(orderId, OrderStatusEnum.WAIT_RATE.getValue())) {
             return ServerResponseEntity.success("成功关闭订单！");
         } else {
             return ServerResponseEntity.showFailMsg("关闭订单失败！");
         }
-    }
-
-    private boolean _updateOrderStatus(Long orderId, Integer status) {
-        Order order = orderAccess.retrieveOrder(orderId);
-        if (order == null) {
-            throw new TutorHeroesException("订单不存在");
-        }
-        return orderAccess.updateOrderStatus(orderId, status);
     }
 
     private BigDecimal _calculateServiceFee(BigDecimal price) {

@@ -4,6 +4,7 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
 import com.seahigh.tutorheroes.service.VO.ServicePricePackageVO;
+import com.seahigh.tutorheroes.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +18,6 @@ import java.util.Map;
 @RequestMapping("/ua")
 @Slf4j
 public class ServiceController {
-
     @Resource
     private ServiceGoodsService serviceGoodsService;
 
@@ -57,5 +57,10 @@ public class ServiceController {
     @GetMapping("/price-package")
     public ServerResponseEntity<Map<String, ServicePricePackageVO>> getServicePricePackage(@RequestParam Long serviceGoodsId) {
         return serviceGoodsService.getServicePricePackage(serviceGoodsId);
+    }
+
+    @GetMapping("/service-statistics")
+    public ServerResponseEntity<ServiceRateVO> getRateByServiceGoodsId(@RequestParam Long serviceGoodsId) {
+        return serviceGoodsService.getServiceRateStatistics(serviceGoodsId);
     }
 }

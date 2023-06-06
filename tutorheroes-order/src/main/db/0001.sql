@@ -67,3 +67,22 @@ create table if not exists tutorheroes_order.order_refund (
 
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table if not exists tutorheroes_order.order_rate (
+    id bigint not null comment '主键',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    order_id bigint not null comment '订单id',
+    service_goods_id bigint not null comment '服务商品id',
+    customer_id bigint not null comment '客户id',
+    tutor_id bigint not null comment '导师id',
+    content varchar(128) not null default '' comment '评价内容',
+    score tinyint not null comment '评分',
+    breakdown_score varchar(16) not null comment '评分细项',
+    images varchar(1024) not null default '' comment '评价图片',
+    reply_to bigint not null default 0 comment '回复id',
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;

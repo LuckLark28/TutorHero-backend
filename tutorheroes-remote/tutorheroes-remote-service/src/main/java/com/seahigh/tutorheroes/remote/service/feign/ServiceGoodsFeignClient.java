@@ -1,9 +1,12 @@
 package com.seahigh.tutorheroes.remote.service.feign;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
@@ -22,4 +25,7 @@ public interface ServiceGoodsFeignClient {
 
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/basic-infos")
     ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceBasicInfos(@RequestParam(value = "ids") List<Long> ids);
+
+    @PutMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/update-statistics")
+    Boolean updateServiceStatistics(@RequestBody ServiceRateStatisticsDTO serviceRateStatisticsDTO);
 }
