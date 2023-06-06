@@ -84,5 +84,7 @@ create table if not exists tutorheroes_order.order_rate (
     images varchar(1024) not null default '' comment '评价图片',
     reply_to bigint not null default 0 comment '回复id',
 
+    rate_type tinyint not null default 0 comment '评价类型',
+
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;

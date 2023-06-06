@@ -13,7 +13,7 @@ import java.util.List;
  */
 @Data
 public class OrderRateDTO {
-    private Long id;
+//    private Long id;
     /**
      * 订单id
      */

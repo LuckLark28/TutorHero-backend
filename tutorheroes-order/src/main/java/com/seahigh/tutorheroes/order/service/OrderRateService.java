@@ -81,11 +81,12 @@ public class OrderRateService {
     }
 
     @GlobalTransactional
-    public ServerResponseEntity<OrderRateVO> createOrderRate(OrderRateDTO orderRateDTO) {
+    public ServerResponseEntity<OrderRateVO> createOrderRate(OrderRateDTO orderRateDTO, Boolean isAuto) {
         OrderRate orderRate = BeanUtil.copyProperties(orderRateDTO, OrderRate.class);
         List<Integer> breakdownScore = orderRateDTO.getBreakdownScore();
         orderRate.setBreakdownScore(breakdownScore.stream().map(String::valueOf).collect(Collectors.joining(",")));
         orderRate.setImages(String.join(",", orderRateDTO.getImages()));
+        orderRate.setRateType(isAuto ? 0 : 1);
         OrderRate savedOrderRate = orderRateAccess.createNew(orderRate);
 
         // 修改订单状态
@@ -104,7 +105,6 @@ public class OrderRateService {
         if (!serviceGoodsFeignClient.updateServiceStatistics(serviceRateStatisticsDTO)) {
             throw new RuntimeException("修改服务评分统计失败");
         }
-
         return ServerResponseEntity.success(_mapOrderRateToVO(savedOrderRate));
     }
 

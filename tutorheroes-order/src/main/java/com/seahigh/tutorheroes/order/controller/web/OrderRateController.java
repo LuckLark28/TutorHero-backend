@@ -35,9 +35,6 @@ public class OrderRateController {
 
     @PostMapping
     public ServerResponseEntity<OrderRateVO> createOrderRate(@Valid @RequestBody OrderRateDTO orderRateDTO) {
-        if (orderRateDTO.getId() != null) {
-            return ServerResponseEntity.showFailMsg("异常");
-        }
-        return orderRateService.createOrderRate(orderRateDTO);
+        return orderRateService.createOrderRate(orderRateDTO, false);
     }
 }

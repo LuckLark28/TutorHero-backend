@@ -7,6 +7,8 @@ package com.seahigh.tutorheroes.order.task;
  */
 public enum TaskEnum {
     OFFER_TIMEOUT("offer:timeout"),
+
+    AUTO_RATE("rate:auto"),
     ;
 
     private final String key;
@@ -17,5 +19,9 @@ public enum TaskEnum {
 
     public String getKey() {
         return key;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(System.currentTimeMillis() / 1000);
     }
 }

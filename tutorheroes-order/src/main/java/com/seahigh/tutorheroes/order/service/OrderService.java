@@ -6,6 +6,7 @@ import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.access.CustomOfferAccess;
@@ -134,8 +135,11 @@ public class OrderService {
         return map;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public ServerResponseEntity<String> confirmDeliveredOrder(Long orderId) {
         if (orderAccess.updateOrderStatus(orderId, OrderStatusEnum.WAIT_RATE.getValue())) {
+            // 定时任务，14 天后自动评价
+            RedisUtil.addZSet(TaskEnum.AUTO_RATE.getKey(), orderId.toString(), TimeUtils.now() + 86400 * 14);
             return ServerResponseEntity.success("成功关闭订单！");
         } else {
             return ServerResponseEntity.showFailMsg("关闭订单失败！");
