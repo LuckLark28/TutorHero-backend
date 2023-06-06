@@ -63,11 +63,9 @@ public class TutorEducationService {
         TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
         // 请求 university 数据
         log.info("请求 university 数据, universityId: {}", tutorEducation.getUniversityId());
-        ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
+        UniversityBasicInfoVO universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
         log.info("获得 university 返回: {}", universityBasicInfo.toString());
-        if (universityBasicInfo.isSuccess()) {
-            tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());
-        }
+        tutorEducationVO.setUniversityBasicInfo(universityBasicInfo);
 
         return ServerResponseEntity.success(tutorEducationVO);
 
@@ -103,10 +101,10 @@ public class TutorEducationService {
         } else {
             tutorEducation = collect.stream().max(Comparator.comparing(TutorEducation::getDegree)).get();
         }
-        ServerResponseEntity<UniversityBasicInfoVO> universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
+        UniversityBasicInfoVO universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
         TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
         tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(tutorEducation.getDegree()));
-        tutorEducationVO.setUniversityBasicInfo(universityBasicInfo.getData());
+        tutorEducationVO.setUniversityBasicInfo(universityBasicInfo);
         return ServerResponseEntity.success(tutorEducationVO);
     }
 

@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.user.service.tutor;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;

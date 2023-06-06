@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.user.controller.feign;
 
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
 import com.seahigh.tutorheroes.user.service.tutor.TutorService;
@@ -21,12 +20,12 @@ public class TutorFeignController implements TutorFeignClient {
     private TutorService tutorService;
 
     @Override
-    public ServerResponseEntity<TutorBasicInfoVO> getTutorBasicInfo(Long tutorId) {
+    public TutorBasicInfoVO getTutorBasicInfo(Long tutorId) {
         return tutorService.getTutorBasicInfo(tutorId);
     }
 
     @Override
-    public ServerResponseEntity<List<TutorBasicInfoVO>> getTutorBasicInfosById(List<Long> tutorIds) {
+    public List<TutorBasicInfoVO> getTutorBasicInfosById(List<Long> tutorIds) {
         return tutorService.getTutorBasicInfosById(tutorIds);
     }
 }

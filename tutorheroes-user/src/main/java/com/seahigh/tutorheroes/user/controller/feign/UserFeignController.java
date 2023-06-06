@@ -26,14 +26,14 @@ public class UserFeignController implements UserFeignClient {
     private UserService userService;
 
     @Override
-    public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(Long userId) {
+    public UserPublicVO getUserPublicInfoByUserId(Long userId) {
         User user = userService.getUserByUserId(userId);
-        return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
+        return BeanUtil.copyProperties(user, UserPublicVO.class);
     }
 
     @Override
-    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfosByIds(List<Long> customerIds) {
+    public List<UserPublicVO> getUserPublicInfosByIds(List<Long> customerIds) {
         List<User> users = userService.getUserListByIds(customerIds);
-        return ServerResponseEntity.success(BeanUtil.copyToList(users, UserPublicVO.class));
+        return BeanUtil.copyToList(users, UserPublicVO.class);
     }
 }

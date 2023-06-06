@@ -57,8 +57,8 @@ public class OrderRateService {
 
         // 获取 UserBasicInfo
         List<Long> userIdList = records.stream().map(OrderRate::getCustomerId).collect(Collectors.toList());
-        ServerResponseEntity<List<UserPublicVO>> userPublicInfosByIds = userFeignClient.getUserPublicInfosByIds(userIdList);
-        Map<Long, UserPublicVO> userIdPublicInfoMap = userPublicInfosByIds.getData().stream().collect(Collectors.toMap(UserPublicVO::getId, userPublicVO -> userPublicVO));
+        List<UserPublicVO> userPublicInfos = userFeignClient.getUserPublicInfosByIds(userIdList);
+        Map<Long, UserPublicVO> userIdPublicInfoMap = userPublicInfos.stream().collect(Collectors.toMap(UserPublicVO::getId, userPublicVO -> userPublicVO));
         for (OrderRateVO orderRateVO : orderRateVOList) {
             orderRateVO.setCustomerInfo(userIdPublicInfoMap.get(orderRateVO.getCustomerId()));
         }

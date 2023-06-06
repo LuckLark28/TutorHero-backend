@@ -3,17 +3,13 @@ package com.seahigh.tutorheroes.user.service.tutor;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
-import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
-import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
-import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorQueryDTO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
@@ -22,8 +18,6 @@ import com.seahigh.tutorheroes.user.access.tutor.TutorAccess;
 import com.seahigh.tutorheroes.user.access.tutor.TutorEducationAccess;
 import com.seahigh.tutorheroes.user.access.tutor.TutorStatisticsAccess;
 import com.seahigh.tutorheroes.user.access.user.UserAccess;
-import com.seahigh.tutorheroes.user.constants.TutorDegreeEnum;
-import com.seahigh.tutorheroes.user.constants.TutorEducationStatusEnum;
 import com.seahigh.tutorheroes.user.constants.TutorLevelEnum;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
@@ -207,8 +201,7 @@ public class TutorService {
 
     /**
      * 拿到导师的擅长的专业类别
-     * @param tutorId
-     * @return
+     * @param tutorId: 导师的id
      */
     public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoryByTutorId(Long tutorId) {
         List<TutorAbilityMap> tutorAbilityMaps = tutorAbilityMapAccess.retrieveTutorAbilityMapByTutorId(tutorId);
@@ -216,7 +209,8 @@ public class TutorService {
             return ServerResponseEntity.success(Collections.emptyList());
         }
         List<Long> abilityIds = tutorAbilityMaps.stream().map(TutorAbilityMap::getCourseCategoryId).collect(Collectors.toList());
-        return courseCategoryFeignClient.getCourseCategoriesByIds(abilityIds);
+        List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(abilityIds);
+        return ServerResponseEntity.success(courseCategories);
     }
 
     public ServerResponseEntity<String> getTutorName(Long tutorId) {
@@ -228,16 +222,14 @@ public class TutorService {
         return ServerResponseEntity.showFailMsg("tutor 异常");
     }
 
-    public ServerResponseEntity<TutorBasicInfoVO> getTutorBasicInfo(Long tutorId) {
+    public TutorBasicInfoVO getTutorBasicInfo(Long tutorId) {
         Tutor tutor = tutorAccess.retrieveTutorById(tutorId);
         User user = userAccess.retrieveUserById(tutorId);
 
-        TutorBasicInfoVO tutorBasicInfoVO = _mapUserAndTutorToTutorBasicInfoVO(user, tutor);
-
-        return ServerResponseEntity.success(tutorBasicInfoVO);
+        return _mapUserAndTutorToTutorBasicInfoVO(user, tutor);
     }
 
-    public ServerResponseEntity<List<TutorBasicInfoVO>> getTutorBasicInfosById(List<Long> tutorIds) {
+    public List<TutorBasicInfoVO> getTutorBasicInfosById(List<Long> tutorIds) {
         List<Tutor> tutors = tutorAccess.retrieveTutorsByIds(tutorIds);
         List<User> users = userAccess.retrieveUsersByIds(tutorIds);
         Map<Long, User> userIdMap = users.stream().collect(Collectors.toMap(User::getId, e -> e));
@@ -248,7 +240,7 @@ public class TutorService {
             TutorBasicInfoVO tutorBasicInfoVO = _mapUserAndTutorToTutorBasicInfoVO(user, tutor);
             tutorBasicInfoVOs.add(tutorBasicInfoVO);
         }
-        return ServerResponseEntity.success(tutorBasicInfoVOs);
+        return tutorBasicInfoVOs;
     }
 
     private TutorBasicInfoVO _mapUserAndTutorToTutorBasicInfoVO(User user, Tutor tutor) {

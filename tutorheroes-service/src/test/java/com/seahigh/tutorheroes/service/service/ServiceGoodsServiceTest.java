@@ -113,10 +113,10 @@ class ServiceGoodsServiceTest {
     void getServiceGoods() {
         CourseCategoryVO courseCategoryVO = new CourseCategoryVO();
         courseCategoryVO.setId(COURSE_CATEGORY_ID);
-        when(courseCategoryFeignClient.getCourseCategoryById(COURSE_CATEGORY_ID)).thenReturn(ServerResponseEntity.success(courseCategoryVO));
+        when(courseCategoryFeignClient.getCourseCategoryById(COURSE_CATEGORY_ID)).thenReturn(courseCategoryVO);
         TutorBasicInfoVO tutorBasicInfoVO = new TutorBasicInfoVO();
         tutorBasicInfoVO.setId(TUTOR_ID.toString());
-        when(tutorFeignClient.getTutorBasicInfo(TUTOR_ID)).thenReturn(ServerResponseEntity.success(tutorBasicInfoVO));
+        when(tutorFeignClient.getTutorBasicInfo(TUTOR_ID)).thenReturn(tutorBasicInfoVO);
 
         ServerResponseEntity<ServiceGoodsVO> serviceGoodsResponse = serviceGoodsService.getServiceGoods(serviceGoodsId);
         assertTrue(serviceGoodsResponse.isSuccess());

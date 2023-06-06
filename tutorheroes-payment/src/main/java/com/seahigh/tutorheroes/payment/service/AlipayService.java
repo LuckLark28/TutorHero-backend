@@ -10,7 +10,6 @@ import com.alipay.api.response.AlipayTradePagePayResponse;
 import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.payment.access.AlipayAccess;
@@ -68,27 +67,20 @@ public class AlipayService {
         request.setReturnUrl("http://localhost:5173/home");
 
         // 拿到订单信息
-        ServerResponseEntity<OrderBasicInfoVO> orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
-        if (!orderBasicInfo.isSuccess()) {
+        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+        if (orderBasicInfo == null) {
             // TODO 报警
-            throw new TutorHeroesException("请求订单失败", orderBasicInfo.getData());
-        }
-        if (orderBasicInfo.getData() == null) {
             throw new TutorHeroesException("订单不存在");
         }
-        BigDecimal price = new BigDecimal(orderBasicInfo.getData().getPrice()).add(new BigDecimal(orderBasicInfo.getData().getServiceFee()));
+        BigDecimal price = new BigDecimal(orderBasicInfo.getPrice()).add(new BigDecimal(orderBasicInfo.getServiceFee()));
         log.info("price: {}", price);
         // 拿到商品信息中的商品标题
-        Long serviceGoodsId = orderBasicInfo.getData().getServiceGoodsId();
-        ServerResponseEntity<ServiceGoodsBasicInfoVO> serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId);
-        if (!serviceBasicInfo.isSuccess()) {
-            // TODO 报警
-            throw new TutorHeroesException("请求商品失败", serviceBasicInfo.getData());
-        }
-        if (serviceBasicInfo.getData() == null) {
+        Long serviceGoodsId = orderBasicInfo.getServiceGoodsId();
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId);
+        if (serviceBasicInfo == null) {
             throw new TutorHeroesException("商品不存在");
         }
-        String serviceGoodsName = serviceBasicInfo.getData().getTitle();
+        String serviceGoodsName = serviceBasicInfo.getTitle();
 
         // 传参
         JSONObject bizContent = new JSONObject();
@@ -135,20 +127,16 @@ public class AlipayService {
         }
         // 1. 验证该通知数据中的 out_trade_no 是否为商家系统中创建的订单号
         Long orderId = Long.valueOf(paramsMap.get("out_trade_no"));
-        ServerResponseEntity<OrderBasicInfoVO> orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
-        if (!orderBasicInfo.isSuccess()) {
-            // TODO 报警
-            log.error("orderBasicInfo 获取失败");
-            return res;
-        } else if (orderBasicInfo.getData() == null) {
+        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+        if (orderBasicInfo == null) {
             log.error("支付宝支付回调验签失败, orderId: {} 不存在", orderId);
             return res;
         }
 
         // 2. 验证该通知数据中的 total_amount 是否确实为该订单的实际金额（即商户订单创建时的金额）
         BigDecimal totalAmount = new BigDecimal(paramsMap.get("total_amount"));
-        BigDecimal orderPrice = new BigDecimal(orderBasicInfo.getData().getPrice());
-        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getData().getServiceFee());
+        BigDecimal orderPrice = new BigDecimal(orderBasicInfo.getPrice());
+        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
         if (orderPrice.add(serviceFee).compareTo(totalAmount) != 0) {
             log.error("支付宝支付成功异步回调验签失败, 回调传进来的: {}, 数据库里的是: {}", totalAmount, orderPrice.add(serviceFee));
             return res;
@@ -176,7 +164,7 @@ public class AlipayService {
             return res;
         }
 
-        _newPayment(orderBasicInfo.getData(), paramsMap);
+        _newPayment(orderBasicInfo, paramsMap);
 
         return res;
     }
@@ -255,8 +243,8 @@ public class AlipayService {
         if (response.isSuccess()) {
             String tradeStatus = response.getTradeStatus();
             if ("TRADE_SUCCESS".equals(tradeStatus)) {
-                ServerResponseEntity<OrderBasicInfoVO> orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
-                if (orderBasicInfo.isSuccess() && OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getData().getStatus())) {
+                OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+                if (OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getStatus())) {
                     Map<String, String> hashMap = new HashMap<>();
                     hashMap.put("total_amount", response.getTotalAmount());
                     hashMap.put("receipt_amount", response.getReceiptAmount());
@@ -266,7 +254,7 @@ public class AlipayService {
                     hashMap.put("gmt_payment", response.getSendPayDate().toString());
                     hashMap.put("trade_no", response.getTradeNo());
                     hashMap.put("buyer_user_id", response.getBuyerUserId());
-                    _newPayment(orderBasicInfo.getData(), hashMap);
+                    _newPayment(orderBasicInfo, hashMap);
                 }
             } else if ("WAIT_BUYER_PAY".equals(tradeStatus)) {
                 // TODO

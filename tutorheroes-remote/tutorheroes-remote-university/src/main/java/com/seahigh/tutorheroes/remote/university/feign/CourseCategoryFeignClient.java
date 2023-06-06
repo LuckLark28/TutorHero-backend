@@ -18,14 +18,14 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 @FeignClient(value="tutorheroes-university", contextId = "course-category")
 public interface CourseCategoryFeignClient {
     @GetMapping(value=FEIGN_INSIDE_URL_PREFIX + "/insider/university/course-category/by-ids")
-    ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByIds(@RequestParam("ids") List<Long> ids);
+    List<CourseCategoryVO> getCourseCategoriesByIds(@RequestParam("ids") List<Long> ids);
 
     @GetMapping(value=FEIGN_INSIDE_URL_PREFIX + "/insider/university/course-category/chinese-names")
-    ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(@RequestParam("ids") List<Long> ids);
+    List<String> getCourseCategoryChineseNamesByIds(@RequestParam("ids") List<Long> ids);
 
     @GetMapping(value=FEIGN_INSIDE_URL_PREFIX + "/insider/university/course-category/by-id")
-    ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(@RequestParam("id") Long id);
+    CourseCategoryVO getCourseCategoryById(@RequestParam("id") Long id);
 
     @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/university/course-category/children")
-    ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByParentId(@RequestParam("parentId") Long parentId);
+    List<CourseCategoryVO> getCourseCategoriesByParentId(@RequestParam("parentId") Long parentId);
 }

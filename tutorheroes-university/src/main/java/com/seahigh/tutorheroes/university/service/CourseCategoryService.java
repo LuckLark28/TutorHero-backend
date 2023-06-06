@@ -42,20 +42,19 @@ public class CourseCategoryService {
         return ServerResponseEntity.success(res);
     }
 
-    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByParentId(Long parentId) {
+    public List<CourseCategoryVO> getCourseCategoriesByParentId(Long parentId) {
         List<CourseCategory> data = courseCategoryAccess.retrieveCourseCategoryByParentId(parentId);
-        return ServerResponseEntity.success(BeanUtil.copyToList(data, CourseCategoryVO.class));
+        return BeanUtil.copyToList(data, CourseCategoryVO.class);
     }
 
-    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByIds(List<Long> ids) {
+    public List<CourseCategoryVO> getCourseCategoriesByIds(List<Long> ids) {
         List<CourseCategory> courseCategories = courseCategoryAccess.retrieveCourseCategoryByIds(ids);
-        return ServerResponseEntity.success(BeanUtil.copyToList(courseCategories, CourseCategoryVO.class));
+        return BeanUtil.copyToList(courseCategories, CourseCategoryVO.class);
     }
 
-    public ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(List<Long> ids) {
+    public List<String> getCourseCategoryChineseNamesByIds(List<Long> ids) {
         List<CourseCategory> courseCategories = courseCategoryAccess.retrieveCourseCategoryByIds(ids);
-        List<String> res = courseCategories.stream().map(CourseCategory::getChineseName).collect(Collectors.toList());
-        return ServerResponseEntity.success(res);
+        return courseCategories.stream().map(CourseCategory::getChineseName).collect(Collectors.toList());
     }
 
     public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(Long id) {

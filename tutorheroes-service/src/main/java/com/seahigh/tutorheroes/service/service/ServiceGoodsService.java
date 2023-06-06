@@ -12,7 +12,6 @@ import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
-import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
@@ -144,7 +143,7 @@ public class ServiceGoodsService {
         serviceGoodsVO.setPricePackages(pricePackages);
 
         // 3. 从远程服务中获取 courseCategory
-        CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId()).getData();
+        CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId());
         serviceGoodsVO.setCourseCategory(courseCategoryVO);
 
         return ServerResponseEntity.success(serviceGoodsVO);
@@ -215,13 +214,12 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success(serviceGoodsBasicInfoVO.get(0));
     }
 
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfos(List<Long> ids) {
+    public List<ServiceGoodsBasicInfoVO> getServiceGoodsBasicInfos(List<Long> ids) {
         List<ServiceGoods> serviceGoodsList = serviceGoodsAccess.retrieveServiceGoodsByIds(ids);
-        if (serviceGoodsList == null || serviceGoodsList.size() == 0) {
-            return ServerResponseEntity.showFailMsg("服务商品不存在");
+        if (serviceGoodsList.size() == 0) {
+            return Collections.emptyList();
         }
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOs = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, false, false);
-        return ServerResponseEntity.success(serviceGoodsBasicInfoVOs);
+        return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, false, false);
     }
 
     public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
@@ -267,12 +265,7 @@ public class ServiceGoodsService {
     }
 
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByCourseCategoryAndBusinessType(Long courseCategoryId, String businessType) {
-        ServerResponseEntity<List<CourseCategoryVO>> children = courseCategoryFeignClient.getCourseCategoriesByParentId(courseCategoryId);
-        if (!children.isSuccess()) {
-            log.error(children.getMsg());
-            throw new TutorHeroesException("获取课程分类失败");
-        }
-        List<CourseCategoryVO> courseCategoryVOS = children.getData();
+        List<CourseCategoryVO> courseCategoryVOS = courseCategoryFeignClient.getCourseCategoriesByParentId(courseCategoryId);
         List<Long> courseCategoryIds = courseCategoryVOS.stream().map(CourseCategoryVO::getId).collect(Collectors.toList());
         List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByCourseCategoryIds(courseCategoryIds, BusinessTypeConstant.getValueByName(businessType));
         List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, false, true);
@@ -405,12 +398,7 @@ public class ServiceGoodsService {
     private List<ServiceGoodsVO> _mapServiceGoodsToVO(List<ServiceGoods> serviceGoods) {
         List<ServiceGoodsVO> serviceGoodsVOS = new ArrayList<>();
         List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
-        ServerResponseEntity<List<CourseCategoryVO>> courseCategoriesByIds = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
-        if (!courseCategoriesByIds.isSuccess()) {
-            // TODO 报警
-            log.error("获取课程分类失败，{}", courseCategoriesByIds);
-        }
-        List<CourseCategoryVO> courseCategoryVOS = courseCategoriesByIds.getData();
+        List<CourseCategoryVO> courseCategoryVOS = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
         Map<Long, CourseCategoryVO> CourseCategoryIdVOMap = courseCategoryVOS.stream().collect(Collectors.toMap(CourseCategoryVO::getId, e -> e));
         for (ServiceGoods serviceGood : serviceGoods) {
             ServiceGoodsVO serviceGoodsVO = _mapServiceGoodsToVO(serviceGood);
@@ -435,7 +423,7 @@ public class ServiceGoodsService {
         if (includingCourseCategory) {
             List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
             if (!courseCategoryIds.isEmpty()) {
-                List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
+                List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
                 courseCategoryMap = courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
             }
         }
@@ -445,13 +433,8 @@ public class ServiceGoodsService {
         if (includingTutor) {
             List<Long> tutorIds = serviceGoods.stream().map(ServiceGoods::getTutorId).collect(Collectors.toList());
             if (!tutorIds.isEmpty()) {
-                ServerResponseEntity<List<TutorBasicInfoVO>> tutorBasicInfosById = tutorFeignClient.getTutorBasicInfosById(tutorIds);
-                if (!tutorBasicInfosById.isSuccess()) {
-                    log.error(tutorBasicInfosById.getMsg());
-                    throw new TutorHeroesException("获取 tutor 信息失败");
-                }
-                List<TutorBasicInfoVO> data = tutorBasicInfosById.getData();
-                tutorBasicInfoMap = data.stream().collect(Collectors.toMap(e -> Long.parseLong(e.getId()), Function.identity()));
+                List<TutorBasicInfoVO> tutorBasicInfos = tutorFeignClient.getTutorBasicInfosById(tutorIds);
+                tutorBasicInfoMap = tutorBasicInfos.stream().collect(Collectors.toMap(e -> Long.parseLong(e.getId()), Function.identity()));
             }
         }
 
@@ -577,6 +560,7 @@ public class ServiceGoodsService {
         return hasChanged || extraFieldsChanged;
     }
 
+    // TODO: 参数 fix it
     private Boolean _updatePricePackageExtraFields(ServiceGoodsDTO serviceGoodsDTO, List<ServicePricePackage> changedPricePackages, List<ServicePricePackage> deletedPricePackages, List<ServicePricePackage> newAddedPricePackages) {
         boolean hasChanged = false;
         log.info("修改 price package 的 extra fields 开始");

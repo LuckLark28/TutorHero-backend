@@ -41,13 +41,8 @@ public class RongCloudService {
         UserChat userChat = userChatAccess.retrieveUserChatById(userId);
         // 用户不存在，新增用户
         if (userChat == null) {
-            ServerResponseEntity<UserPublicVO> userData = userFeignClient.getUserPublicInfoByUserId(userId);
-            if (!userData.isSuccess()) {
-                // TODO 报警
-                return ServerResponseEntity.showFailMsg("用户异常");
-            }
-            UserPublicVO data = userData.getData();
-            if (data == null) {
+            UserPublicVO userData = userFeignClient.getUserPublicInfoByUserId(userId);
+            if (userData == null) {
                 return ServerResponseEntity.showFailMsg("用户不存在");
             }
             userChat = new UserChat();

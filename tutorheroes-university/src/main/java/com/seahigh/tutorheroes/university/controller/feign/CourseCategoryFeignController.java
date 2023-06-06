@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.university.controller.feign;
 
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.university.service.CourseCategoryService;
@@ -21,22 +20,22 @@ public class CourseCategoryFeignController implements CourseCategoryFeignClient 
     private CourseCategoryService courseCategoryService;
 
     @Override
-    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByIds(List<Long> ids) {
+    public List<CourseCategoryVO> getCourseCategoriesByIds(List<Long> ids) {
         return courseCategoryService.getCourseCategoriesByIds(ids);
     }
 
     @Override
-    public ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(List<Long> ids) {
+    public List<String> getCourseCategoryChineseNamesByIds(List<Long> ids) {
         return courseCategoryService.getCourseCategoryChineseNamesByIds(ids);
     }
 
     @Override
-    public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(Long id) {
-        return courseCategoryService.getCourseCategoryById(id);
+    public CourseCategoryVO getCourseCategoryById(Long id) {
+        return courseCategoryService.getCourseCategoryById(id).getData();
     }
 
     @Override
-    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByParentId(Long parentId) {
+    public List<CourseCategoryVO> getCourseCategoriesByParentId(Long parentId) {
         return courseCategoryService.getCourseCategoriesByParentId(parentId);
     }
 }

@@ -21,8 +21,8 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 public interface UserFeignClient {
 
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/user")
-    ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId(@RequestParam("userId") Long userId);
+    UserPublicVO getUserPublicInfoByUserId(@RequestParam("userId") Long userId);
 
     @RequestMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/user-list")
-    ServerResponseEntity<List<UserPublicVO>> getUserPublicInfosByIds(@RequestParam("userIds") List<Long> userIds);
+    List<UserPublicVO> getUserPublicInfosByIds(@RequestParam("userIds") List<Long> userIds);
 }

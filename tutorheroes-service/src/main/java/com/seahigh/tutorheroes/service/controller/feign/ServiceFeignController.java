@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.service.controller.feign;
 
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
@@ -22,12 +21,12 @@ public class ServiceFeignController implements ServiceGoodsFeignClient {
     private ServiceGoodsService serviceGoodsService;
 
     @Override
-    public ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(Long id) {
-        return serviceGoodsService.getServiceGoodsBasicInfo(id);
+    public ServiceGoodsBasicInfoVO getServiceBasicInfo(Long id) {
+        return serviceGoodsService.getServiceGoodsBasicInfo(id).getData();
     }
 
     @Override
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceBasicInfos(List<Long> ids) {
+    public List<ServiceGoodsBasicInfoVO> getServiceBasicInfos(List<Long> ids) {
         return serviceGoodsService.getServiceGoodsBasicInfos(ids);
     }
 

@@ -74,21 +74,15 @@ public class OrderController {
         }
         // 拿到 service Goods 信息
         if (serviceGoodsId != null) {
-            ServerResponseEntity<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId);
-            if (serviceGoodsBasicInfo.isSuccess()) {
-                orderVO.setServiceGoods(serviceGoodsBasicInfo.getData());
-            }
+            ServiceGoodsBasicInfoVO serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId);
+            orderVO.setServiceGoods(serviceGoodsBasicInfo);
         }
         // 获得 tutor 信息
-        ServerResponseEntity<UserPublicVO> tutorBasicInfo = userFeignClient.getUserPublicInfoByUserId(order.getTutorId());
-        if (tutorBasicInfo.isSuccess()) {
-            orderVO.setTutorInfo(tutorBasicInfo.getData());
-        }
+        UserPublicVO tutorBasicInfo = userFeignClient.getUserPublicInfoByUserId(order.getTutorId());
+        orderVO.setTutorInfo(tutorBasicInfo);
         // 获得 user 信息
-        ServerResponseEntity<UserPublicVO> userInfo = userFeignClient.getUserPublicInfoByUserId(customerId);
-        if (userInfo.isSuccess()) {
-            orderVO.setCustomerInfo(userInfo.getData());
-        }
+        UserPublicVO userInfo = userFeignClient.getUserPublicInfoByUserId(customerId);
+        orderVO.setCustomerInfo(userInfo);
 
         return ServerResponseEntity.success(orderVO);
     }
@@ -122,19 +116,15 @@ public class OrderController {
         }
 
         // 获取 ServiceGoods 信息
-        ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds);
-        if (!serviceBasicInfos.isSuccess()) {
-            // TODO 报警
-            throw new TutorHeroesException("service goods not found");
-        }
-        Map<Long, ServiceGoodsBasicInfoVO> serviceGoodsIdMap = serviceBasicInfos.getData().stream().collect(Collectors.toMap(ServiceGoodsBasicInfoVO::getId, serviceGoodsBasicInfoVO -> serviceGoodsBasicInfoVO));
+        List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds);
+        Map<Long, ServiceGoodsBasicInfoVO> serviceGoodsIdMap = serviceBasicInfos.stream().collect(Collectors.toMap(ServiceGoodsBasicInfoVO::getId, serviceGoodsBasicInfoVO -> serviceGoodsBasicInfoVO));
 
         // 获取 customOffer 信息
         List<CustomOfferVO> customOfferList = customOfferService.getCustomOfferList(customOfferIds, false);
         Map<Long, CustomOfferVO> customOfferIdMap = customOfferList.stream().collect(Collectors.toMap(e -> Long.valueOf(e.getId()), customOfferVO -> customOfferVO));
 
         // TODO 获取 bid 信息
-        ServerResponseEntity<List<UserPublicVO>> userPublicInfos;
+        List<UserPublicVO> userPublicInfos;
         if (isTutor) {
             // 获取 user 信息
             userPublicInfos = userFeignClient.getUserPublicInfosByIds(customerIds);
@@ -142,11 +132,7 @@ public class OrderController {
             // 获取 tutor 信息
             userPublicInfos = userFeignClient.getUserPublicInfosByIds(tutorIds);
         }
-        if (!userPublicInfos.isSuccess()) {
-            // TODO 报警
-            throw new TutorHeroesException("service goods not found");
-        }
-        Map<Long, UserPublicVO> userIdMap = userPublicInfos.getData().stream().collect(Collectors.toMap(UserPublicVO::getId, userPublicVO -> userPublicVO));
+        Map<Long, UserPublicVO> userIdMap = userPublicInfos.stream().collect(Collectors.toMap(UserPublicVO::getId, userPublicVO -> userPublicVO));
 
         List<OrderVO> orderVOList = new ArrayList<>();
         for (Order record : records) {

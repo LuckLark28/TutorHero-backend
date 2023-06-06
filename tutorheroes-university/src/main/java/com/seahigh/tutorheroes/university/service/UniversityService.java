@@ -58,9 +58,9 @@ public class UniversityService {
         return ServerResponseEntity.success(BeanUtil.copyToList(universityList, UniversityBasicInfoVO.class));
     }
 
-    public ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByIds(List<Long> universityIds) {
+    public List<UniversityBasicInfoVO> getUniversityBasicInfoByIds(List<Long> universityIds) {
         List<University> universities = universityAccess.retrieveUniversityByIds(universityIds);
-        return ServerResponseEntity.success(BeanUtil.copyToList(universities, UniversityBasicInfoVO.class));
+        return BeanUtil.copyToList(universities, UniversityBasicInfoVO.class);
     }
 
     public ServerResponseEntity<String> updateUniversity(UniversityDTO universityDTO) {

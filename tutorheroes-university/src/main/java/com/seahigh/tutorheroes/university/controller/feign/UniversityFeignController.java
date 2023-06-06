@@ -21,12 +21,12 @@ public class UniversityFeignController implements UniversityFeignClient {
     private UniversityService universityService;
 
     @Override
-    public ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(Long id) {
-        return universityService.getUniversityBasicInfo(id);
+    public UniversityBasicInfoVO getUniversityBasicInfo(Long id) {
+        return universityService.getUniversityBasicInfo(id).getData();
     }
 
     @Override
-    public ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByIds(List<Long> ids) {
+    public List<UniversityBasicInfoVO> getUniversityBasicInfoByIds(List<Long> ids) {
         return universityService.getUniversityBasicInfoByIds(ids);
     }
 }

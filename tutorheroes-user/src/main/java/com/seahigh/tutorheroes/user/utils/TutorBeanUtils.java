@@ -1,13 +1,11 @@
 package com.seahigh.tutorheroes.user.utils;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.constants.TutorDegreeEnum;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -31,9 +29,9 @@ public class TutorBeanUtils {
         List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
 
         // 请求 university 数据, 如果没有数据, let it crash
-        ServerResponseEntity<List<UniversityBasicInfoVO>> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
+        List<UniversityBasicInfoVO> universityBasicInfos = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
         HashMap<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = new HashMap<>();
-        universityBasicInfoByIds.getData().forEach(e -> universityBasicInfoVOMap.put(e.getId(), e));
+        universityBasicInfos.forEach(e -> universityBasicInfoVOMap.put(e.getId(), e));
 
         List<TutorEducationVO> res = new ArrayList<>();
         tutorEducations.forEach(e -> {

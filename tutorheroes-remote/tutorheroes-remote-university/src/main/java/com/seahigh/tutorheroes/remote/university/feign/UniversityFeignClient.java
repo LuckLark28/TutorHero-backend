@@ -1,8 +1,5 @@
 package com.seahigh.tutorheroes.remote.university.feign;
 
-import com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,8 +17,8 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 @FeignClient(value="tutorheroes-university", contextId = "university")
 public interface UniversityFeignClient {
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/university/basic-info")
-    ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(@RequestParam("universityId")  Long id);
+    UniversityBasicInfoVO getUniversityBasicInfo(@RequestParam("universityId")  Long id);
 
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/university/list-basic-info-by-ids")
-    ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByIds(@RequestParam("universityIds") List<Long> ids);
+    List<UniversityBasicInfoVO> getUniversityBasicInfoByIds(@RequestParam("universityIds") List<Long> ids);
 }

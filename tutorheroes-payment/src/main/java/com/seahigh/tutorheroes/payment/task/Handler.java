@@ -2,7 +2,6 @@ package com.seahigh.tutorheroes.payment.task;
 
 import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.service.AlipayService;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
@@ -39,14 +38,12 @@ public class Handler {
                 String[] split = ((String) object).split("-");
                 int retry = Integer.parseInt(split[0]);
                 Long orderId = Long.parseLong(split[1]);
-                ServerResponseEntity<OrderBasicInfoVO> orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
-                if (orderBasicInfo.isSuccess()) {
-                    if (OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getData().getStatus())) {
-                        AlipayTradeQueryResponse alipayTradeQueryResponse = alipayService.queryOrder(orderId);
-                        if (!"TRADE_SUCCESS".equals(alipayTradeQueryResponse.getTradeStatus()) && retry > 1) {
-                            // 如果没查询到，继续放入队列
-                            RedisUtil.addZSet(TaskEnum.ALIPAY_CHECK.getKey(), (retry - 1) + "-" + orderId, TimeUtils.now() + 30);
-                        }
+                OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+                if (OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getStatus())) {
+                    AlipayTradeQueryResponse alipayTradeQueryResponse = alipayService.queryOrder(orderId);
+                    if (!"TRADE_SUCCESS".equals(alipayTradeQueryResponse.getTradeStatus()) && retry > 1) {
+                        // 如果没查询到，继续放入队列
+                        RedisUtil.addZSet(TaskEnum.ALIPAY_CHECK.getKey(), (retry - 1) + "-" + orderId, TimeUtils.now() + 30);
                     }
                 }
             }

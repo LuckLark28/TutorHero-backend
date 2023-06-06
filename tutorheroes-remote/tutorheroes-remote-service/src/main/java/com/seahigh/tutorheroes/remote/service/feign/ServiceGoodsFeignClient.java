@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.remote.service.feign;
 
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
@@ -22,10 +21,10 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 @FeignClient(value="tutorheroes-service", contextId = "service")
 public interface ServiceGoodsFeignClient {
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/basic-info")
-    ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(@RequestParam(value = "id") Long id);
+    ServiceGoodsBasicInfoVO getServiceBasicInfo(@RequestParam(value = "id") Long id);
 
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/basic-infos")
-    ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceBasicInfos(@RequestParam(value = "ids") List<Long> ids);
+    List<ServiceGoodsBasicInfoVO> getServiceBasicInfos(@RequestParam(value = "ids") List<Long> ids);
 
     @PutMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/update-statistics")
     Boolean updateServiceStatistics(@RequestBody ServiceRateStatisticsDTO serviceRateStatisticsDTO);

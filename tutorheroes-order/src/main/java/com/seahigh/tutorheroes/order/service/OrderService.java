@@ -60,11 +60,7 @@ public class OrderService {
         orderToSave.setPrice(customOffer.getPrice());
         orderToSave.setServiceFee(_calculateServiceFee(customOffer.getPrice()));
         // 获取对应的服务商品信息，进而拿到 tutorId
-        ServerResponseEntity<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId());
-        if (!serviceGoodsBasicInfo.isSuccess()) {
-            throw new TutorHeroesException("获取服务商品信息失败");
-        }
-        ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = serviceGoodsBasicInfo.getData();
+        ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId());
         orderToSave.setTutorId(Long.valueOf(serviceGoodsBasicInfoVO.getTutorId()));
         log.info("createOrderByOfferId 真实保存对象: {}", orderToSave);
         orderAccess.createOrder(orderToSave);
