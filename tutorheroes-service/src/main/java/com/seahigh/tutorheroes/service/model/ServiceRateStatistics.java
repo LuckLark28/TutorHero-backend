@@ -14,6 +14,8 @@ import lombok.EqualsAndHashCode;
 public class ServiceRateStatistics extends BaseModel {
     // id 是 serviceGoods id
 
+    private Long tutorId;
+
     private Long totalRateCount;
 
     private Long oneStarCount;

@@ -2,9 +2,9 @@ package com.seahigh.tutorheroes.service.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
+import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
 import com.seahigh.tutorheroes.service.VO.ServicePricePackageVO;
-import com.seahigh.tutorheroes.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import lombok.extern.slf4j.Slf4j;

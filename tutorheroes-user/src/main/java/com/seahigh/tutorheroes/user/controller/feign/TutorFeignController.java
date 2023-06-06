@@ -3,7 +3,7 @@ package com.seahigh.tutorheroes.user.controller.feign;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
-import com.seahigh.tutorheroes.user.service.TutorService;
+import com.seahigh.tutorheroes.user.service.tutor.TutorService;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;

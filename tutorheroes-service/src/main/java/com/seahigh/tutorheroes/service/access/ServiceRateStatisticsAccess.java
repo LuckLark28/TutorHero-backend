@@ -1,10 +1,13 @@
 package com.seahigh.tutorheroes.service.access;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.service.access.mapper.ServiceRateStatisticsMapper;
 import com.seahigh.tutorheroes.service.model.ServiceRateStatistics;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -16,7 +19,7 @@ public class ServiceRateStatisticsAccess {
     @Resource
     private ServiceRateStatisticsMapper serviceRateStatisticsMapper;
 
-//    private final BaseQueryWrapperFactory<ServiceRateStatistics> queryWrapperFactory = new BaseQueryWrapperFactory<>();
+    private final BaseQueryWrapperFactory<ServiceRateStatistics> queryWrapperFactory = new BaseQueryWrapperFactory<>();
 
     public ServiceRateStatistics retrieveServiceRateStatisticsByServiceGoodsId(Long serviceGoodsId) {
         return serviceRateStatisticsMapper.selectById(serviceGoodsId);
@@ -24,5 +27,17 @@ public class ServiceRateStatisticsAccess {
 
     public Boolean updateServiceRateStatistics(ServiceRateStatistics serviceRateStatistics) {
         return serviceRateStatisticsMapper.updateById(serviceRateStatistics) > 0;
+    }
+
+    public List<ServiceRateStatistics> retrieveServiceRateStatisticsByTutorId(Long tutorId) {
+        QueryWrapper<ServiceRateStatistics> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("tutor_id", tutorId);
+        return serviceRateStatisticsMapper.selectList(queryWrapper);
+    }
+
+    public void createNew(Long id) {
+        ServiceRateStatistics serviceRateStatistics = new ServiceRateStatistics();
+        serviceRateStatistics.setId(id);
+        serviceRateStatisticsMapper.insert(serviceRateStatistics);
     }
 }

@@ -8,8 +8,8 @@ import lombok.Data;
  * @description
  */
 @Data
-public class TutorStatisticsVO {
-    private String tutorUuid;
+public class TutorPublicStatisticsVO {
+    private String id;
 
     /**
      * 综合评论数
@@ -27,17 +27,12 @@ public class TutorStatisticsVO {
     private Integer averageResponseTime;
 
     /**
-     * 上次在线的时间
-     */
-    private Long lastOnlineTime;
-
-    /**
      * 按时交付率
      */
-    private Integer deliverOnTimeRate;
+    private Float deliverOnTimeRate;
 
     /**
-     * 订单完成率
+     * tutor 等级
      */
-    private Integer orderCompletedRate;
+    private Integer level;
 }

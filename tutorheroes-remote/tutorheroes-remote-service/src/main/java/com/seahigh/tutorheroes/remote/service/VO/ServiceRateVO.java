@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.service.VO;
+package com.seahigh.tutorheroes.remote.service.VO;
 
 import lombok.Data;
 
@@ -15,6 +15,8 @@ public class ServiceRateVO {
     private List<Long> rateCountList;
 
     private Long totalRateCount;
+
+    private Long totalRateScore;
 
     private Float averageRate;
 

@@ -1,8 +1,7 @@
-package com.seahigh.tutorheroes.user.access.mapper;
+package com.seahigh.tutorheroes.user.access.mapper.tutor;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
-import com.seahigh.tutorheroes.user.model.user.UserEducation;
 
 /**
  * @author wangyonggang

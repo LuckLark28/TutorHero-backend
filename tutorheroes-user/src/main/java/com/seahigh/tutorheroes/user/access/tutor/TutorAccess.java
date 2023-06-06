@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.user.access;
+package com.seahigh.tutorheroes.user.access.tutor;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -6,7 +6,7 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorQueryDTO;
-import com.seahigh.tutorheroes.user.access.mapper.TutorMapper;
+import com.seahigh.tutorheroes.user.access.mapper.tutor.TutorMapper;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;

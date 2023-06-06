@@ -104,3 +104,24 @@ create table tutor_ability_map (
     course_category_id varchar(32) not null default '' comment '课程分类id',
     primary key (id)
 ) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '导师能力表';
+
+create table tutorheroes_user.tutor_statistics (
+    id bigint not null auto_increment comment '主键',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    custom_offer_count bigint not null default 0 comment '自定义报价次数',
+    offer_accepted_count bigint not null default 0 comment '接受报价次数',
+    bid_count bigint not null default 0 comment '投标次数',
+    bid_accepted_count bigint not null default 0 comment '接受投标次数',
+    deliver_on_time_count bigint not null default 0 comment '按时交付次数',
+    deliver_delay_count bigint not null default 0 comment '延期交付次数',
+    order_refund_count bigint not null default 0 comment '订单退单数',
+    total_income decimal(10,2) not null default 0 comment '累计收入',
+    level tinyint unsigned not null default 0 comment '导师等级',
+
+    primary key (id)
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '导师能力表';
+
+insert into tutorheroes_user.tutor_statistics (id) values (1644496269906939904);

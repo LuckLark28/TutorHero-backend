@@ -10,7 +10,9 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.CompareUtils;
 import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
+import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
+import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
@@ -76,11 +78,11 @@ public class ServiceGoodsService {
      */
     @Transactional
     public ServerResponseEntity<String> saveNewServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
-        // 1. 保存服务商品的基本信息
+        // 1. 新建服务商品的基本信息
         ServiceGoods serviceGoods = _mapDTOToServiceGoods(serviceGoodsDTO);
         serviceGoodsAccess.insert(serviceGoods);
 
-        // 2. 保存 price package
+        // 2. 新建 price package
         // 这个 for 循环，最多执行3次，所以在 for 循环里面请求数据库了
         serviceGoodsDTO.getPricePackage().forEach((key, value) -> {
             ServicePricePackage servicePricePackage = _mapDTOToServicePricePackage(value, key, serviceGoods.getId());
@@ -90,6 +92,9 @@ public class ServiceGoodsService {
             List<PricePackageField> pricePackageFields = _mapServicePricePackageDTOToPricePackageFields(value, serviceGoods.getBusinessType(), pricePackageId);
             pricePackageFieldAccess.insertBatch(pricePackageFields);
         });
+
+        // 3. 新建商品的数据统计
+        serviceRateStatisticsAccess.createNew(serviceGoods.getId());
         return ServerResponseEntity.success(serviceGoods.getId().toString());
     }
 
@@ -281,29 +286,7 @@ public class ServiceGoodsService {
 
     public ServerResponseEntity<ServiceRateVO> getServiceRateStatistics(Long serviceGoodsId) {
         ServiceRateStatistics serviceRateStatistics = serviceRateStatisticsAccess.retrieveServiceRateStatisticsByServiceGoodsId(serviceGoodsId);
-        ServiceRateVO serviceRateVO = new ServiceRateVO();
-        Long totalRateCount = serviceRateStatistics.getTotalRateCount();
-        serviceRateVO.setTotalRateCount(totalRateCount);
-
-        List<Float> breakdownRateList = new ArrayList<>();
-        breakdownRateList.add((float)serviceRateStatistics.getBreakdown1Total() / totalRateCount);
-        breakdownRateList.add((float)serviceRateStatistics.getBreakdown2Total() / totalRateCount);
-        breakdownRateList.add((float)serviceRateStatistics.getBreakdown3Total() / totalRateCount);
-        serviceRateVO.setBreakdownRateList(breakdownRateList);
-
-        List<Long> rateCountList = new ArrayList<>();
-        // 顺序很重要
-        rateCountList.add(serviceRateStatistics.getFiveStarCount());
-        rateCountList.add(serviceRateStatistics.getFourStarCount());
-        rateCountList.add(serviceRateStatistics.getThreeStarCount());
-        rateCountList.add(serviceRateStatistics.getTwoStarCount());
-        rateCountList.add(serviceRateStatistics.getOneStarCount());
-        serviceRateVO.setRateCountList(rateCountList);
-
-        long totalRate = serviceRateStatistics.getFiveStarCount() * 5 + serviceRateStatistics.getFourStarCount() * 4
-                + serviceRateStatistics.getThreeStarCount() * 3 + serviceRateStatistics.getTwoStarCount() * 2
-                + serviceRateStatistics.getOneStarCount();
-        serviceRateVO.setAverageRate((float) totalRate / serviceRateStatistics.getTotalRateCount());
+        ServiceRateVO serviceRateVO = _mapServiceStatisticsToVO(serviceRateStatistics);
         return ServerResponseEntity.success(serviceRateVO);
     }
 
@@ -331,6 +314,11 @@ public class ServiceGoodsService {
         serviceRateStatistics.setBreakdown2Total(serviceRateStatistics.getBreakdown2Total() + serviceRateStatisticsDTO.getBreakdown2Star());
         serviceRateStatistics.setBreakdown3Total(serviceRateStatistics.getBreakdown3Total() + serviceRateStatisticsDTO.getBreakdown3Star());
         return serviceRateStatisticsAccess.updateServiceRateStatistics(serviceRateStatistics);
+    }
+
+    public List<ServiceRateVO> getServiceRateStatisticsByTutorId(Long tutorId) {
+        List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveServiceRateStatisticsByTutorId(tutorId);
+        return _mapServiceStatisticsToVO(serviceRateStatistics);
     }
 
     // region 私有方法 DTO 转 Model
@@ -655,5 +643,42 @@ public class ServiceGoodsService {
         }
         log.info("修改 price package 的 extra fields 结束");
         return hasChanged;
+    }
+
+    private ServiceRateVO _mapServiceStatisticsToVO(ServiceRateStatistics serviceRateStatistics) {
+        ServiceRateVO serviceRateVO = new ServiceRateVO();
+        Long totalRateCount = serviceRateStatistics.getTotalRateCount();
+        serviceRateVO.setTotalRateCount(totalRateCount);
+
+
+        List<Float> breakdownRateList = new ArrayList<>();
+        breakdownRateList.add((float)serviceRateStatistics.getBreakdown1Total() / totalRateCount);
+        breakdownRateList.add((float)serviceRateStatistics.getBreakdown2Total() / totalRateCount);
+        breakdownRateList.add((float)serviceRateStatistics.getBreakdown3Total() / totalRateCount);
+        serviceRateVO.setBreakdownRateList(breakdownRateList);
+
+        List<Long> rateCountList = new ArrayList<>();
+        // 顺序很重要
+        rateCountList.add(serviceRateStatistics.getFiveStarCount());
+        rateCountList.add(serviceRateStatistics.getFourStarCount());
+        rateCountList.add(serviceRateStatistics.getThreeStarCount());
+        rateCountList.add(serviceRateStatistics.getTwoStarCount());
+        rateCountList.add(serviceRateStatistics.getOneStarCount());
+        serviceRateVO.setRateCountList(rateCountList);
+
+        long totalRate = serviceRateStatistics.getFiveStarCount() * 5 + serviceRateStatistics.getFourStarCount() * 4
+                + serviceRateStatistics.getThreeStarCount() * 3 + serviceRateStatistics.getTwoStarCount() * 2
+                + serviceRateStatistics.getOneStarCount();
+        serviceRateVO.setTotalRateScore(totalRate);
+        serviceRateVO.setAverageRate((float) totalRate / serviceRateStatistics.getTotalRateCount());
+        return serviceRateVO;
+    }
+
+    private List<ServiceRateVO> _mapServiceStatisticsToVO(List<ServiceRateStatistics> serviceRateStatistics) {
+        List<ServiceRateVO> serviceRateVOList = new ArrayList<>();
+        for (ServiceRateStatistics serviceRateStatistic : serviceRateStatistics) {
+            serviceRateVOList.add(_mapServiceStatisticsToVO(serviceRateStatistic));
+        }
+        return serviceRateVOList;
     }
 }

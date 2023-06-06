@@ -1,10 +1,10 @@
-package com.seahigh.tutorheroes.user.access;
+package com.seahigh.tutorheroes.user.access.tutor;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
-import com.seahigh.tutorheroes.user.access.mapper.TutorAbilityMapMapper;
+import com.seahigh.tutorheroes.user.access.mapper.tutor.TutorAbilityMapMapper;
 import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
 import org.springframework.stereotype.Repository;
 

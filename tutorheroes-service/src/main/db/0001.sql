@@ -52,6 +52,7 @@ create table if not exists tutorheroes_service.service_rate_statistics (
     time_updated bigint not null default 0  comment '更新时间',
     time_deleted bigint not null default 0 comment '删除时间',
 
+    tutor_id bigint not null comment '导师id',
     total_rate_count bigint not null default 0 comment '总评价数',
     one_star_count bigint not null default 0 comment '一星评价数',
     two_star_count bigint not null default 0 comment '二星评价数',
@@ -65,4 +66,3 @@ create table if not exists tutorheroes_service.service_rate_statistics (
 
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-

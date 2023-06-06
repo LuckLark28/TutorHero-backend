@@ -1,20 +1,18 @@
 package com.seahigh.tutorheroes.user.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
-import com.seahigh.tutorheroes.user.service.TutorService;
-import com.seahigh.tutorheroes.user.utils.Util;
+import com.seahigh.tutorheroes.user.service.tutor.TutorEducationService;
+import com.seahigh.tutorheroes.user.service.tutor.TutorService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
-import java.util.List;
 
 /**
  * @author wangyonggang
@@ -25,9 +23,10 @@ import java.util.List;
 @RequestMapping("/tutor")
 @Slf4j
 public class TutorController {
-
     @Resource
     private TutorService tutorService;
+    @Resource
+    private TutorEducationService tutorEducationService;
 
     @PostMapping("/save-profile")
     public ServerResponseEntity<TutorVO> saveProfile(@Valid @RequestBody TutorDTO tutorDTO) {
@@ -50,18 +49,18 @@ public class TutorController {
         return tutorService.becomeTutorFinish();
     }
 
+    @GetMapping("/tutor-name")
+    public ServerResponseEntity<String> getTutorName() {
+        return tutorService.getTutorName(AuthUserContext.get().getId());
+    }
+
     @PostMapping("/tutor-education")
     public ServerResponseEntity<TutorEducationVO> saveEducation(@Valid @RequestBody TutorEducationDTO tutorEducationDTO) {
-        return tutorService.saveTutorEducation(tutorEducationDTO);
+        return tutorEducationService.saveTutorEducation(tutorEducationDTO);
     }
 
     @DeleteMapping("/tutor-education")
     public ServerResponseEntity<String> deleteEducation(@RequestParam Long tutorEducationId) {
-        return tutorService.deleteTutorEducation(tutorEducationId);
-    }
-
-    @GetMapping("/tutor-name")
-    public ServerResponseEntity<String> getTutorName() {
-        return tutorService.getTutorName(AuthUserContext.get().getId());
+        return tutorEducationService.deleteTutorEducation(tutorEducationId);
     }
 }
