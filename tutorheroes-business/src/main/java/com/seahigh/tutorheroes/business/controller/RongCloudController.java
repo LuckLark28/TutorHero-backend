@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.ServletRequest;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,13 +74,14 @@ public class RongCloudController {
     }
 
     @PutMapping("/last-login")
-    public ServerResponseEntity<String> updateLastLoginTime() {
-        return rongCloudService.updateLastLoginTime(AuthUserContext.get().getId());
+    public ServerResponseEntity<String> updateLastLoginTime(ServletRequest request, @RequestParam Integer timezoneOffset) {
+        String remoteAddr = request.getRemoteAddr();
+        log.info(remoteAddr);
+        return rongCloudService.updateLastLogin(AuthUserContext.get().getId(), remoteAddr, timezoneOffset);
     }
 
     @GetMapping("/last-login")
-    public ServerResponseEntity<Long> getLastLoginTime(@RequestParam Long userId) {
-        return rongCloudService.getLastLoginTime(userId);
+    public ServerResponseEntity<UserChatVO> getLastLoginTime(@RequestParam Long userId) {
+        return rongCloudService.getLastLogin(userId);
     }
-
 }

@@ -8,6 +8,8 @@ create table if not exists tutorheroes_business.user_chat (
 
     average_reply_time int unsigned not null default 0 comment '平均回复时间',
     last_login_time bigint unsigned not null default 0 comment '最后登录时间',
+    last_login_ip varchar(32) not null default '' comment '最后登录 ip',
+    timezone_offset int not null default 0 comment '时区偏移量',
 
     primary key (id)
 ) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci;

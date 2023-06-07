@@ -63,6 +63,7 @@
         <qiniu.version>7.13.0</qiniu.version>
         <rongcloud.version>3.2.34</rongcloud.version>
         <alipay.version>4.34.0.ALL</alipay.version>
+        <ip2region.version>2.7.0</ip2region.version>
     </properties>
 
     <dependencyManagement>
@@ -242,6 +243,12 @@
                 <groupId>com.alipay.sdk</groupId>
                 <artifactId>alipay-sdk-java</artifactId>
                 <version>${alipay.version}</version>
+            </dependency>
+            <!-- ip 转 地区 -->
+            <dependency>
+                <groupId>org.lionsoul</groupId>
+                <artifactId>ip2region</artifactId>
+                <version>${ip2region.version}</version>
             </dependency>
 
         </dependencies>

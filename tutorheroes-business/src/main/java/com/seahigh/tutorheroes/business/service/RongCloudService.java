@@ -3,15 +3,15 @@ package com.seahigh.tutorheroes.business.service;
 import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.business.VO.UserChatVO;
 import com.seahigh.tutorheroes.business.access.UserChatAccess;
+import com.seahigh.tutorheroes.business.config.IP2RegionConfig;
 import com.seahigh.tutorheroes.business.model.UserChat;
-import com.seahigh.tutorheroes.common.cache.constant.LastLoginCacheNames;
-import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
-import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.lionsoul.ip2region.xdb.Searcher;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -26,9 +26,10 @@ import javax.annotation.Resource;
 public class RongCloudService {
     @Resource
     public UserChatAccess userChatAccess;
-
     @Resource
     private UserFeignClient userFeignClient;
+    @Resource
+    private IP2RegionConfig ip2RegionConfig;
 
     public ServerResponseEntity<UserChatVO> createUserChat(Long userId) {
         UserChat userChat = new UserChat();
@@ -52,18 +53,33 @@ public class RongCloudService {
         return ServerResponseEntity.success(BeanUtil.copyProperties(userChat, UserChatVO.class));
     }
 
-    public ServerResponseEntity<String> updateLastLoginTime(Long userId) {
+    public ServerResponseEntity<String> updateLastLogin(Long userId, String remoteAddr, Integer timeZoneOffset) {
         log.info("更新用户 {} 最后登录时间", userId);
-//        userChatAccess.updateLastLoginTime(userId, TimeUtils.now());
-        RedisUtil.set(LastLoginCacheNames.LAST_LOGIN + userId, TimeUtils.now(), 0);
+        UserChat userChat = userChatAccess.retrieveUserChatById(userId);
+        if (userChat == null) {
+            UserChat toSave = new UserChat();
+            toSave.setId(userId);
+            userChatAccess.create(toSave);
+        } else {
+            userChatAccess.updateLastLoginTime(userId, TimeUtils.now(), remoteAddr, timeZoneOffset);
+        }
         return ServerResponseEntity.success("更新成功");
     }
 
-    public ServerResponseEntity<Long> getLastLoginTime(Long userId) {
-        Integer lastLoginTime = RedisUtil.get(LastLoginCacheNames.LAST_LOGIN + userId);
-        if (lastLoginTime == null) {
-            return ServerResponseEntity.success(0L);
-        }
-        return ServerResponseEntity.success(Long.parseLong(lastLoginTime.toString()));
+    public ServerResponseEntity<UserChatVO> getLastLogin(Long userId) {
+        UserChat userChat = userChatAccess.retrieveUserChatById(userId);
+        UserChatVO userChatVO = BeanUtil.copyProperties(userChat, UserChatVO.class);
+        userChatVO.setCountry(_getCountry(userChat.getLastLoginIp()));
+        return ServerResponseEntity.success(userChatVO);
+    }
+
+    @SneakyThrows
+    private String _getCountry(String ip) {
+        Searcher searcher;
+        searcher = Searcher.newWithFileOnly(ip2RegionConfig.getDbPath());
+        String region = searcher.search(ip);
+        searcher.close();
+        log.info(region);
+        return region.split("\\|")[0];
     }
 }

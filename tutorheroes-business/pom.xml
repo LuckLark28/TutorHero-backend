@@ -64,6 +64,10 @@
             <artifactId>server-sdk-java</artifactId>
             <version>${rongcloud.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.lionsoul</groupId>
+            <artifactId>ip2region</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
