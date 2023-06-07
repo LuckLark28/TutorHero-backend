@@ -50,5 +50,9 @@ public class OrderRateVO extends BaseVO {
 
     private Long replyTo;
 
-    private List<OrderRateVO> replyList;
+    private OrderRateVO tutorReply;
+
+    private Integer rateType;
+
+    private OrderRateVO followUpRate;
 }

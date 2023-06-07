@@ -4,7 +4,6 @@ import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.OrderRateDTO;
 import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
-import com.seahigh.tutorheroes.order.VO.OrderRateVO;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.CustomOfferService;
@@ -75,7 +74,7 @@ public class CrontabTask {
                     orderRateDTO.setBreakdownScore(List.of(new Integer[]{5, 5, 5}));
                     orderRateDTO.setCustomerId(order.getCustomerId());
                     orderRateDTO.setTutorId(order.getTutorId());
-                    orderRateDTO.setContent("默认好评");
+                    orderRateDTO.setContent("用户没有按时评价，系统默认好评");
                     orderRateDTO.setServiceGoodsId(order.getServiceGoodsId());
                     orderRateDTO.setImages(Collections.emptyList());
                     orderRateService.createOrderRate(orderRateDTO, true);

@@ -19,7 +19,7 @@ public class TutorPublicStatisticsVO {
     /**
      * 综合评分
      */
-    private Float averageRate;
+    private String averageRate;
 
     /**
      * 平均回复时长
@@ -29,7 +29,7 @@ public class TutorPublicStatisticsVO {
     /**
      * 按时交付率
      */
-    private Float deliverOnTimeRate;
+    private String deliverOnTimeRate;
 
     /**
      * tutor 等级

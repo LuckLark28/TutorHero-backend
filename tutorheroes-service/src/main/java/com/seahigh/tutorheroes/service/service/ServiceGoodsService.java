@@ -283,9 +283,23 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success(serviceRateVO);
     }
 
+    /**
+     * 这里处理的逻辑是：
+     * 1. 系统默认评价是五星好评，会加上 5 星
+     * 2. 如果是系统默认评价，用户可以追评，此时需要先减掉原来的五星好评，再加上真实的追评
+     * 3. 如果是用户自己评价，用户不可以追评，此时直接加上真实的评价
+     */
     public Boolean updateServiceRateStatistics(ServiceRateStatisticsDTO serviceRateStatisticsDTO) {
         ServiceRateStatistics serviceRateStatistics = serviceRateStatisticsAccess.retrieveServiceRateStatisticsByServiceGoodsId(serviceRateStatisticsDTO.getId());
-        serviceRateStatistics.setTotalRateCount(serviceRateStatistics.getTotalRateCount() + 1);
+        if (!serviceRateStatisticsDTO.getIsSecond()) {
+            serviceRateStatistics.setTotalRateCount(serviceRateStatistics.getTotalRateCount() + 1);
+        } else {
+            serviceRateStatistics.setFiveStarCount(serviceRateStatistics.getFiveStarCount() - 1);
+            serviceRateStatistics.setBreakdown1Total(serviceRateStatistics.getBreakdown1Total() - 5);
+            serviceRateStatistics.setBreakdown2Total(serviceRateStatistics.getBreakdown2Total() - 5);
+            serviceRateStatistics.setBreakdown3Total(serviceRateStatistics.getBreakdown3Total() - 5);
+        }
+
         switch (serviceRateStatisticsDTO.getRateStar()) {
             case 1:
                 serviceRateStatistics.setOneStarCount(serviceRateStatistics.getOneStarCount() + 1);
@@ -635,10 +649,10 @@ public class ServiceGoodsService {
         serviceRateVO.setTotalRateCount(totalRateCount);
 
 
-        List<Float> breakdownRateList = new ArrayList<>();
-        breakdownRateList.add((float)serviceRateStatistics.getBreakdown1Total() / totalRateCount);
-        breakdownRateList.add((float)serviceRateStatistics.getBreakdown2Total() / totalRateCount);
-        breakdownRateList.add((float)serviceRateStatistics.getBreakdown3Total() / totalRateCount);
+        List<String> breakdownRateList = new ArrayList<>();
+        breakdownRateList.add(String.format("%.1f", (float) serviceRateStatistics.getBreakdown1Total() / totalRateCount));
+        breakdownRateList.add(String.format("%.1f", (float)serviceRateStatistics.getBreakdown2Total() / totalRateCount));
+        breakdownRateList.add(String.format("%.1f", (float)serviceRateStatistics.getBreakdown3Total() / totalRateCount));
         serviceRateVO.setBreakdownRateList(breakdownRateList);
 
         List<Long> rateCountList = new ArrayList<>();
@@ -654,7 +668,7 @@ public class ServiceGoodsService {
                 + serviceRateStatistics.getThreeStarCount() * 3 + serviceRateStatistics.getTwoStarCount() * 2
                 + serviceRateStatistics.getOneStarCount();
         serviceRateVO.setTotalRateScore(totalRate);
-        serviceRateVO.setAverageRate((float) totalRate / serviceRateStatistics.getTotalRateCount());
+        serviceRateVO.setAverageRate(String.format("%.1f", (float) totalRate / serviceRateStatistics.getTotalRateCount()));
         return serviceRateVO;
     }
 

@@ -36,9 +36,13 @@ public class OrderRateAccess {
         return orderRateMapper.selectPage(page, queryWrapper);
     }
 
-    public OrderRate retrieveOrderRatesByOrderId(Long orderId) {
+    public List<OrderRate> retrieveOrderRatesByOrderId(Long orderId) {
         QueryWrapper<OrderRate> queryWrapper = queryWrapperFactory.getQueryWrapper();
         queryWrapper.eq("order_id", orderId);
-        return orderRateMapper.selectOne(queryWrapper);
+        return orderRateMapper.selectList(queryWrapper);
+    }
+
+    public Boolean updateById(OrderRate orderRate) {
+        return orderRateMapper.updateById(orderRate) > 0;
     }
 }

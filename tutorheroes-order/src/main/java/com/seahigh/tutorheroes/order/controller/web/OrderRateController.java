@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -25,11 +26,11 @@ public class OrderRateController {
     public ServerResponseEntity<PageVO<OrderRateVO>> getOrderRatePage(@RequestParam Long serviceGoodsId,
                                                                       @RequestParam Integer page,
                                                                       @RequestParam Integer size) {
-        return orderRateService.getOrderRatePage(serviceGoodsId, page, size);
+        return orderRateService.getServiceRatePage(serviceGoodsId, page, size);
     }
 
     @GetMapping("/by-order")
-    public ServerResponseEntity<OrderRateVO> getRateByOrderId(@RequestParam Long orderId) {
+    public ServerResponseEntity<List<OrderRateVO>> getRateByOrderId(@RequestParam Long orderId) {
         return orderRateService.getOrderRateByOrderId(orderId);
     }
 

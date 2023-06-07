@@ -18,7 +18,7 @@ public class ServiceRateVO {
 
     private Long totalRateScore;
 
-    private Float averageRate;
+    private String averageRate;
 
-    private List<Float> breakdownRateList;
+    private List<String> breakdownRateList;
 }

@@ -22,8 +22,13 @@ public class ServiceRateStatisticsDTO {
 
     @NotNull(message = "breakdown1 star can not be null")
     private Integer breakdown1Star;
+
     @NotNull(message = "breakdown2 star can not be null")
     private Integer breakdown2Star;
+
     @NotNull(message = "breakdown3 star can not be null")
     private Integer breakdown3Star;
+
+    @NotNull(message = "是否是追评，不能为空")
+    private Boolean isSecond;
 }

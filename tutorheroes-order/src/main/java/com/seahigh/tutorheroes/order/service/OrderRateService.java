@@ -8,6 +8,7 @@ import com.seahigh.tutorheroes.order.DTO.OrderRateDTO;
 import com.seahigh.tutorheroes.order.VO.OrderRateVO;
 import com.seahigh.tutorheroes.order.access.OrderAccess;
 import com.seahigh.tutorheroes.order.access.OrderRateAccess;
+import com.seahigh.tutorheroes.order.constant.RateTypeEnum;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.model.OrderRate;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
@@ -42,7 +43,7 @@ public class OrderRateService {
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
 
-    public ServerResponseEntity<PageVO<OrderRateVO>> getOrderRatePage(Long serviceGoodsId, Integer page, Integer size) {
+    public ServerResponseEntity<PageVO<OrderRateVO>> getServiceRatePage(Long serviceGoodsId, Integer page, Integer size) {
         Page<OrderRate> orderRatePage = orderRateAccess.retrieveOrderRatesByServiceGoodsId(serviceGoodsId, page, size);
         PageVO<OrderRateVO> pageVO = new PageVO<>();
         BeanUtil.copyProperties(orderRatePage, pageVO);
@@ -62,38 +63,64 @@ public class OrderRateService {
         for (OrderRateVO orderRateVO : orderRateVOList) {
             orderRateVO.setCustomerInfo(userIdPublicInfoMap.get(orderRateVO.getCustomerId()));
         }
-
-        Map<Long, List<OrderRateVO>> collect = orderRateVOList.stream().collect(Collectors.groupingBy(OrderRateVO::getReplyTo, Collectors.toList()));
-        for (OrderRateVO orderRateVO : collect.get(0L)) {
-            orderRateVO.setReplyList(collect.get(Long.valueOf(orderRateVO.getId())));
-        }
+        log.info(orderRateVOList.toString());
 
         pageVO.setList(orderRateVOList);
         return ServerResponseEntity.success(pageVO);
     }
 
-    public ServerResponseEntity<OrderRateVO> getOrderRateByOrderId(Long orderId) {
-        OrderRate orderRate = orderRateAccess.retrieveOrderRatesByOrderId(orderId);
-        if (orderRate == null) {
-            return ServerResponseEntity.success();
+    public ServerResponseEntity<List<OrderRateVO>> getOrderRateByOrderId(Long orderId) {
+        List<OrderRate> orderRates = orderRateAccess.retrieveOrderRatesByOrderId(orderId);
+        if (orderRates.isEmpty()) {
+            return ServerResponseEntity.success(Collections.emptyList());
         }
-        return ServerResponseEntity.success(_mapOrderRateToVO(orderRate));
+        return ServerResponseEntity.success(_mapOrderRateToVO(orderRates));
     }
 
+    /**
+     * 这里处理的逻辑是：
+     * 1. 系统默认评价是五星好评
+     * 2. 如果是系统默认评价，用户可以 追评，此时需要修改原来的默认好评（而不是新增评论）
+     * 3. 如果是用户自己评价，用户不可以追评，此时需要新增评论
+     * @param orderRateDTO 评价信息
+     * @param isDefault 是否是系统默认评价
+     * @return 评价信息
+     */
     @GlobalTransactional
-    public ServerResponseEntity<OrderRateVO> createOrderRate(OrderRateDTO orderRateDTO, Boolean isAuto) {
-        OrderRate orderRate = BeanUtil.copyProperties(orderRateDTO, OrderRate.class);
+    public ServerResponseEntity<OrderRateVO> createOrderRate(OrderRateDTO orderRateDTO, Boolean isDefault) {
+        Long orderId = orderRateDTO.getOrderId();
+        List<OrderRate> orderRates = orderRateAccess.retrieveOrderRatesByOrderId(orderId);
+        OrderRate orderRate;
+        if (orderRates.size() != 0) {
+            orderRate = orderRates.get(0);
+            if (!Objects.equals(orderRate.getRateType(), RateTypeEnum.AUTO.getValue())) {
+                return ServerResponseEntity.showFailMsg("订单已评价, 请勿重复评价");
+            }
+            BeanUtil.copyProperties(orderRateDTO, orderRate);
+            orderRate.setRateType(RateTypeEnum.SECOND.getValue());
+        } else {
+            orderRate = BeanUtil.copyProperties(orderRateDTO, OrderRate.class);
+            orderRate.setRateType(isDefault ? RateTypeEnum.AUTO.getValue() : RateTypeEnum.FIRST.getValue());
+
+        }
+
         List<Integer> breakdownScore = orderRateDTO.getBreakdownScore();
         orderRate.setBreakdownScore(breakdownScore.stream().map(String::valueOf).collect(Collectors.joining(",")));
         orderRate.setImages(String.join(",", orderRateDTO.getImages()));
-        orderRate.setRateType(isAuto ? 0 : 1);
-        OrderRate savedOrderRate = orderRateAccess.createNew(orderRate);
 
-        // 修改订单状态
-        Order order = orderAccess.retrieveOrder(orderRateDTO.getOrderId());
-        if (!Objects.equals(order.getStatus(), OrderStatusEnum.FINISHED.getValue())) {
+        OrderRate savedOrderRate;
+        if (orderRate.getId() != null) {
+            if (orderRateAccess.updateById(orderRate)) {
+                throw new RuntimeException("修改订单评价失败");
+            }
+            savedOrderRate = orderRate;
+        } else {
+            savedOrderRate = orderRateAccess.createNew(orderRate);
+            // 修改订单状态
             orderAccess.updateOrderStatus(orderRateDTO.getOrderId(), OrderStatusEnum.FINISHED.getValue());
         }
+
+        Order order = orderAccess.retrieveOrder(orderRateDTO.getOrderId());
 
         // 修改服务评分统计
         ServiceRateStatisticsDTO serviceRateStatisticsDTO = new ServiceRateStatisticsDTO();
@@ -102,6 +129,7 @@ public class OrderRateService {
         serviceRateStatisticsDTO.setBreakdown1Star(breakdownScore.get(0));
         serviceRateStatisticsDTO.setBreakdown2Star(breakdownScore.get(1));
         serviceRateStatisticsDTO.setBreakdown3Star(breakdownScore.get(2));
+        serviceRateStatisticsDTO.setIsSecond(orderRate.getId() != null);
         if (!serviceGoodsFeignClient.updateServiceStatistics(serviceRateStatisticsDTO)) {
             throw new RuntimeException("修改服务评分统计失败");
         }

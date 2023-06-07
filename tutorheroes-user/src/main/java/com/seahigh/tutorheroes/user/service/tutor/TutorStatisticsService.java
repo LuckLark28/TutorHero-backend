@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.user.service.tutor;
 
+import cn.hutool.core.util.NumberUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
@@ -9,6 +10,7 @@ import com.seahigh.tutorheroes.user.model.tutor.TutorStatistics;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.text.NumberFormat;
 import java.util.List;
 
 /**
@@ -37,9 +39,9 @@ public class TutorStatisticsService {
         long totalOrderCount = tutorStatistics.getDeliverOnTimeCount() + tutorStatistics.getDeliverDelayCount();
         tutorPublicStatisticsVO.setRateCount(totalOrderCount);
         if (totalOrderCount == 0) {
-            tutorPublicStatisticsVO.setDeliverOnTimeRate(0F);
+            tutorPublicStatisticsVO.setDeliverOnTimeRate("暂无数据");
         } else {
-            tutorPublicStatisticsVO.setDeliverOnTimeRate((float)tutorStatistics.getDeliverOnTimeCount() / totalOrderCount);
+            tutorPublicStatisticsVO.setDeliverOnTimeRate(NumberUtil.formatPercent((float)tutorStatistics.getDeliverOnTimeCount() / totalOrderCount, 0));
         }
 
         // 评分
@@ -53,7 +55,8 @@ public class TutorStatisticsService {
             totalRateScore += serviceRateVO.getTotalRateScore();
             totalRateCount += serviceRateVO.getTotalRateCount();
         }
-        tutorPublicStatisticsVO.setAverageRate((float)totalRateScore / totalRateCount);
+        ;
+        tutorPublicStatisticsVO.setAverageRate(String.format("%.1f", (float)totalRateScore / totalRateCount));
         tutorPublicStatisticsVO.setRateCount(totalRateCount);
 
         return ServerResponseEntity.success(tutorPublicStatisticsVO);
