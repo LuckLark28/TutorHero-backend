@@ -11,10 +11,10 @@ import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
-import com.seahigh.tutorheroes.order.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.payment.access.AlipayAccess;
 import com.seahigh.tutorheroes.payment.access.PaymentAccess;
 import com.seahigh.tutorheroes.payment.config.AlipayClientConfig;
+import com.seahigh.tutorheroes.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.payment.model.AlipayPayment;
 import com.seahigh.tutorheroes.payment.model.Payment;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
@@ -95,6 +95,8 @@ public class AlipayService {
         // bizContent.put("time_expire", "");
         request.setBizContent(bizContent.toString());
 
+
+
         request.setBizContent(bizContent.toString());
         try {
             AlipayTradePagePayResponse response = alipayClient.pageExecute(request);
@@ -105,7 +107,7 @@ public class AlipayService {
                 throw new TutorHeroesException("支付宝支付失败", response.getBody());
             }
             // 开启定时任务，监听 支付宝支付状态，避免因为 alipay 的回调失败, value 为 5-订单号，5 表示重试次数
-            RedisUtil.addZSet(TaskEnum.ALIPAY_CHECK.getKey(), "5-" + orderId.toString(), TimeUtils.now() + 30);
+            RedisUtil.addZSet(TaskEnum.ALIPAY_CHECK.getKey(), "6-" + orderId.toString(), TimeUtils.now() + 10);
 
             return response.getBody();
         } catch (AlipayApiException e) {
@@ -164,23 +166,21 @@ public class AlipayService {
             return res;
         }
 
-        _newPayment(orderBasicInfo, paramsMap);
-
-        return res;
+        return _newPayment(orderBasicInfo, paramsMap);
     }
 
     @SneakyThrows
     private String _newPayment(OrderBasicInfoVO orderBasicInfoVO, Map<String, String> paramsMap) {
         String res = "failure";
 
-        if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.IN_PROGRESS.getValue())) {
-            return res;
-        }
-
         // 处理逻辑幂等，即使支付宝重复通知，也不会重复处理
         // 同时加锁, 处理并发的问题
         if (lock.tryLock()) {
             try {
+
+                if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.IN_PROGRESS.getValue())) {
+                    return res;
+                }
 
                 Long orderId = Long.valueOf(orderBasicInfoVO.getId());
                 Long customerId = orderBasicInfoVO.getCustomerId();
@@ -218,7 +218,7 @@ public class AlipayService {
                 orderFeignClient.orderPaid(orderId);
 
                 // 4.删除定时任务
-                RedisUtil.removeZSet(TaskEnum.ALIPAY_CHECK.getKey(), "*-" + orderId);
+                RedisUtil.removeZSet(TaskEnum.ALIPAY_CHECK.getKey(), "-" + orderId);
 
                 res = "success";
             } finally {

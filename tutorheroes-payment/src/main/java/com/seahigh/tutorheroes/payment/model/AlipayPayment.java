@@ -58,7 +58,7 @@ public class AlipayPayment extends BaseModel {
 
     /**
      * 交易支付使用的资金渠道。详见资金明细信息说明
-     * https://opendocs.alipay.com/open/270/105902?pathHash=d5cd617e
+     * <a href="https://opendocs.alipay.com/open/270/105902?pathHash=d5cd617e">...</a>
      */
     private String fundBillList;
 }

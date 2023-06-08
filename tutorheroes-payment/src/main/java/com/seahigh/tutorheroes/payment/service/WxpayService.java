@@ -1,0 +1,202 @@
+package com.seahigh.tutorheroes.payment.service;
+
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
+import com.alibaba.cloud.commons.io.IOUtils;
+import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.payment.access.PaymentAccess;
+import com.seahigh.tutorheroes.payment.access.WxPaymentAccess;
+import com.seahigh.tutorheroes.payment.config.WxPayClientConfig;
+import com.seahigh.tutorheroes.payment.constant.PaymentTypeEnum;
+import com.seahigh.tutorheroes.payment.model.Payment;
+import com.seahigh.tutorheroes.payment.model.WxPayment;
+import com.seahigh.tutorheroes.payment.task.TaskEnum;
+import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
+import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
+import com.wechat.pay.java.core.exception.ServiceException;
+import com.wechat.pay.java.core.notification.NotificationConfig;
+import com.wechat.pay.java.core.notification.NotificationParser;
+import com.wechat.pay.java.core.notification.RequestParam;
+import com.wechat.pay.java.service.payments.model.Transaction;
+import com.wechat.pay.java.service.payments.nativepay.NativePayService;
+import com.wechat.pay.java.service.payments.nativepay.model.*;
+import io.seata.spring.annotation.GlobalTransactional;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+import java.util.concurrent.locks.ReentrantLock;
+
+import com.wechat.pay.java.core.Config;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * @author wangyonggang
+ * @date 2023/6/8
+ * @description
+ */
+@Service
+@Slf4j
+public class WxpayService {
+    @Resource
+    private NativePayService wxpayClient;
+    @Resource
+    private WxPayClientConfig wxPayClientConfig;
+    @Resource
+    private OrderFeignClient orderFeignClient;
+    @Resource
+    private ServiceGoodsFeignClient serviceGoodsFeignClient;
+    @Resource
+    private Config config;
+    @Resource
+    private WxPaymentAccess wxPaymentAccess;
+    @Resource
+    private PaymentAccess paymentAccess;
+
+    private final ReentrantLock lock = new ReentrantLock();
+
+    public String getPayUrl(Long orderId) {
+        log.info("orderId: {}", orderId);
+        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(orderBasicInfo.getServiceGoodsId());
+
+        // request.setXxx(val)设置所需参数，具体参数可见Request定义
+        PrepayRequest request = new PrepayRequest();
+        Amount amount = new Amount();
+//        BigDecimal price = new BigDecimal(orderBasicInfo.getPrice());
+//        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
+//        amount.setTotal(price.add(serviceFee).multiply(new BigDecimal(100)).intValue());
+        amount.setTotal(1); // 单位是分
+        request.setAmount(amount);
+        request.setAppid(wxPayClientConfig.getAppId());
+        request.setMchid(wxPayClientConfig.getMerchantId());
+        request.setNotifyUrl(wxPayClientConfig.getNotifyUrl());
+        request.setOutTradeNo(String.valueOf(orderId));
+        request.setDescription(serviceBasicInfo.getTitle());
+        // 调用下单方法，得到应答
+        try {
+            PrepayResponse response = wxpayClient.prepay(request);
+            // 开启定时任务，监听 支付状态，避免因为微信的回调失败, value 为 5-订单号，5 表示重试次数
+            RedisUtil.addZSet(TaskEnum.WXPAY_CHECK.getKey(), "6-" + orderId.toString(), TimeUtils.now() + 10);
+
+            // 使用微信扫描 code_url 对应的二维码，即可体验Native支付
+            return response.getCodeUrl();
+        } catch (Exception e) {
+            throw new TutorHeroesException("订单异常");
+        }
+    }
+
+    public Transaction queryOrder(Long orderId) {
+        QueryOrderByOutTradeNoRequest queryRequest = new QueryOrderByOutTradeNoRequest();
+        queryRequest.setMchid(wxPayClientConfig.getMerchantId());
+        queryRequest.setOutTradeNo(String.valueOf(orderId));
+
+        try {
+            Transaction transaction = wxpayClient.queryOrderByOutTradeNo(queryRequest);
+            if (transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS)) {
+                OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(transaction.getOutTradeNo()));
+                _newPayment(orderBasicInfo, transaction);
+            }
+            return transaction;
+        } catch (ServiceException e) {
+            // API返回失败, 例如ORDER_NOT_EXISTS
+            throw new TutorHeroesException(e.getErrorCode(), e.getErrorMessage());
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @GlobalTransactional
+    public String tradeNotify(HttpServletRequest request) {
+        String wechatPayCertificateSerialNumber = request.getHeader("Wechatpay-Serial");
+        String timestamp = request.getHeader("Wechatpay-Timestamp");
+        String nonce = request.getHeader("Wechatpay-Nonce");
+        String signature = request.getHeader("Wechatpay-Signature");
+        request.getHeader("Wechatpay-Signature-Type");
+
+        String requestBody = _readBody(request);
+
+        // 构造 RequestParam
+        RequestParam requestParam = new RequestParam.Builder()
+                .serialNumber(wechatPayCertificateSerialNumber)
+                .nonce(nonce)
+                .signature(signature)
+                .timestamp(timestamp)
+                .body(requestBody)
+                .build();
+
+        // 初始化 NotificationParser
+        NotificationParser parser = new NotificationParser((NotificationConfig) config);
+
+        // 以支付通知回调为例，验签、解密并转换成 Transaction
+        Transaction transaction = parser.parse(requestParam, Transaction.class);
+        if (transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS)) {
+            OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(transaction.getOutTradeNo()));
+            _newPayment(orderBasicInfo, transaction);
+        }
+        return "Ok";
+    }
+
+    private String _readBody(HttpServletRequest request) {
+        try {
+            return IOUtils.toString(request.getInputStream(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void  _newPayment(OrderBasicInfoVO orderBasicInfo, Transaction transaction) {
+
+        if (Objects.equals(orderBasicInfo.getStatus(), OrderStatusEnum.IN_PROGRESS.getValue())) {
+            return;
+        }
+
+        if (lock.tryLock()) {
+            try {
+                log.info("new payment: {}", transaction);
+                // 插入 WxPayment
+                WxPayment wxPayment = new WxPayment();
+                wxPayment.setOrderId(Long.valueOf(transaction.getOutTradeNo()));
+                wxPayment.setTransactionId(transaction.getTransactionId());
+                wxPayment.setBankType(transaction.getBankType());
+                wxPayment.setOpenId(transaction.getPayer().getOpenid());
+                wxPayment.setTotal(BigDecimal.valueOf(transaction.getAmount().getTotal()).divide(new BigDecimal(100), RoundingMode.HALF_UP));
+                wxPayment.setPayerTotal(BigDecimal.valueOf(transaction.getAmount().getPayerTotal()).divide(new BigDecimal(100), RoundingMode.HALF_UP));
+                DateTime parse = DateUtil.parse(transaction.getSuccessTime());
+                wxPayment.setSuccessTime(parse.getTime() / 1000);
+                wxPaymentAccess.create(wxPayment);
+
+
+                Long orderId = Long.valueOf(orderBasicInfo.getId());
+                // 插入 Payment
+                Payment payment = new Payment();
+                payment.setUserId(orderBasicInfo.getCustomerId());
+                payment.setOrderId(orderId);
+                payment.setPaymentType(PaymentTypeEnum.WECHAT_PAY.getValue());
+                payment.setPaymentId(wxPayment.getId());
+                payment.setTotalAmount(wxPayment.getTotal());
+                payment.setReceiptAmount(wxPayment.getPayerTotal());
+                paymentAccess.createNewPayment(payment);
+
+                // 更新订单状态
+                orderFeignClient.orderPaid(orderId);
+
+                // 4.删除定时任务
+                RedisUtil.removeZSet(TaskEnum.WXPAY_CHECK.getKey(), "-" + orderId);
+            } finally {
+                lock.unlock();
+            }
+        }
+    }
+}

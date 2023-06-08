@@ -12,7 +12,7 @@ create table if not exists tutorheroes_payment.payment (
     payment_id bigint unsigned not null comment '对应支付表的对应支付id',
     total_amount decimal(10,2) not null comment '支付总金额',
     receipt_amount decimal(10,2) not null comment '实收金额',
-    invoice_amount decimal(10,2) not null comment '开票金额',
+    invoice_amount decimal(10,2) not null default 0 comment '开票金额',
     primary key (id)
 ) engine=InnoDB default charset=utf8;
 
@@ -32,5 +32,24 @@ create table if not exists tutorheroes_payment.alipay_payment (
     buyer_pay_amount decimal(10,2) not null comment '付款金额',
     gmt_payment bigint not null comment '交易支付时间',
     fund_bill_list varchar(512) not null comment '支付成功的各个渠道金额信息',
+    primary key (id)
+) engine=InnoDB default charset=utf8;
+
+alter table tutorheroes_payment.payment modify column invoice_amount decimal(10,2) not null default 0 comment '开票金额';
+
+create table if not exists tutorheroes_payment.wx_payment (
+    id bigint not null comment '主键',
+    time_created bigint not null default 0 comment '创建时间',
+    time_updated bigint not null default 0  comment '更新时间',
+    time_deleted bigint not null default 0 comment '删除时间',
+
+    order_id bigint not null comment '订单id',
+    transaction_id varchar(32) not null comment '微信支付订单号',
+    bank_type varchar(16) not null default '' comment '付款银行',
+    open_id varchar(128) not null comment '用户open_id',
+    total DECIMAL(10, 2) not null comment '订单金额',
+    payer_total DECIMAL(10, 2) not null comment '用户实际支付金额',
+    success_time bigint not null comment '支付成功时间',
+
     primary key (id)
 ) engine=InnoDB default charset=utf8;

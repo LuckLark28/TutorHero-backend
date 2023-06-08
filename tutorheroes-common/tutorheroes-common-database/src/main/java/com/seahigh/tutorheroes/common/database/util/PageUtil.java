@@ -19,7 +19,7 @@ public class PageUtil<T extends BaseModel, K> {
     private final BaseQueryWrapperFactory<T> queryWrapperFactory = new BaseQueryWrapperFactory<>();
 
     public QueryWrapper<T> retrievePage(PageDTO pageDTO, K queryDTO) {
-        QueryWrapper<T> userQueryWrapper = queryWrapperFactory.getQueryWrapper();
+        QueryWrapper<T> queryWrapper = queryWrapperFactory.getQueryWrapper();
 
         Class<?> clazz = queryDTO.getClass();
         Field[] fields = clazz.getDeclaredFields();
@@ -37,14 +37,14 @@ public class PageUtil<T extends BaseModel, K> {
 
         methodMap.forEach((k, v) -> {
             if (v != null && !(v instanceof List)) {
-                userQueryWrapper.like(k, v);
+                queryWrapper.like(k, v);
             } else if (k.startsWith("time") && v != null && ((List<?>) v).size() == 2) {
                 List<?> timeDuration = (List<?>) v;
-                userQueryWrapper.between(k, timeDuration.get(0), timeDuration.get(1));
+                queryWrapper.between(k, timeDuration.get(0), timeDuration.get(1));
             } else if (v != null && ((List<?>) v).size() > 0) {
                 // 这里 (List) 类型转变很重要，否则数据结构会是 Object 里面套 List，而不是直接 List
                 // 进而导致 in 失效
-                userQueryWrapper.in(k, (List<?>) v);
+                queryWrapper.in(k, (List<?>) v);
             }
         });
 
@@ -54,13 +54,13 @@ public class PageUtil<T extends BaseModel, K> {
                 column = PageDTO.humpConversionUnderscore(column);
                 String order = pageDTO.getOrders()[i];
                 if (PageDTO.ASC.equals(order)) {
-                    userQueryWrapper.orderByAsc(column);
+                    queryWrapper.orderByAsc(column);
                 } else {
-                    userQueryWrapper.orderByDesc(column);
+                    queryWrapper.orderByDesc(column);
                 }
             }
         }
-        return userQueryWrapper;
+        return queryWrapper;
     }
 
 }

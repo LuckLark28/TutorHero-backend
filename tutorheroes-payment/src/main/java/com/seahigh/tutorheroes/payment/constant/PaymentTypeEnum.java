@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.order.constant;
+package com.seahigh.tutorheroes.payment.constant;
 
 /**
  * @author wangyonggang

@@ -63,6 +63,7 @@
         <qiniu.version>7.13.0</qiniu.version>
         <rongcloud.version>3.2.34</rongcloud.version>
         <alipay.version>4.34.0.ALL</alipay.version>
+        <wxpay.version>0.2.8</wxpay.version>
         <ip2region.version>2.7.0</ip2region.version>
         <aliyun-email.version>1.0.6</aliyun-email.version>
     </properties>
@@ -245,6 +246,13 @@
                 <artifactId>alipay-sdk-java</artifactId>
                 <version>${alipay.version}</version>
             </dependency>
+
+            <dependency>
+                <groupId>com.github.wechatpay-apiv3</groupId>
+                <artifactId>wechatpay-java</artifactId>
+                <version>${wxpay.version}</version>
+            </dependency>
+
             <!-- ip 转 地区 -->
             <dependency>
                 <groupId>org.lionsoul</groupId>
