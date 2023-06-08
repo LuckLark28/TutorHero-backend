@@ -60,14 +60,14 @@ public class DemandVO extends BaseVO {
 
     /**
      * 需求预算 - 货币种类
-     *    1. CNY 2. USD 3. GBP etc
+     *    0. CNY 1. USD 2. GBP etc
      */
     private String budgetCurrency;
 
     /**
      * 需求预算 - 金额
      */
-    private Float budgetMoney;
+    private String budgetMoney;
 
     /**
      * 需求状态, 0: 等待招标, 1: 成功招标, 2: 超时

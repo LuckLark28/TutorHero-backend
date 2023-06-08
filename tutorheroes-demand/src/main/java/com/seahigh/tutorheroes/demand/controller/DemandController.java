@@ -29,8 +29,8 @@ public class DemandController {
         return ServerResponseEntity.success("demand pong");
     }
 
-    @PostMapping("post_demand")
-    public ServerResponseEntity<String> createNewDemand(@RequestBody DemandDTO demandDTO) {
+    @PostMapping("save")
+    public ServerResponseEntity<String> createNewDemand(@Valid @RequestBody DemandDTO demandDTO) {
         Demand demand = BeanUtil.copyProperties(demandDTO, Demand.class);
         // TODO: 登陆拦截，届时可以取消注释，目前用22号user做测试接口
 //        demand.setUserId(AuthUserContext.get().getId());

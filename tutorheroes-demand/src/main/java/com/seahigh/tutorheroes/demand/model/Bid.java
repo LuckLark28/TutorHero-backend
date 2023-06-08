@@ -7,10 +7,6 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Bid extends BaseModel {
-    /**
-     * 雪花算法生成的id 作为主键
-     */
-    private Long id;
 
     /**
      * 竞标的tutor id

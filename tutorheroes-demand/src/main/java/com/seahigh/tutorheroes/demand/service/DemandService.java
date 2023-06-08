@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Slf4j
@@ -69,23 +70,21 @@ public class DemandService {
         DemandVO demandVO = BeanUtil.copyProperties(demand, DemandVO.class);
 
         // Manually changing Type to Chinese Type
-        if (demand.getType() != null && !demand.getType().isEmpty()) {
-            demandVO.setType(DemandTypeEnum.values()[Integer.parseInt(demand.getType())].name);
-        }
+        demandVO.setType(Objects.requireNonNull(DemandTypeEnum.getByValue(Integer.valueOf(demand.getType()))).name);
 
         // Manually copy the fileUrl to attachments
-        if (demand.getFileUrl() != null && !demand.getFileUrl().isEmpty()) {
-            demandVO.setAttachments(List.of(demand.getFileUrl().split(",")));
+        if (!demand.getFileUrl().isEmpty()) {
+            // 移除开始和结束的方括号
+            String urls = demand.getFileUrl().substring(1, demand.getFileUrl().length() - 1);
+            // 根据逗号分割字符串并去除空格
+            demandVO.setAttachments(List.of(urls.split("\\s*,\\s*")));
         }
 
         // Map courseCategoryId to abilities.
-        if(demand.getCourseCategoryId() != null && !demand.getCourseCategoryId().isEmpty()) {
-            CourseCategoryVO courseCategoryVO = universityFeignClient.getCourseCategoryById(
-                    Long.valueOf(demand.getCourseCategoryId())).getData();
-            demandVO.setAbility(courseCategoryVO);
-            log.info("courseCategoryVO: {}", courseCategoryVO);
-            log.info("courseCategoryVO.getParent(): {}", courseCategoryVO.getParent());
-        }
+        CourseCategoryVO courseCategoryVO = universityFeignClient.getCourseCategoryById(demand.getCourseCategoryId()).getData();
+        demandVO.setAbility(courseCategoryVO);
+        log.info("courseCategoryVO: {}", courseCategoryVO);
+        log.info("courseCategoryVO.getParent(): {}", courseCategoryVO.getParent());
 
         // Map universityId from Demand to UniversityBasicInfoVO
         if(demand.getUniversityId() != null && demand.getUniversityId() != 0) {
@@ -93,10 +92,8 @@ public class DemandService {
             demandVO.setUniversity(universityBasicInfoVO);
         }
 
-        // Copy budgetCurrency from Integer to String,
-        if(demand.getBudgetCurrency() != null) {
-            demandVO.setBudgetCurrency(DemandBudgetCurrencyEnum.values()[demand.getBudgetCurrency() - 1].currency);
-        }
+        // Copy budgetCurrency from Integer to String
+        demandVO.setBudgetCurrency(Objects.requireNonNull(DemandBudgetCurrencyEnum.getByValue(demand.getBudgetCurrency())).currency);
 
         return demandVO;
     }

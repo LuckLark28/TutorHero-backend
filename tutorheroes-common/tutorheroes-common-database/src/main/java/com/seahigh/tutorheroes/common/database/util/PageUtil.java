@@ -32,7 +32,16 @@ public class PageUtil<T extends BaseModel, K> {
         }
 
         methodMap.forEach((k, v) -> {
-            userQueryWrapper.eq(v != null, k, v);
+            if (v != null) {
+                String actualDbField = mapToActualField(k);  // 使用辅助函数映射到实际的数据库字段
+                if (k.contains("start") || k.contains("min")) {
+                    userQueryWrapper.ge(actualDbField, v);
+                } else if (k.contains("end") || k.contains("max")) {
+                    userQueryWrapper.le(actualDbField, v);
+                } else {
+                    userQueryWrapper.like(actualDbField, v);
+                }
+            }
         });
 
         if (pageDTO.getColumns() != null) {
@@ -50,5 +59,14 @@ public class PageUtil<T extends BaseModel, K> {
         }
         return userQueryWrapper;
     }
-
+    // 辅助函数，用于映射查询参数到实际的数据库字段
+    private String mapToActualField(String fieldName) {
+        if (fieldName.contains("start") || fieldName.contains("end")) {
+            return fieldName.substring(0, fieldName.lastIndexOf('_'));
+        } else if (fieldName.contains("min") || fieldName.contains("max")) {
+            return fieldName.substring(0, fieldName.lastIndexOf('_'));
+        } else {
+            return fieldName;
+        }
+    }
 }

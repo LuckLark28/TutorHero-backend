@@ -3,15 +3,32 @@ package com.seahigh.tutorheroes.demand.constant;
 public enum DemandBudgetCurrencyEnum {
     /**
      * 需求预算 - 货币种类
-     *    1. CNY 2. USD 3. GBP etc
+     *    0. CNY 1. USD 2. GBP etc
      */
-    CNY("人民币", 1),
-    USD("美元", 2),
-    GBP("英镑",3),
+    CNY("人民币", 0),
+    USD("美元", 1),
+    GBP("英镑",2)
     ;
 
-    public String currency;
-    public Integer value;
+    public final String currency;
+    public final Integer value;
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public Integer getValue() {
+        return value;
+    }
+
+    public static DemandBudgetCurrencyEnum getByValue(Integer value) {
+        for (DemandBudgetCurrencyEnum e : DemandBudgetCurrencyEnum.values()) {
+            if (e.getValue().equals(value)) {
+                return e;
+            }
+        }
+        return null;
+    }
 
     DemandBudgetCurrencyEnum(String currency, Integer value) {
         this.currency = currency;
