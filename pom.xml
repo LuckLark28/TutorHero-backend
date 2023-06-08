@@ -64,6 +64,7 @@
         <rongcloud.version>3.2.34</rongcloud.version>
         <alipay.version>4.34.0.ALL</alipay.version>
         <ip2region.version>2.7.0</ip2region.version>
+        <aliyun-email.version>1.0.6</aliyun-email.version>
     </properties>
 
     <dependencyManagement>
@@ -249,6 +250,13 @@
                 <groupId>org.lionsoul</groupId>
                 <artifactId>ip2region</artifactId>
                 <version>${ip2region.version}</version>
+            </dependency>
+
+            <!--    阿里云邮件服务        -->
+            <dependency>
+                <groupId>com.aliyun</groupId>
+                <artifactId>alibabacloud-dm20151123</artifactId>
+                <version>${aliyun-email.version}</version>
             </dependency>
 
         </dependencies>

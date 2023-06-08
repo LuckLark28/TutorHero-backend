@@ -6,6 +6,9 @@ import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.EnglishNameGenerator;
+import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
+import com.seahigh.tutorheroes.remote.business.feign.SMSFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.security.VO.TokenInfoVO;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
@@ -37,20 +40,17 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 public class LoginService {
-
     private final int VERIFICATION_EXPIRE_TIME = 60 * 60 * 10; // 10 分钟
-
     @Resource
     private TokenManager tokenManager;
-
     @Resource
     private UserAccess userAccess;
-
     @Resource
     private NotificationSettingAccess notificationSettingAccess;
-
-    private final ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(10, 20, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
-
+    @Resource
+    private EmailFeignClient emailFeignClient;
+    @Resource
+    private SMSFeignClient smsFeignClient;
 
     public ServerResponseEntity<String> sendEmailVerificationCode(String email) {
         if (VERIFICATION_EXPIRE_TIME - RedisUtil.getExpire(OauthCacheNames.VERIFICATION_CODE + email) < 60) {
@@ -150,13 +150,17 @@ public class LoginService {
         return String.valueOf(new Random().nextInt(899999) + 100000);
     }
 
-    private void _asyncSendPhoneVerificationCode(String phone, String code) {
+    private void _asyncSendPhoneVerificationCode(String phoneNumber, String code) {
 
         //TODO
     }
 
-    private void _asyncSendEmailVerificationCode(String email, String code) {
+    private void _asyncSendEmailVerificationCode(String emailTo, String code) {
         log.info("发送邮箱验证码：{}", code);
-        threadPoolExecutor.execute(new SendEmailTask(code, email));
+        EmailDTO emailDTO = new EmailDTO();
+        emailDTO.setEmailTo(emailTo);
+        emailDTO.setSubject("验证码");
+        emailDTO.setContent(code);
+        emailFeignClient.sendSingleEmail(emailDTO);
     }
 }

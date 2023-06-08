@@ -18,6 +18,7 @@
         <module>tutorheroes-remote-university</module>
         <module>tutorheroes-remote-demand</module>
         <module>tutorheroes-remote-order</module>
+        <module>tutorheroes-remote-business</module>
     </modules>
 
 
