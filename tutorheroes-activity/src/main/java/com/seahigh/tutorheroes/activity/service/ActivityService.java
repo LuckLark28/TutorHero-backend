@@ -7,7 +7,11 @@ import com.seahigh.tutorheroes.activity.access.ActivityAccess;
 import com.seahigh.tutorheroes.activity.constant.ActivityTypeEnum;
 import com.seahigh.tutorheroes.activity.model.Activity;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
+import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import io.seata.spring.annotation.GlobalTransactional;
 import org.springframework.stereotype.Service;
@@ -26,9 +30,13 @@ import java.util.List;
 public class ActivityService {
     @Resource
     private ActivityAccess activityAccess;
-
     @Resource
     private OrderFeignClient orderFeignClient;
+    @Resource
+    private EmailFeignClient emailFeignClient;
+    @Resource
+    private UserFeignClient userFeignClient;
+
 
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
@@ -46,6 +54,14 @@ public class ActivityService {
 
         ActivityVO activityVO = BeanUtil.copyProperties(savedActivity, ActivityVO.class);
         activityVO.setAttachments(List.of(savedActivity.getAttachments().split(",")));
+
+        // 发送邮件通知客户
+        EmailDTO emailDTO = new EmailDTO();
+        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(deliveryDTO.getOrderId());
+        String userEmailById = userFeignClient.getUserEmailById(orderBasicInfo.getCustomerId());
+        emailDTO.setEmailTo(userEmailById);
+        emailDTO.setContent(String.format("%s-%s", AuthUserContext.get().getId(), deliveryDTO.getOrderId()));
+        emailFeignClient.sendOrderDeliveredEmail(emailDTO);
 
         return ServerResponseEntity.success(activityVO);
     }

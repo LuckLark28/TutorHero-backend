@@ -1,10 +1,11 @@
 package com.seahigh.tutorheroes.business.controller.feign;
 
-import com.aliyun.sdk.service.dm20151123.models.*;
-import com.aliyun.sdk.service.dm20151123.*;
-import com.seahigh.tutorheroes.business.config.AliyunNotificationConfig;
+import com.seahigh.tutorheroes.business.service.EmailService;
+import com.seahigh.tutorheroes.business.util.LoadResouceFile;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
 import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
+import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,9 +20,65 @@ import javax.annotation.Resource;
 @Slf4j
 public class EmailFeignController implements EmailFeignClient {
     @Resource
-    private AliyunNotificationConfig emailServerConfig;
+    private EmailService emailService;
     @Resource
-    private AsyncClient client;
+    private UserFeignClient userFeignClient;
+
+    @Override
+    public String sendVerificationCode(EmailDTO emailDTO) {
+        log.info("in param: {}", emailDTO);
+
+        String content = LoadResouceFile.loadResourceFileToString("verificationCode.html");
+        emailDTO.setSubject("验证码: " + emailDTO.getContent());
+        emailDTO.setContent(content.replace("{verificationCode}", emailDTO.getContent()));
+
+        return emailService.sendSingleEmail(emailDTO);
+    }
+
+    @Override
+    public String sendOrderDeliveredEmail(EmailDTO emailDTO) {
+        String[] split = emailDTO.getContent().split("-");
+
+        Long tutorId = Long.valueOf(split[0]);
+        Long orderId = Long.valueOf(split[1]);
+        UserPublicVO userPublicVO = userFeignClient.getUserPublicInfoByUserId(tutorId);
+        String nickname = userPublicVO.getNickname();
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("newDelivery.html");
+        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"http://beta.tutorhero.top/chatroom?with=%s\">%s</a>", tutorId, nickname));
+        emailHtml = emailHtml.replace("{orderId}", String.valueOf(orderId));
+        emailDTO.setContent(emailHtml);
+        emailDTO.setSubject("您的订单有新的交付");
+
+        return sendSingleEmail(emailDTO);
+    }
+
+    @Override
+    public String sendOrderPaidEmail(EmailDTO emailDTO) {
+        log.info("in param: {}", emailDTO);
+        String[] split = emailDTO.getContent().split("-");
+        Long customerId = Long.valueOf(split[0]);
+        Long tutorId = Long.valueOf(split[1]);
+        Long orderId = Long.valueOf(split[2]);
+        String money = split[3];
+
+        UserPublicVO userPublicVO = userFeignClient.getUserPublicInfoByUserId(customerId);
+        String nickname = userPublicVO.getNickname();
+
+        String emailTo = userFeignClient.getUserEmailById(tutorId);
+        emailDTO.setEmailTo(emailTo);
+
+        log.info("emailTo: {}", emailTo);
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("orderPaid.html");
+        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"http://beta.tutorhero.top/chatroom?with=%s\">%s</a>", customerId, nickname));
+        emailHtml = emailHtml.replace("{orderId}", String.format("<a href=\"http://beta.tutorhero.top/tutor/orders\">#%s</a>", orderId));
+        emailHtml = emailHtml.replace("{money}", money);
+        emailDTO.setContent(emailHtml);
+        emailDTO.setSubject("恭喜您成交一个新订单～");
+
+        return sendSingleEmail(emailDTO);
+    }
 
     /**
      * <a href="https://help.aliyun.com/document_detail/29459.html?spm=a2c4g.29458.0.0.378d41faJMFOA5">API 文档</a>
@@ -30,25 +87,6 @@ public class EmailFeignController implements EmailFeignClient {
      */
     @Override
     public String sendSingleEmail(EmailDTO emailDTO) {
-        log.info("in param: {}", emailDTO);
-
-        // Parameter settings for API request
-        SingleSendMailRequest singleSendMailRequest = SingleSendMailRequest.builder()
-                .accountName(emailServerConfig.getAccountName())
-                .addressType(emailServerConfig.getAddressType())
-                .toAddress(emailDTO.getEmailTo())
-                .subject(emailDTO.getSubject())
-                .htmlBody(emailDTO.getContent())
-                .fromAlias(emailServerConfig.getFromAlias())
-                .clickTrace(emailDTO.getOpenTrace() ? "1" : "0")
-                .replyToAddress(false)
-                // Request-level configuration rewrite, can set Http request parameters, etc.
-                // .requestConfiguration(RequestConfiguration.create().setHttpHeaders(new HttpHeaders()))
-                .build();
-
-        // Asynchronously get the return value of the API request
-        client.singleSendMail(singleSendMailRequest);
-
-        return "OK!";
+        return emailService.sendSingleEmail(emailDTO);
     }
 }

@@ -13,6 +13,8 @@ import com.seahigh.tutorheroes.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.payment.model.Payment;
 import com.seahigh.tutorheroes.payment.model.WxPayment;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
+import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
@@ -63,6 +65,8 @@ public class WxpayService {
     private WxPaymentAccess wxPaymentAccess;
     @Resource
     private PaymentAccess paymentAccess;
+    @Resource
+    private EmailFeignClient emailFeignClient;
 
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -171,12 +175,11 @@ public class WxpayService {
                 wxPayment.setTransactionId(transaction.getTransactionId());
                 wxPayment.setBankType(transaction.getBankType());
                 wxPayment.setOpenId(transaction.getPayer().getOpenid());
-                wxPayment.setTotal(BigDecimal.valueOf(transaction.getAmount().getTotal()).divide(new BigDecimal(100), RoundingMode.HALF_UP));
-                wxPayment.setPayerTotal(BigDecimal.valueOf(transaction.getAmount().getPayerTotal()).divide(new BigDecimal(100), RoundingMode.HALF_UP));
+                wxPayment.setTotal(BigDecimal.valueOf(transaction.getAmount().getTotal()).divide(new BigDecimal(100), 2, RoundingMode.UNNECESSARY));
+                wxPayment.setPayerTotal(BigDecimal.valueOf(transaction.getAmount().getPayerTotal()).divide(new BigDecimal(100), 2, RoundingMode.HALF_UP));
                 DateTime parse = DateUtil.parse(transaction.getSuccessTime());
                 wxPayment.setSuccessTime(parse.getTime() / 1000);
                 wxPaymentAccess.create(wxPayment);
-
 
                 Long orderId = Long.valueOf(orderBasicInfo.getId());
                 // 插入 Payment
@@ -194,6 +197,11 @@ public class WxpayService {
 
                 // 4.删除定时任务
                 RedisUtil.removeZSet(TaskEnum.WXPAY_CHECK.getKey(), "-" + orderId);
+
+                // 5.发送邮件通知 tutor
+                EmailDTO emailDTO = new EmailDTO();
+                emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfo.getCustomerId(), orderBasicInfo.getTutorId(), orderId, wxPayment.getTotal()));
+                emailFeignClient.sendOrderPaidEmail(emailDTO);
             } finally {
                 lock.unlock();
             }

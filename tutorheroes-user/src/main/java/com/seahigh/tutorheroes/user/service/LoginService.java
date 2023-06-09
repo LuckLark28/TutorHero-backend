@@ -18,7 +18,6 @@ import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
 import com.seahigh.tutorheroes.user.DTO.user.RefreshTokenDTO;
 import com.seahigh.tutorheroes.user.access.user.NotificationSettingAccess;
 import com.seahigh.tutorheroes.user.access.user.UserAccess;
-import com.seahigh.tutorheroes.user.asyncTasks.SendEmailTask;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.security.TokenManager;
 import com.seahigh.tutorheroes.user.model.user.User;
@@ -29,9 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Objects;
 import java.util.Random;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author wangyonggang
@@ -61,7 +57,8 @@ public class LoginService {
 
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + email;
         RedisUtil.set(verificationCodeKey, code, VERIFICATION_EXPIRE_TIME); // 10 分钟有效
-        if (!email.contains("tutorheroes.com")) {
+        log.info(code);
+        if (!email.contains("tutorhero.top")) {
             _asyncSendEmailVerificationCode(email, code);
         }
 
@@ -164,6 +161,6 @@ public class LoginService {
         emailDTO.setEmailTo(emailTo);
         emailDTO.setSubject("验证码");
         emailDTO.setContent(code);
-        emailFeignClient.sendSingleEmail(emailDTO);
+        emailFeignClient.sendVerificationCode(emailDTO);
     }
 }

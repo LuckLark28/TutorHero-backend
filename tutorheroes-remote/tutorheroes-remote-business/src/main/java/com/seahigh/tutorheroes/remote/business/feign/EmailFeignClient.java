@@ -18,4 +18,14 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 public interface EmailFeignClient {
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/single-email")
     String sendSingleEmail(@Valid @RequestBody EmailDTO emailDTO);
+
+    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/single-email")
+    String sendVerificationCode(@Valid @RequestBody EmailDTO emailDTO);
+
+    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/order-delivered-email")
+    String sendOrderDeliveredEmail(@RequestBody EmailDTO emailDTO);
+
+    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/order-paid-email")
+    String sendOrderPaidEmail(@RequestBody EmailDTO emailDTO);
+
 }

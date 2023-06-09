@@ -2,7 +2,6 @@ package com.seahigh.tutorheroes.remote.business.DTO;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
 /**
@@ -23,5 +22,4 @@ public class EmailDTO {
     private String content;
 
     private Boolean openTrace = false;
-
 }

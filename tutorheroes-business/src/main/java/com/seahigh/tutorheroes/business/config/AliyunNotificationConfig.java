@@ -27,7 +27,7 @@ public class AliyunNotificationConfig {
 
     private Integer addressType = 1;
 
-    private String fromAlias = "TutorHeroes";
+    private String fromAlias = "TutorHero";
 
     private Boolean replyToAddress = false;
 

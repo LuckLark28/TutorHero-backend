@@ -1,29 +1,12 @@
 package com.seahigh.tutorheroes.remote.user.VO;
 
+import com.seahigh.tutorheroes.common.vo.BaseVO;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
-public class UserDetailVO {
-    /**
-     * 创建时间戳
-     */
-    private Long timeCreated;
-
-    /**
-     * 更新时间戳
-     */
-    private Long timeUpdated;
-
-    /**
-     * 删除时间戳
-     */
-    private Long timeDeleted;
-
-    /**
-     * user id
-     */
-    private Long id;
-
+public class UserDetailVO extends BaseVO {
     /**
      * 邮箱
      */
@@ -83,7 +66,7 @@ public class UserDetailVO {
     /**
      * 邀请人 uuid
      */
-    private String inviterUuid;
+    private String inviterId;
 
     /**
      * 是不是 tutor

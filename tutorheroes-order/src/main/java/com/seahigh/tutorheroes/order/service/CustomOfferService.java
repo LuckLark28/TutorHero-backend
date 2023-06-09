@@ -78,6 +78,9 @@ public class CustomOfferService {
 
     public CustomOfferVO getCustomerOffer(Long customOfferId) {
         CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(customOfferId);
+        if (customOffer == null) {
+            return null;
+        }
         CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);
         customOfferVO.setBusinessType(BusinessTypeConstant.getNameByValue(customOffer.getBusinessType()));
         customOfferVO.setStatus(Objects.requireNonNull(CustomOfferStatusEnum.getByValue(customOffer.getStatus())).getName());
