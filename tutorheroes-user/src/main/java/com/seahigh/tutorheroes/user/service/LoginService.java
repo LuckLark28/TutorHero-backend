@@ -7,6 +7,7 @@ import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.EnglishNameGenerator;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.DTO.SmsDTO;
 import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.business.feign.SMSFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -60,7 +61,6 @@ public class LoginService {
 
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + email;
         RedisUtil.set(verificationCodeKey, code, VERIFICATION_EXPIRE_TIME); // 10 分钟有效
-        log.info("验证码：{}", code);
         if (!email.contains("tutorheroes.com")) {
             _asyncSendEmailVerificationCode(email, code);
         }
@@ -80,7 +80,7 @@ public class LoginService {
 
         _asyncSendPhoneVerificationCode(phone, code);
 
-        return ServerResponseEntity.success(code);
+        return ServerResponseEntity.success("验证码发送成功");
     }
 
     @Transactional
@@ -151,8 +151,11 @@ public class LoginService {
     }
 
     private void _asyncSendPhoneVerificationCode(String phoneNumber, String code) {
-
-        //TODO
+        log.info("发送手机验证码：{}", code);
+        SmsDTO smsDTO = new SmsDTO();
+        smsDTO.setPhoneNumber(phoneNumber);
+        smsDTO.setCode(code);
+        smsFeignClient.sendVerificationCode(smsDTO);
     }
 
     private void _asyncSendEmailVerificationCode(String emailTo, String code) {

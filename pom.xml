@@ -66,6 +66,7 @@
         <wxpay.version>0.2.8</wxpay.version>
         <ip2region.version>2.7.0</ip2region.version>
         <aliyun-email.version>1.0.6</aliyun-email.version>
+        <aliyun-sms.version>2.0.23</aliyun-sms.version>
     </properties>
 
     <dependencyManagement>
@@ -265,6 +266,12 @@
                 <groupId>com.aliyun</groupId>
                 <artifactId>alibabacloud-dm20151123</artifactId>
                 <version>${aliyun-email.version}</version>
+            </dependency>
+            <!--    阿里云短信服务        -->
+            <dependency>
+                <groupId>com.aliyun</groupId>
+                <artifactId>alibabacloud-dysmsapi20170525</artifactId>
+                <version>${aliyun-sms.version}</version>
             </dependency>
 
         </dependencies>
