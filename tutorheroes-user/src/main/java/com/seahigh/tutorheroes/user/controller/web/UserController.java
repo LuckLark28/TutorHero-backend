@@ -69,6 +69,14 @@ public class UserController {
         return userService.updateEmail(authenticationDTO.getEmail(), authenticationDTO.getVerificationCode());
     }
 
+    @PutMapping("/phone")
+    public ServerResponseEntity<String> updatePhone(@RequestBody AuthenticationDTO authenticationDTO) {
+        if (authenticationDTO.getPhone() == null) {
+            return ServerResponseEntity.showFailMsg("手机号不能为空");
+        }
+        return userService.updatePhone(authenticationDTO.getPhone(), authenticationDTO.getVerificationCode());
+    }
+
     @GetMapping("/notification-setting")
     public ServerResponseEntity<NotificationSettingVO> getNotificationSetting() {
         return userService.getNotificationSetting(AuthUserContext.get().getId());

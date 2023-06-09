@@ -59,6 +59,9 @@ public class RongCloudService {
         if (userChat == null) {
             UserChat toSave = new UserChat();
             toSave.setId(userId);
+            toSave.setLastLoginIp(remoteAddr);
+            toSave.setLastLoginTime(TimeUtils.now());
+            toSave.setTimezoneOffset(timeZoneOffset);
             userChatAccess.create(toSave);
         } else {
             userChatAccess.updateLastLoginTime(userId, TimeUtils.now(), remoteAddr, timeZoneOffset);

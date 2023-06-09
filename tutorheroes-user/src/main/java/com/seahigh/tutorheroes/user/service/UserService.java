@@ -131,10 +131,38 @@ public class UserService {
             return ServerResponseEntity.showFailMsg("验证码不正确");
         }
 
+        if (userAccess.retrieveUserByEmail(email) != null) {
+            return ServerResponseEntity.showFailMsg("该邮箱已被注册");
+        }
+
         User user = new User();
         user.setId(AuthUserContext.get().getId());
         user.setEmail(email);
         userAccess.updateUserById(user);
+
+        // 成功后让验证码失效
+        RedisUtil.del(verificationCodeKey);
+        return ServerResponseEntity.success("修改成功");
+    }
+
+    public ServerResponseEntity<String> updatePhone(String phone, String verificationCode) {
+        String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + phone;
+        String code = RedisUtil.get(verificationCodeKey);
+        if (!Objects.equals(verificationCode, code)) {
+            return ServerResponseEntity.showFailMsg("验证码不正确");
+        }
+
+        if (userAccess.retrieveUserByPhone(phone) != null) {
+            return ServerResponseEntity.showFailMsg("该手机号已被注册");
+        }
+
+        User user = new User();
+        user.setId(AuthUserContext.get().getId());
+        user.setPhone(phone);
+        userAccess.updateUserById(user);
+
+        // 成功后让验证码失效
+        RedisUtil.del(verificationCodeKey);
         return ServerResponseEntity.success("修改成功");
     }
 
