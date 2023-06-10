@@ -55,20 +55,17 @@ public class TutorEducationService {
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUniversityAndDegree(tutorEducationDTO.getTutorId(), tutorEducationDTO.getUniversityId(), tutorEducationDTO.getDegree());
         if (tutorEducations.size() > 0) {
             String failMessage = StrUtil.format("已经存在{}-{}的学历", tutorEducationDTO.getMajor(), TutorDegreeEnum.getNameByValue(tutorEducationDTO.getDegree()));
-            log.info(failMessage);
             return ServerResponseEntity.showFailMsg(failMessage);
         }
 
         TutorEducation tutorEducation = tutorEducationAccess.insert(tmpTutorEducation);
-        TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
         // 请求 university 数据
         log.info("请求 university 数据, universityId: {}", tutorEducation.getUniversityId());
         UniversityBasicInfoVO universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
         log.info("获得 university 返回: {}", universityBasicInfo.toString());
-        tutorEducationVO.setUniversityBasicInfo(universityBasicInfo);
 
+        TutorEducationVO tutorEducationVO = tutorBeanUtils.mapModelToTutorEducationVO(tutorEducation, universityBasicInfo);
         return ServerResponseEntity.success(tutorEducationVO);
-
     }
 
     public ServerResponseEntity<String> deleteTutorEducation(Long tutorEducationId) {
@@ -80,40 +77,43 @@ public class TutorEducationService {
         return ServerResponseEntity.success("删除成功");
     }
 
-    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducationByTutorId(Long tutorId) {
+    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducation(Long tutorId) {
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
         if (tutorEducations.size() == 0) {
             return ServerResponseEntity.success(Collections.emptyList());
         }
-        List<TutorEducationVO> res = tutorBeanUtils._mapTutorEducationToVO(tutorEducations);
+        List<TutorEducationVO> res = tutorBeanUtils._mapModelToTutorEducationVO(tutorEducations);
         return ServerResponseEntity.success(res);
     }
 
     public ServerResponseEntity<TutorEducationVO> getTutorHighestEducationByTutorId(Long tutorId) {
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
         if (tutorEducations.isEmpty()) {
-            return ServerResponseEntity.showFailMsg("没有学历信息");
+            return ServerResponseEntity.success();
         }
         List<TutorEducation> collect = tutorEducations.stream().filter(e -> e.getVerified() == 1).collect(Collectors.toList());
         TutorEducation tutorEducation;
         if (collect.size() == 0) {
+            // 如果没有已认证的学历，则返回最高学历
             tutorEducation = tutorEducations.stream().max(Comparator.comparing(TutorEducation::getDegree)).get();
         } else {
+            // 如果有已认证的学历，返回已认证的学历中最高的学历
             tutorEducation = collect.stream().max(Comparator.comparing(TutorEducation::getDegree)).get();
         }
         UniversityBasicInfoVO universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
-        TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(tutorEducation, TutorEducationVO.class);
-        tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(tutorEducation.getDegree()));
-        tutorEducationVO.setUniversityBasicInfo(universityBasicInfo);
+        TutorEducationVO tutorEducationVO = tutorBeanUtils.mapModelToTutorEducationVO(tutorEducation, universityBasicInfo);
         return ServerResponseEntity.success(tutorEducationVO);
     }
 
+    /**
+     * 获取所有没有审核的学历
+     */
     public ServerResponseEntity<List<TutorEducationVO>> getUnverifiedTutorEducation() {
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveUnverifiedTutorEducations();
         if (tutorEducations.size() == 0) {
             return ServerResponseEntity.success(Collections.emptyList());
         }
-        return ServerResponseEntity.success(tutorBeanUtils._mapTutorEducationToVO(tutorEducations));
+        return ServerResponseEntity.success(tutorBeanUtils._mapModelToTutorEducationVO(tutorEducations));
     }
 
     public ServerResponseEntity<String> verifyTutorEducation(Long tutorEducationId) {

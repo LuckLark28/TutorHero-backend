@@ -22,7 +22,7 @@ public class TutorStatisticsAccess {
         tutorStatisticsMapper.insert(tutorStatistics);
     }
 
-    public TutorStatistics getTutorStatistics(Long tutorId) {
+    public TutorStatistics retrieveTutorStatistics(Long tutorId) {
         return tutorStatisticsMapper.selectById(tutorId);
     }
 }

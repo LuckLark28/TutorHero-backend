@@ -6,11 +6,11 @@ import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorPublicStatisticsVO;
 import com.seahigh.tutorheroes.user.access.tutor.TutorStatisticsAccess;
+import com.seahigh.tutorheroes.user.constants.TutorLevelEnum;
 import com.seahigh.tutorheroes.user.model.tutor.TutorStatistics;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.text.NumberFormat;
 import java.util.List;
 
 /**
@@ -27,7 +27,7 @@ public class TutorStatisticsService {
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
 
     public ServerResponseEntity<TutorPublicStatisticsVO> getTutorStatistics(Long tutorId) {
-        TutorStatistics tutorStatistics = tutorStatisticsAccess.getTutorStatistics(tutorId);
+        TutorStatistics tutorStatistics = tutorStatisticsAccess.retrieveTutorStatistics(tutorId);
         if (tutorStatistics == null) {
             return ServerResponseEntity.showFailMsg("该用户不存在");
         }
@@ -35,13 +35,11 @@ public class TutorStatisticsService {
         // 订单交付率
         TutorPublicStatisticsVO tutorPublicStatisticsVO = new TutorPublicStatisticsVO();
         tutorPublicStatisticsVO.setId(String.valueOf(tutorId));
-        tutorPublicStatisticsVO.setLevel(tutorStatistics.getLevel());
+        tutorPublicStatisticsVO.setLevel(TutorLevelEnum.getLevelByValue(tutorStatistics.getLevel()));
         long totalOrderCount = tutorStatistics.getDeliverOnTimeCount() + tutorStatistics.getDeliverDelayCount();
         tutorPublicStatisticsVO.setRateCount(totalOrderCount);
-        if (totalOrderCount == 0) {
-            tutorPublicStatisticsVO.setDeliverOnTimeRate("暂无数据");
-        } else {
-            tutorPublicStatisticsVO.setDeliverOnTimeRate(NumberUtil.formatPercent((float)tutorStatistics.getDeliverOnTimeCount() / totalOrderCount, 0));
+        if (totalOrderCount > 0) {
+            tutorPublicStatisticsVO.setDeliverOnTimeRate((int) (tutorStatistics.getDeliverOnTimeCount() * 100 / totalOrderCount));
         }
 
         // 评分
@@ -55,9 +53,11 @@ public class TutorStatisticsService {
             totalRateScore += serviceRateVO.getTotalRateScore();
             totalRateCount += serviceRateVO.getTotalRateCount();
         }
-        ;
-        tutorPublicStatisticsVO.setAverageRate(String.format("%.1f", (float)totalRateScore / totalRateCount));
         tutorPublicStatisticsVO.setRateCount(totalRateCount);
+        if (totalRateCount == 0) {
+            return ServerResponseEntity.success(tutorPublicStatisticsVO);
+        }
+        tutorPublicStatisticsVO.setAverageRate(String.format("%.1f", (float)totalRateScore / totalRateCount));
 
         return ServerResponseEntity.success(tutorPublicStatisticsVO);
     }

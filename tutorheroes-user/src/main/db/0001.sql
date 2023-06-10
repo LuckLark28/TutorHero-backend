@@ -22,8 +22,6 @@ create table user (
     source_from varchar(32) not null default '' comment '来源',
     inviter_uuid varchar(32) not null default '' comment '邀请人uuid',
 
-    country varchar(32) not null default '' comment '国家',
-
     is_tutor tinyint unsigned not null default 0 comment '是否是导师 0 否 1 是',
 
     status tinyint unsigned not null default 1 comment '用户状态',

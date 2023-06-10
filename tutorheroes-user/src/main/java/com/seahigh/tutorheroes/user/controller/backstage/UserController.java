@@ -24,7 +24,7 @@ public class UserController {
 
     @GetMapping("/user-page")
     public ServerResponseEntity<PageVO<UserDetailVO>> getUserPage(@Valid PageDTO pageDTO, UserQueryDTO userQueryDTO) {
-        return ServerResponseEntity.success(userService.page(pageDTO, userQueryDTO));
+        return ServerResponseEntity.success(userService.getUserPage(pageDTO, userQueryDTO));
     }
 
     @PostMapping("/freeze")

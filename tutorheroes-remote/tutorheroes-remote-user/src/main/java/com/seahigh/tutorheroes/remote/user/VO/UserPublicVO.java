@@ -27,11 +27,6 @@ public class UserPublicVO {
     private String avatar;
 
     /**
-     * 所在国家
-     */
-    private String country;
-
-    /**
      * 是否是 tutor
      */
     private Boolean isTutor;

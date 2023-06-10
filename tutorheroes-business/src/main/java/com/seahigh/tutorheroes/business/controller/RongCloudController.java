@@ -68,11 +68,6 @@ public class RongCloudController {
         return ServerResponseEntity.success(result);
     }
 
-    @GetMapping("/user-chat-info")
-    public ServerResponseEntity<UserChatVO> getUserChatInfo(@RequestParam Long userId) {
-        return rongCloudService.getUserChat(userId);
-    }
-
     @PutMapping("/last-login")
     public ServerResponseEntity<String> updateLastLoginTime(ServletRequest request, @RequestParam Integer timezoneOffset) {
         String remoteAddr = request.getRemoteAddr();
@@ -80,7 +75,7 @@ public class RongCloudController {
         return rongCloudService.updateLastLogin(AuthUserContext.get().getId(), remoteAddr, timezoneOffset);
     }
 
-    @GetMapping("/last-login")
+    @GetMapping("/ua/last-login")
     public ServerResponseEntity<UserChatVO> getLastLoginTime(@RequestParam Long userId) {
         return rongCloudService.getLastLogin(userId);
     }

@@ -34,7 +34,7 @@ public class ServiceGoodsBasicInfoVO {
 
     private Long rateCount;
 
-    private Float averageRate;
+    private String averageRate;
 
     private String price;
 

@@ -72,19 +72,16 @@ public class UserService {
         return ServerResponseEntity.success(BeanUtil.copyToList(users, UserPublicVO.class));
     }
 
-    public PageVO<UserDetailVO> page(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
-        PageVO<UserDetailVO> pageVO = new PageVO<>();
+    public PageVO<UserDetailVO> getUserPage(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
         Page<User> userPages = userAccess.retrieveUserPage(pageDTO, userQueryDTO);
+        PageVO<UserDetailVO> pageVO = new PageVO<>();
         List<User> records = userPages.getRecords();
         BeanUtil.copyProperties(userPages, pageVO);
         pageVO.setList(BeanUtil.copyToList(records, UserDetailVO.class));
-
         return pageVO;
-
     }
 
     public ServerResponseEntity<String> freezeUser(Long userId) {
-        // TODO - 只有平台管理员才能冻结用户, 且不能冻结自己，平台管理员要注意权限
         if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType())) {
             return ServerResponseEntity.showFailMsg("无权限");
         }
@@ -99,24 +96,29 @@ public class UserService {
     }
 
     public ServerResponseEntity<String> unfreezeUser(Long userId) {
-        // TODO - 只有平台管理员才能冻结用户, 且不能冻结自己，平台管理员要注意权限
         if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType())) {
             return ServerResponseEntity.showFailMsg("无权限");
         }
+
         User user = new User();
         user.setId(userId);
         user.setStatus(AuthAccountStatusEnum.NORMAL.value());
 
         userAccess.updateUserById(user);
-
         return ServerResponseEntity.success("解冻成功");
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void userWriteOff(Long userId, String leaveReasonSelect, String leaveReason) {
         if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType()) && !Objects.equals(userId, AuthUserContext.get().getId())) {
-            throw new TutorHeroesException("无权限删除用户");
+            throw new TutorHeroesException("无权限注销用户");
         }
+
+        User savedUser = userAccess.retrieveUserById(userId);
+        if (savedUser.getIsTutor()) {
+            throw new TutorHeroesException("该用户是 TutorHero，不能注销噢～");
+        }
+
         User user = new User();
         user.setId(userId);
         user.setTimeDeleted(TimeUtils.now());

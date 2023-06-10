@@ -38,8 +38,4 @@ public class Tutor extends BaseModel {
      */
     private Integer level;
 
-    /**
-     * Tutor 状态 1:完成个人profile的填写, 2: 完成自己学历背景, 3: 注册成功, 0:禁用
-     */
-    private Integer status;
 }

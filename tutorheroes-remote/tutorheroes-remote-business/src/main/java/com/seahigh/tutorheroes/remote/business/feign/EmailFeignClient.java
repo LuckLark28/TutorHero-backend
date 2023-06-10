@@ -19,7 +19,7 @@ public interface EmailFeignClient {
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/single-email")
     String sendSingleEmail(@Valid @RequestBody EmailDTO emailDTO);
 
-    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/single-email")
+    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/verification-code")
     String sendVerificationCode(@Valid @RequestBody EmailDTO emailDTO);
 
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/order-delivered-email")

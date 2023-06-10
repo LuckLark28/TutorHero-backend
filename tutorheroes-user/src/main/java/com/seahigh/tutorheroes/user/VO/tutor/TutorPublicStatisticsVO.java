@@ -29,10 +29,10 @@ public class TutorPublicStatisticsVO {
     /**
      * 按时交付率
      */
-    private String deliverOnTimeRate;
+    private Integer deliverOnTimeRate;
 
     /**
      * tutor 等级
      */
-    private Integer level;
+    private String level;
 }

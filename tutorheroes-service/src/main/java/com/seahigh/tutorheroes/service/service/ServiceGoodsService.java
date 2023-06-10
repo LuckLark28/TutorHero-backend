@@ -210,7 +210,7 @@ public class ServiceGoodsService {
         if (serviceGoods == null) {
             return ServerResponseEntity.showFailMsg("服务商品不存在");
         }
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVO = _mapServiceGoodsToServiceGoodsBasicInfoVO(Collections.singletonList(serviceGoods), false, false);
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVO = _mapServiceGoodsToServiceGoodsBasicInfoVO(Collections.singletonList(serviceGoods), false, false, false);
         return ServerResponseEntity.success(serviceGoodsBasicInfoVO.get(0));
     }
 
@@ -219,7 +219,7 @@ public class ServiceGoodsService {
         if (serviceGoodsList.size() == 0) {
             return Collections.emptyList();
         }
-        return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, false, false);
+        return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, false, false, false);
     }
 
     public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
@@ -245,7 +245,7 @@ public class ServiceGoodsService {
         if (serviceGoods.size() == 0) {
             return ServerResponseEntity.success(Collections.emptyList());
         }
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods);
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, true, false, true);
         return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
     }
 
@@ -261,14 +261,15 @@ public class ServiceGoodsService {
         Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, serviceGoodsQueryDTO);
         log.info("查询首页推荐商品，查询结果：{}", serviceGoodsPage.getRecords());
         List<ServiceGoods> records = serviceGoodsPage.getRecords();
-        return ServerResponseEntity.success(_mapServiceGoodsToServiceGoodsBasicInfoVO(records, true, true));
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(records, true, true, true);
+        return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
     }
 
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByCourseCategoryAndBusinessType(Long courseCategoryId, String businessType) {
         List<CourseCategoryVO> courseCategoryVOS = courseCategoryFeignClient.getCourseCategoriesByParentId(courseCategoryId);
         List<Long> courseCategoryIds = courseCategoryVOS.stream().map(CourseCategoryVO::getId).collect(Collectors.toList());
         List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByCourseCategoryIds(courseCategoryIds, BusinessTypeConstant.getValueByName(businessType));
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, false, true);
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, false, true, true);
         return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
     }
 
@@ -424,7 +425,10 @@ public class ServiceGoodsService {
     }
 
 
-    private List<ServiceGoodsBasicInfoVO> _mapServiceGoodsToServiceGoodsBasicInfoVO(List<ServiceGoods> serviceGoods, boolean includingCourseCategory, boolean includingTutor) {
+    private List<ServiceGoodsBasicInfoVO> _mapServiceGoodsToServiceGoodsBasicInfoVO(List<ServiceGoods> serviceGoods, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
+        if (serviceGoods.isEmpty()) {
+            return Collections.emptyList();
+        }
         List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = new ArrayList<>();
 
         // 获得 basic package 的报价
@@ -436,20 +440,23 @@ public class ServiceGoodsService {
         Map<Long, String> courseCategoryMap = new HashMap<>();
         if (includingCourseCategory) {
             List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
-            if (!courseCategoryIds.isEmpty()) {
-                List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
-                courseCategoryMap = courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
-            }
+            List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
+            courseCategoryMap = courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
         }
 
         // 获得 tutor basicInfo
         Map<Long, TutorBasicInfoVO> tutorBasicInfoMap = new HashMap<>();
         if (includingTutor) {
             List<Long> tutorIds = serviceGoods.stream().map(ServiceGoods::getTutorId).collect(Collectors.toList());
-            if (!tutorIds.isEmpty()) {
-                List<TutorBasicInfoVO> tutorBasicInfos = tutorFeignClient.getTutorBasicInfosById(tutorIds);
-                tutorBasicInfoMap = tutorBasicInfos.stream().collect(Collectors.toMap(e -> Long.parseLong(e.getId()), Function.identity()));
-            }
+            List<TutorBasicInfoVO> tutorBasicInfos = tutorFeignClient.getTutorBasicInfosById(tutorIds);
+            tutorBasicInfoMap = tutorBasicInfos.stream().collect(Collectors.toMap(e -> Long.parseLong(e.getId()), Function.identity()));
+        }
+
+        // 获得 rate
+        Map<Long, ServiceRateStatistics> rateMap = new HashMap<>();
+        if (includingRate) {
+            List<ServiceRateStatistics> rates = serviceRateStatisticsAccess.retrieveServiceRateStatisticsByServiceGoodsIds(serviceGoodsIds);
+            rateMap = rates.stream().collect(Collectors.toMap(ServiceRateStatistics::getId, Function.identity()));
         }
 
         for (ServiceGoods serviceGood : serviceGoods) {
@@ -463,14 +470,18 @@ public class ServiceGoodsService {
             if (includingTutor) {
                 serviceGoodsBasicInfoVO.setTutorBasicInfo(tutorBasicInfoMap.get(serviceGood.getTutorId()));
             }
+            if (includingRate) {
+                ServiceRateStatistics serviceRateStatistics = rateMap.get(serviceGood.getId());
+                long totalRate = serviceRateStatistics.getFiveStarCount() * 5 + serviceRateStatistics.getFourStarCount() * 4
+                        + serviceRateStatistics.getThreeStarCount() * 3 + serviceRateStatistics.getTwoStarCount() * 2
+                        + serviceRateStatistics.getOneStarCount();
+                serviceGoodsBasicInfoVO.setRateCount(serviceRateStatistics.getTotalRateCount());
+                serviceGoodsBasicInfoVO.setAverageRate(String.format("%.1f", (float) totalRate / serviceRateStatistics.getTotalRateCount()));
+            }
             serviceGoodsBasicInfoVOS.add(serviceGoodsBasicInfoVO);
         }
 
         return serviceGoodsBasicInfoVOS;
-    }
-
-    private List<ServiceGoodsBasicInfoVO> _mapServiceGoodsToServiceGoodsBasicInfoVO(List<ServiceGoods> serviceGoods) {
-        return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, true, false);
     }
 
     // endregion

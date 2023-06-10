@@ -25,6 +25,10 @@ public class ServiceRateStatisticsAccess {
         return serviceRateStatisticsMapper.selectById(serviceGoodsId);
     }
 
+    public List<ServiceRateStatistics> retrieveServiceRateStatisticsByServiceGoodsIds(List<Long> serviceGoodsIds) {
+        return serviceRateStatisticsMapper.selectBatchIds(serviceGoodsIds);
+    }
+
     public Boolean updateServiceRateStatistics(ServiceRateStatistics serviceRateStatistics) {
         return serviceRateStatisticsMapper.updateById(serviceRateStatistics) > 0;
     }

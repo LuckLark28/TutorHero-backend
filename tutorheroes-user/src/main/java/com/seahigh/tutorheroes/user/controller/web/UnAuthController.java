@@ -12,7 +12,6 @@ import com.seahigh.tutorheroes.user.service.tutor.TutorEducationService;
 import com.seahigh.tutorheroes.user.service.tutor.TutorService;
 import com.seahigh.tutorheroes.user.service.UserService;
 import com.seahigh.tutorheroes.user.service.tutor.TutorStatisticsService;
-import com.seahigh.tutorheroes.user.utils.Util;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -61,14 +60,14 @@ public class UnAuthController {
     /*
      *  ============================= Tutor ============================
      */
-    @GetMapping("/tutor")
+    @GetMapping("/tutor/profile")
     public ServerResponseEntity<TutorVO> getTutorProfile(@RequestParam(required = false) Long tutorId) {
-        return tutorService.getTutorProfile(Util._userId(tutorId));
+        return tutorService.getTutorProfile(tutorId);
     }
 
     @GetMapping("/tutor/tutor-education-by-user")
     public ServerResponseEntity<List<TutorEducationVO>> getEducation(@RequestParam Long tutorId) {
-        return tutorEducationService.getTutorEducationByTutorId(tutorId);
+        return tutorEducationService.getTutorEducation(tutorId);
     }
 
     @GetMapping("/tutor/tutor-highest-education")
@@ -78,7 +77,7 @@ public class UnAuthController {
 
     @GetMapping("/tutor/abilities")
     public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities(@RequestParam Long tutorId) {
-        return tutorService.getCourseCategoryByTutorId(tutorId);
+        return tutorService.getCourseCategory(tutorId);
     }
 
     @GetMapping("/tutor/statistics")

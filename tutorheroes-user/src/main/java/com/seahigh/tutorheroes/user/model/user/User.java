@@ -54,12 +54,6 @@ public class User extends BaseModel {
     private String name;
 
     /**
-     * 所在国家
-     */
-    private String country;
-
-
-    /**
      * 邀请码
      */
     private String inviteCode;

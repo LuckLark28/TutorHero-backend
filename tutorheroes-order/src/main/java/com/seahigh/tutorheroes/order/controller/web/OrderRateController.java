@@ -22,7 +22,7 @@ public class OrderRateController {
     @Resource
     private OrderRateService orderRateService;
 
-    @GetMapping("/page")
+    @GetMapping("/ua/page")
     public ServerResponseEntity<PageVO<OrderRateVO>> getOrderRatePage(@RequestParam Long serviceGoodsId,
                                                                       @RequestParam Integer page,
                                                                       @RequestParam Integer size) {
