@@ -44,7 +44,7 @@ public class BidController {
         }
     }
 
-    @PutMapping
+    @PutMapping("/accept")
     public ServerResponseEntity<String> acceptBid(@RequestParam Long bidId) {
         Long demandId = bidService.getBidById(bidId).getDemandId();
         Demand demand = bidService.getDemandById(demandId);

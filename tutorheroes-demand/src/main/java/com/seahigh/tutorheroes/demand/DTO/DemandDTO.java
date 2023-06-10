@@ -30,7 +30,6 @@ public class DemandDTO {
     /**
      * 相关附件的URL，最多5个，用逗号分隔
      */
-    @NotNull(message = "fileUrl不能为空")
     private List<String> fileUrl;
 
     /**
@@ -42,7 +41,6 @@ public class DemandDTO {
     /**
      * 课程编号
      */
-    @NotNull(message = "courseCode不能为空")
     private String courseCode;
 
     /**

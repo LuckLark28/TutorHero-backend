@@ -1,7 +1,7 @@
 create database if not exists `tutorheroes_demand` default charset utf8mb4 collate utf8mb4_unicode_ci;
 
 CREATE TABLE `demand` (
-  `id` bigint NOT NULL COMMENT '自增id',
+  `id` bigint unsigned NOT NULL COMMENT '自增id',
   `user_id` bigint unsigned NOT NULL COMMENT '发起需求的用户',
   `type` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '1.留学申请 2.课程辅导 3.作业辅导 4.考前复习 5.其他付费咨询',
   `course_category_id` bigint unsigned NOT NULL DEFAULT '1' COMMENT '专业方向 -> University 服务里面的 CourseCategory 字段',
@@ -17,7 +17,7 @@ CREATE TABLE `demand` (
   `time_updated` bigint unsigned NOT NULL DEFAULT '0' COMMENT '更新时间',
   `time_deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci COMMENT='学业需求表'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci COMMENT='学业需求表';
 
 CREATE TABLE `bid` (
   `id` bigint unsigned NOT NULL COMMENT '主键id',
@@ -30,4 +30,4 @@ CREATE TABLE `bid` (
   `time_updated` bigint unsigned NOT NULL DEFAULT '0' COMMENT '更新时间',
   `time_deleted` bigint unsigned NOT NULL DEFAULT '0' COMMENT '删除时间',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci COMMENT='投标表'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci COMMENT='投标表';
