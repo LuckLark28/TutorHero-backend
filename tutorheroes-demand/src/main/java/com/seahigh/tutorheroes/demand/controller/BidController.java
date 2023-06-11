@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.demand.controller;
 import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.demand.DTO.BidDTO;
+import com.seahigh.tutorheroes.demand.VO.BidVO;
 import com.seahigh.tutorheroes.demand.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.demand.model.Bid;
 import com.seahigh.tutorheroes.demand.model.Demand;
@@ -61,4 +62,10 @@ public class BidController {
         }
     }
 
+    @GetMapping
+    public ServerResponseEntity<BidVO> getBidById(@RequestParam Long bidId) {
+        BidVO bid = bidService.getBid(bidId);
+        if (bid == null) return ServerResponseEntity.showFailMsg("当前bid不存在");
+        return ServerResponseEntity.success(bid);
+    }
 }

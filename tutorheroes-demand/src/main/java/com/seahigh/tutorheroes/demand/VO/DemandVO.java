@@ -18,7 +18,7 @@ import java.util.List;
 public class DemandVO extends BaseVO {
 
     /**
-     * 需求的发布者
+     * 需求的发布者 // TODO 到时候变成userBasicInfoVO
      */
     private Long userId;
 
