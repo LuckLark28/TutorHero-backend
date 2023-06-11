@@ -57,7 +57,6 @@ public class LoginService {
 
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + email;
         RedisUtil.set(verificationCodeKey, code, VERIFICATION_EXPIRE_TIME); // 10 分钟有效
-        log.info(code);
         if (!email.contains("tutorhero.top")) {
             _asyncSendEmailVerificationCode(email, code);
         }
@@ -121,7 +120,7 @@ public class LoginService {
     }
 
     public User _createNewUser(User newUser) {
-        newUser.setNickname(EnglishNameGenerator.generate());
+        newUser.setNickname(String.format("TutorHero_%s", EnglishNameGenerator.generate()));
         User user = userAccess.createUser(newUser);
         notificationSettingAccess.insertNotificationSetting(user.getId());
         return user;

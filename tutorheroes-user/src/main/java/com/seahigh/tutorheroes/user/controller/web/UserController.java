@@ -37,6 +37,11 @@ public class UserController {
         return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserDetailVO.class));
     }
 
+    @GetMapping("/email")
+    public ServerResponseEntity<String> getEmail() {
+        return ServerResponseEntity.success(userService.getEmail(AuthUserContext.get().getId()));
+    }
+
     @GetMapping("/account-security-setting")
     public ServerResponseEntity<Map<String, Boolean>> getUserAccountSecuritySetting() {
         User user = userService.getUserByUserId(AuthUserContext.get().getId());

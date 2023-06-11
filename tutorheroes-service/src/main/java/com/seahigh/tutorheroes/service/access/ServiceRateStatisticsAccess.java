@@ -39,9 +39,8 @@ public class ServiceRateStatisticsAccess {
         return serviceRateStatisticsMapper.selectList(queryWrapper);
     }
 
-    public void createNew(Long id) {
-        ServiceRateStatistics serviceRateStatistics = new ServiceRateStatistics();
-        serviceRateStatistics.setId(id);
+    public void createNew(ServiceRateStatistics serviceRateStatistics) {
+
         serviceRateStatisticsMapper.insert(serviceRateStatistics);
     }
 }

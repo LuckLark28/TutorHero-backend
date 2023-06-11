@@ -14,6 +14,7 @@ import com.seahigh.tutorheroes.user.access.tutor.TutorAccess;
 import com.seahigh.tutorheroes.user.access.tutor.TutorEducationAccess;
 import com.seahigh.tutorheroes.user.access.tutor.TutorStatisticsAccess;
 import com.seahigh.tutorheroes.user.access.user.UserAccess;
+import com.seahigh.tutorheroes.user.constants.GenderEnum;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
@@ -82,7 +83,7 @@ public class TutorService {
      * @param tutorDTO, 传参没有 name, name 会在第二步中拿到
      */
     @Transactional
-    public ServerResponseEntity<TutorVO> saveProfile(TutorDTO tutorDTO) {
+    public ServerResponseEntity<String> saveProfile(TutorDTO tutorDTO) {
         Tutor tutor = new Tutor();
         tutor.setBiography(tutorDTO.getBiography());
         tutor.setLanguages(String.join(",", tutorDTO.getLanguages()));
@@ -98,14 +99,14 @@ public class TutorService {
         user.setId(AuthUserContext.get().getId());
         userAccess.updateUserById(user);
 
-        return ServerResponseEntity.success(BeanUtil.copyProperties(tutor, TutorVO.class));
+        return ServerResponseEntity.success("OK");
     }
 
     /**
      * 成为导师第二步，完善个人的学历背景
      */
     @Transactional
-    public ServerResponseEntity<TutorVO> saveTutorNameAndAbilities(TutorDTO tutorDTO) {
+    public ServerResponseEntity<String> saveTutorNameAndAbilities(TutorDTO tutorDTO) {
         Long tutorId = AuthUserContext.get().getId();
         Tutor tutor = new Tutor();
         tutor.setId(tutorId);
@@ -125,7 +126,7 @@ public class TutorService {
             tutorAbilityMapAccess.insertAbilityById(tutorId, toAddTutorAbilityMapIds);
         }
 
-        return ServerResponseEntity.success(BeanUtil.copyProperties(tutor, TutorVO.class));
+        return ServerResponseEntity.success("OK");
     }
 
     /**
@@ -135,6 +136,9 @@ public class TutorService {
     public ServerResponseEntity<String> becomeTutorFinish() {
         Long userId = AuthUserContext.get().getId();
         User user = userAccess.retrieveUserById(userId);
+        if (user.getIsTutor()) {
+            return ServerResponseEntity.success("OK");
+        }
         Tutor tutor = tutorAccess.retrieveTutorById(userId);
 
         if (StrUtil.isBlank(user.getNickname()) || StrUtil.isBlank(tutor.getBiography()) || StrUtil.isBlank(tutor.getName()) || StrUtil.isBlank(tutor.getLanguages())) {

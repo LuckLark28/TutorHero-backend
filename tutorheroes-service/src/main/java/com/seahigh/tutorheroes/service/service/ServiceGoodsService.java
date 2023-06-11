@@ -77,8 +77,10 @@ public class ServiceGoodsService {
      */
     @Transactional
     public ServerResponseEntity<String> saveNewServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
+        log.info("新增服务商品: {}", serviceGoodsDTO);
         // 1. 新建服务商品的基本信息
         ServiceGoods serviceGoods = _mapDTOToServiceGoods(serviceGoodsDTO);
+        log.info("新增服务商品的基本信息: {}", serviceGoods);
         serviceGoodsAccess.insert(serviceGoods);
 
         // 2. 新建 price package
@@ -93,7 +95,10 @@ public class ServiceGoodsService {
         });
 
         // 3. 新建商品的数据统计
-        serviceRateStatisticsAccess.createNew(serviceGoods.getId());
+        ServiceRateStatistics serviceRateStatistics = new ServiceRateStatistics();
+        serviceRateStatistics.setId(serviceGoods.getId());
+        serviceRateStatistics.setTutorId(AuthUserContext.get().getId());
+        serviceRateStatisticsAccess.createNew(serviceRateStatistics);
         return ServerResponseEntity.success(serviceGoods.getId().toString());
     }
 

@@ -6,6 +6,7 @@ import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
+import com.seahigh.tutorheroes.user.constants.GenderEnum;
 import com.seahigh.tutorheroes.user.constants.TutorDegreeEnum;
 import com.seahigh.tutorheroes.user.constants.TutorLevelEnum;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
@@ -60,12 +61,14 @@ public class TutorBeanUtils {
         tutorVO.setAvatar(user.getAvatar());
         tutorVO.setLevel(TutorLevelEnum.getLevelByValue(tutor.getLevel()));
         tutorVO.setLanguages(tutor.getLanguages().split(","));
+        tutorVO.setGender(GenderEnum.getByValue(user.getGender()).getName());
         return tutorVO;
     }
 
     public TutorBasicInfoVO mapModelToTutorBasicInfoVO(User user, Tutor tutor) {
         TutorBasicInfoVO tutorBasicInfoVO = BeanUtil.copyProperties(user, TutorBasicInfoVO.class);
         tutorBasicInfoVO.setLevel(TutorLevelEnum.getLevelByValue(tutor.getLevel()));
+        tutorBasicInfoVO.setGender(GenderEnum.getByValue(user.getGender()).getName());
         return tutorBasicInfoVO;
     }
 

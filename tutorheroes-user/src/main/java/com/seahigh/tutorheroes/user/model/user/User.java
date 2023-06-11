@@ -42,6 +42,10 @@ public class User extends BaseModel {
      */
     private String nickname;
 
+    /**
+     * 性别
+     */
+    private Integer gender;
 
     /**
      * 头像
@@ -66,7 +70,7 @@ public class User extends BaseModel {
     /**
      * 邀请人 uuid
      */
-    private String inviterUuid;
+    private Long inviterId;
 
     /**
      * 是不是 tutor

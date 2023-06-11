@@ -33,7 +33,6 @@ public class OrderAccess {
 
     /**
      * 获取已经生成的，未超时订单
-     * @param customerId 客户 id
      * @param sourceId demandId 或者 offerId
      * @param type 订单来源类型 {@link OrderSourceType}
      */
@@ -61,8 +60,8 @@ public class OrderAccess {
         Order order = new Order();
         order.setId(orderId);
         order.setStatus(status);
-        if (OrderStatusEnum.IN_PROGRESS.getValue().equals(status)) {
-            order.setPayTime(TimeUtils.now());
+        if (OrderStatusEnum.WAIT_RATE.getValue().equals(status)) {
+            order.setTimeClosed(TimeUtils.now());
         }
         return orderMapper.updateById(order) == 1;
     }

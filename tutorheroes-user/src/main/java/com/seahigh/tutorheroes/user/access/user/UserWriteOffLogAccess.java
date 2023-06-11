@@ -15,7 +15,7 @@ public class UserWriteOffLogAccess {
 
     public void insertUserWriteOffLog(Long userId, String leaveReasonSelect, String leaveReason) {
         UserWriteOffLog userWriteOffLog = new UserWriteOffLog();
-        userWriteOffLog.setUserId(userId);
+        userWriteOffLog.setId(userId);
         userWriteOffLog.setLeaveReasonSelect(leaveReasonSelect);
         userWriteOffLog.setLeaveReason(leaveReason);
         userWriteOffLogMapper.insert(userWriteOffLog);

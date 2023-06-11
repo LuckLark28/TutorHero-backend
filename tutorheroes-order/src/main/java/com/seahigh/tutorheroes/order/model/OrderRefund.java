@@ -8,6 +8,9 @@ import com.seahigh.tutorheroes.common.database.model.BaseModel;
  * @description
  */
 public class OrderRefund extends BaseModel {
+    /*
+        id 就是 订单 id
+     */
 
     /**
      * 订单退款金额

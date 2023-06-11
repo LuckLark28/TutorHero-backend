@@ -51,12 +51,9 @@ public class UserService {
         return userAccess.retrieveUsersByIds(userIds);
     }
 
-    public User getUserByEmail(String email) {
-        return userAccess.retrieveUserByEmail(email);
-    }
-
-    public User getUserByPhone(String phone) {
-        return userAccess.retrieveUserByPhone(phone);
+    public String getEmail(Long id) {
+        User user = userAccess.retrieveUserById(id);
+        return user.getEmail();
     }
 
     public void updateUser(User user) {

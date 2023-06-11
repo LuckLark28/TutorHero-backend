@@ -24,11 +24,6 @@ public class Tutor extends BaseModel {
     private String biography;
 
     /**
-     * 能力编码, 由 16 进制编码组成
-     */
-    private String abilityCode;
-
-    /**
      * 可以使用语言, 中文，用逗号分割
      */
     private String languages;

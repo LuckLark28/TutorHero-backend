@@ -29,12 +29,12 @@ public class TutorController {
     private TutorEducationService tutorEducationService;
 
     @PostMapping("/save-profile")
-    public ServerResponseEntity<TutorVO> saveProfile(@Valid @RequestBody TutorDTO tutorDTO) {
+    public ServerResponseEntity<String> saveProfile(@Valid @RequestBody TutorDTO tutorDTO) {
         return tutorService.saveProfile(tutorDTO);
     }
 
     @PostMapping("/save-tutor-name-and-abilities")
-    public ServerResponseEntity<TutorVO> becomeTutorStepTwo(@RequestBody TutorDTO tutorDTO) {
+    public ServerResponseEntity<String> becomeTutorStepTwo(@RequestBody TutorDTO tutorDTO) {
         if (tutorDTO.getName() == null) {
             return ServerResponseEntity.showFailMsg("name 不能为空");
         }

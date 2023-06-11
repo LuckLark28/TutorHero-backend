@@ -48,11 +48,6 @@ public class OrderRate extends BaseModel {
     private String images;
 
     /**
-     * 回复评价的 id
-     */
-    private Long replyTo;
-
-    /**
      * 用户评论还是默认好评, 0: 默认好评, 1: 用户评论， 2: 用户追评
      */
     private Integer rateType;

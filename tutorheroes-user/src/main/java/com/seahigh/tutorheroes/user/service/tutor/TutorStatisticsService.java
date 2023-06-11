@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.user.service.tutor;
 
-import cn.hutool.core.util.NumberUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
@@ -36,7 +35,7 @@ public class TutorStatisticsService {
         TutorPublicStatisticsVO tutorPublicStatisticsVO = new TutorPublicStatisticsVO();
         tutorPublicStatisticsVO.setId(String.valueOf(tutorId));
         tutorPublicStatisticsVO.setLevel(TutorLevelEnum.getLevelByValue(tutorStatistics.getLevel()));
-        long totalOrderCount = tutorStatistics.getDeliverOnTimeCount() + tutorStatistics.getDeliverDelayCount();
+        int totalOrderCount = tutorStatistics.getDeliverOnTimeCount() + tutorStatistics.getDeliverDelayCount();
         tutorPublicStatisticsVO.setRateCount(totalOrderCount);
         if (totalOrderCount > 0) {
             tutorPublicStatisticsVO.setDeliverOnTimeRate((int) (tutorStatistics.getDeliverOnTimeCount() * 100 / totalOrderCount));
@@ -47,8 +46,8 @@ public class TutorStatisticsService {
         if (serviceStatisticsByTutorId == null || serviceStatisticsByTutorId.size() == 0) {
             return ServerResponseEntity.success(tutorPublicStatisticsVO);
         }
-        Long totalRateScore = 0L;
-        Long totalRateCount = 0L;
+        int totalRateScore = 0;
+        int totalRateCount = 0;
         for (ServiceRateVO serviceRateVO : serviceStatisticsByTutorId) {
             totalRateScore += serviceRateVO.getTotalRateScore();
             totalRateCount += serviceRateVO.getTotalRateCount();

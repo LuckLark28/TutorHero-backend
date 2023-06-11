@@ -22,37 +22,37 @@ public class TutorStatistics extends BaseModel {
     /**
      * 发起报价数
      */
-    private Long customOfferCount;
+    private Integer customOfferCount;
 
     /**
      * 接受报价数
      */
-    private Long offerAcceptedCount;
+    private Integer offerAcceptedCount;
 
     /**
      * 发起投标数
      */
-    private Long bidCount;
+    private Integer bidCount;
 
     /**
      * 接受投标数
      */
-    private Long bidAcceptedCount;
+    private Integer bidAcceptedCount;
 
     /**
      * 订单按时交付数
      */
-    private Long deliverOnTimeCount;
+    private Integer deliverOnTimeCount;
 
     /**
      * 订单延期交付数
      */
-    private Long deliverDelayCount;
+    private Integer deliverDelayCount;
 
     /**
      * 订单退单数
      */
-    private Long orderRefundCount;
+    private Integer orderRefundCount;
 
     /**
      * 累计收入

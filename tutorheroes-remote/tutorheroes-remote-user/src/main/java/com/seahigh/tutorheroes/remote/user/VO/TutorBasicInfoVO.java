@@ -16,6 +16,7 @@ public class TutorBasicInfoVO {
      */
     private String nickname;
     private String avatar;
+    private String gender;
 
     private String level;
 

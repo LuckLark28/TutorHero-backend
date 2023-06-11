@@ -20,6 +20,7 @@ public class TutorVO extends BaseVO {
      */
     private String nickname;
     private String avatar;
+    private String gender;
 
     /**
      * 这些字段由 tutor 表提供

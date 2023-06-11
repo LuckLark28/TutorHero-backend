@@ -69,13 +69,7 @@ public class Order extends BaseModel {
      * 服务费
      */
     private BigDecimal serviceFee;
-
-
-    /**
-     * 订单支付时间
-     */
-    private Long payTime;
-
+    
     /**
      * 订单完成时间
      */

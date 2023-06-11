@@ -13,8 +13,6 @@ import java.math.BigDecimal;
 public class ServicePricePackageDTO {
     private Long id;
 
-    private String name;
-
     private String detail;
 
     private Integer deliveryTime;

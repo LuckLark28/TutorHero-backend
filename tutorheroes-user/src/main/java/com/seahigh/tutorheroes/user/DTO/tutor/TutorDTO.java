@@ -23,6 +23,9 @@ public class TutorDTO {
     @NotNull(message = "avatar 不能为空")
     private String avatar;
 
+    @NotNull(message = "gender 不能为空")
+    private Integer gender;
+
     /**
      * CourseCategory 的 id
      */

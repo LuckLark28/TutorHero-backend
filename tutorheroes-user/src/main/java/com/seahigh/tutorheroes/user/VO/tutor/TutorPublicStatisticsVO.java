@@ -14,7 +14,7 @@ public class TutorPublicStatisticsVO {
     /**
      * 综合评论数
      */
-    private Long rateCount;
+    private Integer rateCount;
 
     /**
      * 综合评分
