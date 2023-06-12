@@ -61,6 +61,8 @@ public class LoginService {
             _asyncSendEmailVerificationCode(email, code);
         }
 
+        log.info("发送邮箱验证码：{}", code);
+
         return ServerResponseEntity.success("验证码发送成功");
     }
 
@@ -155,7 +157,6 @@ public class LoginService {
     }
 
     private void _asyncSendEmailVerificationCode(String emailTo, String code) {
-        log.info("发送邮箱验证码：{}", code);
         EmailDTO emailDTO = new EmailDTO();
         emailDTO.setEmailTo(emailTo);
         emailDTO.setSubject("验证码");

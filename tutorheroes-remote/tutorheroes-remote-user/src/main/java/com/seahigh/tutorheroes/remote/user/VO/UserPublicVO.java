@@ -27,6 +27,11 @@ public class UserPublicVO {
     private String avatar;
 
     /**
+     * 性别
+     */
+    private String gender;
+
+    /**
      * 是否是 tutor
      */
     private Boolean isTutor;

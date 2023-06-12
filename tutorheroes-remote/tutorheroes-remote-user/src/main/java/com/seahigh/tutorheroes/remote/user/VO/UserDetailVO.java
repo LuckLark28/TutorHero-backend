@@ -42,11 +42,15 @@ public class UserDetailVO extends BaseVO {
      */
     private String nickname;
 
-
     /**
      * 头像
      */
     private String avatar;
+
+    /**
+     * 性别
+     */
+    private String gender;
 
     /**
      * 姓名

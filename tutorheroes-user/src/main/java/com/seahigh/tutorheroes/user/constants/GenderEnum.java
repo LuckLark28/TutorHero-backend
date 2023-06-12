@@ -1,12 +1,16 @@
 package com.seahigh.tutorheroes.user.constants;
 
+import com.mysql.jdbc.log.Log;
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * @author wangyonggang
  * @date 2023/6/11
  * @description
  */
+@Slf4j
 public enum GenderEnum {
-    UNKNOWN(0, "未知"),
+    UNKNOWN(0, "保密"),
     MALE(1, "男生"),
     FEMALE(2, "女生"),
     ;
@@ -37,7 +41,7 @@ public enum GenderEnum {
 
     public static GenderEnum getByName(String name) {
         for (GenderEnum genderEnum : GenderEnum.values()) {
-            if (genderEnum.name().equals(name)) {
+            if (genderEnum.getName().equals(name)) {
                 return genderEnum;
             }
         }

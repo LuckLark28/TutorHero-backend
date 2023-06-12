@@ -1,5 +1,8 @@
 package com.seahigh.tutorheroes.business.controller;
 
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.lang.Snowflake;
+import cn.hutool.core.lang.generator.SnowflakeGenerator;
 import com.qiniu.common.QiniuException;
 import com.qiniu.storage.BucketManager;
 import com.qiniu.storage.Configuration;
@@ -12,6 +15,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * @author wangyonggang
@@ -22,28 +29,35 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/oss")
 public class OssController {
-
     @Resource
     private OSSConfig ossConfig;
 
     @GetMapping("/token")
-    public ServerResponseEntity<String> getTokens() {
-        log.info(ossConfig.toString());
+    public ServerResponseEntity<Map<String, String>> getTokens(@RequestParam String fileName) {
         final Auth auth = Auth.create(ossConfig.getAccessKey(), ossConfig.getSecretKey());
         final String bucket = ossConfig.getBucket();
-        log.info(ossConfig.toString());
-        log.info("请求 qiniu token");
+
+        log.info(fileName);
+        String[] split = fileName.split("\\.");
+        fileName = split[0] + "_" + UUID.randomUUID() + "." + split[1];
+        fileName = String.format("%s/%s/%s/%s", DateUtil.date().year(), DateUtil.date().month(), DateUtil.date().dayOfMonth(), fileName);
+
         StringMap putPolicy = new StringMap();
-        putPolicy.put("returnBody", "{\"hash\":\"$(etag)\",\"bucket\":\"$(bucket)\",\"fsize\":$(fsize),\"fname\":\"$(fname)\",\"mimeType\":\"$(mimeType)\",\"key\": \"$(key)\"}");
+        putPolicy.put("returnBody", String.format("{\"hash\":\"$(etag)\",\"bucket\":\"$(bucket)\",\"fsize\":$(fsize),\"fname\":\"$(fname)\",\"mimeType\":\"$(mimeType)\",\"key\": \"%s\"}", fileName));
         long expireSeconds = 3600;
-        String token = auth.uploadToken(bucket, null, expireSeconds, putPolicy);
+
+        String token = auth.uploadToken(bucket, fileName, expireSeconds, putPolicy);
         log.info("返回 token: {}", token);
-        return ServerResponseEntity.success(token);
+
+        Map<String, String> res = new HashMap<>();
+        res.put("token", token);
+        res.put("key", fileName);
+        return ServerResponseEntity.success(res);
     }
 
     @DeleteMapping
-    public ServerResponseEntity<String> delete(@RequestParam String key) {
-        log.info("删除 {}", key);
+    public ServerResponseEntity<String> delete(@RequestParam List<String> keys) {
+        log.info("删除 {}", keys);
         Configuration configuration = new Configuration(Region.regionCnEast2());
         final Auth auth = Auth.create(ossConfig.getAccessKey(), ossConfig.getSecretKey());
         final String bucket = ossConfig.getBucket();
@@ -51,7 +65,9 @@ public class OssController {
         BucketManager bucketManager = new BucketManager(auth, configuration);
 
         try {
-            bucketManager.delete(bucket, key);
+            for (String key : keys) {
+                bucketManager.delete(bucket, key);
+            }
             return ServerResponseEntity.success("删除成功");
         } catch (QiniuException e) {
             e.printStackTrace();

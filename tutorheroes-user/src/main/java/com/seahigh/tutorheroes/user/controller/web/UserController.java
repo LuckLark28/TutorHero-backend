@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.user.controller.web;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -8,8 +7,10 @@ import com.seahigh.tutorheroes.user.DTO.user.AuthenticationDTO;
 import com.seahigh.tutorheroes.user.DTO.user.NotificationSettingDTO;
 import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
+import com.seahigh.tutorheroes.user.constants.GenderEnum;
 import com.seahigh.tutorheroes.user.model.user.User;
 import com.seahigh.tutorheroes.user.service.UserService;
+import com.seahigh.tutorheroes.user.utils.UserBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,17 +25,19 @@ public class UserController {
 
     @Resource
     private UserService userService;
+    @Resource
+    private UserBeanUtil userBeanUtil;
 
     @GetMapping
     public ServerResponseEntity<UserPublicVO> getUserPublicInfoByUserId() {
         User user = userService.getUserByUserId(AuthUserContext.get().getId());
-        return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserPublicVO.class));
+        return ServerResponseEntity.success(userBeanUtil.mapModelToUserPublicVO(user));
     }
 
     @GetMapping("/detail")
     public ServerResponseEntity<UserDetailVO> getUserByUserId() {
         User user = userService.getUserByUserId(AuthUserContext.get().getId());
-        return ServerResponseEntity.success(BeanUtil.copyProperties(user, UserDetailVO.class));
+        return ServerResponseEntity.success(userBeanUtil.mapModelToUserDetailVO(user));
     }
 
     @GetMapping("/email")
@@ -52,10 +55,14 @@ public class UserController {
         return ServerResponseEntity.success(res);
     }
 
-
-    @PutMapping
-    // TODO 这个接口影响范围太大了，不允许这么高权限的 update 操作
-    public ServerResponseEntity<String> updateUser(@RequestBody User user) {
+    @PutMapping("/basic-info")
+    public ServerResponseEntity<String> updateUser(@RequestBody Map<String, String> nicknameAndAvatarAndGender) {
+        log.info("nicknameAndAvatarAndGender: {}", nicknameAndAvatarAndGender);
+        User user = new User();
+        user.setId(AuthUserContext.get().getId());
+        user.setNickname(nicknameAndAvatarAndGender.get("nickname"));
+        user.setAvatar(nicknameAndAvatarAndGender.get("avatar"));
+        user.setGender(GenderEnum.getByName(nicknameAndAvatarAndGender.get("gender")).getValue());
         userService.updateUser(user);
         return ServerResponseEntity.success("更新成功");
     }

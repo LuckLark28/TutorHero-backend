@@ -22,6 +22,7 @@ import com.seahigh.tutorheroes.user.access.user.UserWriteOffLogAccess;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.user.model.user.NotificationSetting;
 import com.seahigh.tutorheroes.user.model.user.User;
+import com.seahigh.tutorheroes.user.utils.UserBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,12 +37,12 @@ public class UserService {
 
     @Resource
     private UserAccess userAccess;
-
     @Resource
     private NotificationSettingAccess notificationSettingAccess;
-
     @Resource
     private UserWriteOffLogAccess userWriteOffLogAccess;
+    @Resource
+    private UserBeanUtil userBeanUtil;
 
     public User getUserByUserId(Long userId) {
         return userAccess.retrieveUserById(userId);
@@ -66,7 +67,7 @@ public class UserService {
 
     public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfoList(List<Long> userIds) {
         List<User> users = userAccess.retrieveUsersByIds(userIds);
-        return ServerResponseEntity.success(BeanUtil.copyToList(users, UserPublicVO.class));
+        return ServerResponseEntity.success(userBeanUtil.mapModelToUserPublicVO(users));
     }
 
     public PageVO<UserDetailVO> getUserPage(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
