@@ -78,7 +78,7 @@ public class OrderController {
         }
         List<Order> records = orderPage.getRecords();
 
-        List<OrderVO> orderVOS = orderBeanUtil.mapModelToOrderVO(records, true, false);
+        List<OrderVO> orderVOS = orderBeanUtil.mapModelToOrderVO(records, !isTutor, isTutor);
 
         PageVO<OrderVO> orderVOPageVO = new PageVO<>();
         orderVOPageVO.setTotal(orderPage.getTotal());
