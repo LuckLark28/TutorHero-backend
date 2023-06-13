@@ -88,4 +88,8 @@ public class ServiceGoodsAccess {
         queryWrapper.orderByDesc("time_created").last("limit 8");
         return serviceGoodsMapper.selectList(queryWrapper);
     }
+
+    public Page<ServiceGoods> retrieveServiceGoodsPage(Page<ServiceGoods> page, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
+        return serviceGoodsMapper.selectPage(page, serviceGoodsQueryDTO);
+    }
 }

@@ -71,7 +71,10 @@ create table if not exists tutorheroes_service.service_rate_statistics (
     breakdown2_total bigint not null default 0 comment '细项2总数',
     breakdown3_total bigint not null default 0 comment '细项3总数',
 
+    business_type tinyint unsigned not null comment '业务类型',
+
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
 create index idx_service_rate_statistics_tutor_id on tutorheroes_service.service_rate_statistics (tutor_id, time_deleted);
+create index idx_service_rate_statistics_business_type on tutorheroes_service.service_rate_statistics (business_type, time_deleted);

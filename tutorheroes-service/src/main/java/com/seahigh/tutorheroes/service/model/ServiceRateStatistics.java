@@ -33,4 +33,6 @@ public class ServiceRateStatistics extends BaseModel {
     private Long breakdown2Total;
 
     private Long breakdown3Total;
+
+    private Integer businessType;
 }

@@ -1,8 +1,12 @@
 package com.seahigh.tutorheroes.service.controller.web;
 
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
+import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
+import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
 import com.seahigh.tutorheroes.service.VO.ServicePricePackageVO;
 import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
@@ -11,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
@@ -45,8 +50,14 @@ public class ServiceController {
     }
 
     @GetMapping("/home-recommend")
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods() {
-        return serviceGoodsService.getHomeRecommendServiceGoods();
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods(@RequestParam String businessType) {
+        return serviceGoodsService.getHomeRecommendServiceGoods(BusinessTypeConstant.getValueByName(businessType));
+    }
+
+    @GetMapping("/service-page")
+    public ServerResponseEntity<PageVO<ServiceGoodsBasicInfoVO>> getServicePages(@Valid PageDTO pageDTO, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
+
+        return ServerResponseEntity.success(serviceGoodsService.getServiceGoodsPages(pageDTO, serviceGoodsQueryDTO));
     }
 
     @GetMapping("/list-by-course-category-and-business-type")

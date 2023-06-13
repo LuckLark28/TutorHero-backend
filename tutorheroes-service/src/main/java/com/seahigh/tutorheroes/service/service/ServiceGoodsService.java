@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.service.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -254,20 +255,54 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
     }
 
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods() {
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods(Integer businessType) {
         log.info("查询首页推荐商品");
-        PageDTO pageDTO = new PageDTO();
-        pageDTO.setPageNum(1);
-        pageDTO.setPageSize(8);
-        pageDTO.setColumns(new String[]{"timeCreated"});
-        pageDTO.setOrders(new String[]{"desc"});
-        ServiceGoodsQueryDTO serviceGoodsQueryDTO = new ServiceGoodsQueryDTO();
-        serviceGoodsQueryDTO.setStatus(ServiceGoodsStatusConstant.ON_SALE);
-        Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, serviceGoodsQueryDTO);
-        log.info("查询首页推荐商品，查询结果：{}", serviceGoodsPage.getRecords());
+
+        List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveAllServiceGoodsStatistics(businessType);
+        if (serviceRateStatistics.size() == 0) {
+            return ServerResponseEntity.success(Collections.emptyList());
+        }
+        serviceRateStatistics.sort((o1, o2) -> {
+            if (!Objects.equals(o1.getFiveStarCount(), o2.getFiveStarCount())) {
+                return Math.toIntExact(o1.getFiveStarCount() - o2.getFiveStarCount());
+            } else {
+                return Math.toIntExact(o1.getTotalRateCount() - o2.getTotalRateCount());
+            }
+        });
+
+        List<Long> bestServiceGoodsIds = new ArrayList<>();
+        List<Long> worstServiceGoodsIds = new ArrayList<>();
+
+        for (int i = 0; i < serviceRateStatistics.size(); i++) {
+            if (i < 3) {
+                bestServiceGoodsIds.add(serviceRateStatistics.get(i).getId());
+            } else if (i > serviceRateStatistics.size() - 10) {
+                worstServiceGoodsIds.add(serviceRateStatistics.get(i).getId());
+            }
+        }
+
+        if (serviceRateStatistics.size() > 4) {
+            bestServiceGoodsIds.add(RandomUtil.randomEle(worstServiceGoodsIds));
+        }
+
+        List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByIds(bestServiceGoodsIds);
+
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, true, true, true);
+        return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
+    }
+
+    public PageVO<ServiceGoodsBasicInfoVO> getServiceGoodsPages(PageDTO pageDTO, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
+        Page<ServiceGoods> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
+        Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsPage(page, serviceGoodsQueryDTO);
+        log.info("查询服务商品列表，总数：{}", serviceGoodsPage.getTotal());
+        log.info("查询服务商品列表，数据：{}", serviceGoodsPage.getRecords());
+        PageVO<ServiceGoodsBasicInfoVO> pageVO = new PageVO<>();
+        pageVO.setTotal(serviceGoodsPage.getTotal());
+        pageVO.setCurrent(serviceGoodsPage.getCurrent());
         List<ServiceGoods> records = serviceGoodsPage.getRecords();
         List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(records, true, true, true);
-        return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
+        pageVO.setList(serviceGoodsBasicInfoVOS);
+        return pageVO;
     }
 
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByCourseCategoryAndBusinessType(Long courseCategoryId, String businessType) {

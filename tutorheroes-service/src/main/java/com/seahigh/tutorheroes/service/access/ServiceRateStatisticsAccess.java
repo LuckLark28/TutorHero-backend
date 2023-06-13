@@ -43,4 +43,10 @@ public class ServiceRateStatisticsAccess {
 
         serviceRateStatisticsMapper.insert(serviceRateStatistics);
     }
+
+    public List<ServiceRateStatistics> retrieveAllServiceGoodsStatistics(Integer businessType) {
+        QueryWrapper<ServiceRateStatistics> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("business_type", businessType);
+        return serviceRateStatisticsMapper.selectList(queryWrapper);
+    }
 }
