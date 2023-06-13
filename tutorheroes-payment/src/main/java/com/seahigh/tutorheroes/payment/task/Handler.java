@@ -70,7 +70,7 @@ public class Handler {
                 OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
                 if (OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getStatus())) {
                     Transaction transaction = wxpayService.queryOrder(orderId);
-                    if (!transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS)) {
+                    if (!transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS) && retry > 1) {
                         // 如果查询到未支付成功，继续放入队列
                         RedisUtil.addZSet(TaskEnum.WXPAY_CHECK.getKey(), (retry - 1) + "-" + orderId, TimeUtils.now() + 10);
                     }

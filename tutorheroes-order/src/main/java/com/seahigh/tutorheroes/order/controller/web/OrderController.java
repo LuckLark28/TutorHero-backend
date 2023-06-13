@@ -12,6 +12,7 @@ import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.CustomOfferService;
 import com.seahigh.tutorheroes.order.service.OrderService;
+import com.seahigh.tutorheroes.order.util.OrderBeanUtil;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
@@ -31,18 +32,16 @@ import java.util.stream.Collectors;
 @RequestMapping
 @Slf4j
 public class OrderController {
-
     @Resource
     private OrderService orderService;
-
     @Resource
     private CustomOfferService customOfferService;
-
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
-
     @Resource
     private UserFeignClient userFeignClient;
+    @Resource
+    private OrderBeanUtil orderBeanUtil;
 
     @PostMapping
     public ServerResponseEntity<OrderVO> createOrder(@RequestParam(required = false) Long offerId, @RequestParam(required = false) Long demandId) {
@@ -58,32 +57,11 @@ public class OrderController {
     @GetMapping
     public ServerResponseEntity<OrderVO> getOrder(@RequestParam Long orderId) {
         Order order = orderService.getOrder(orderId);
-        OrderVO orderVO = BeanUtil.copyProperties(order, OrderVO.class);
-        Long serviceGoodsId = null;
-        Long customerId = null;
         if (order == null) {
-            return ServerResponseEntity.showFailMsg("order not found");
+            return ServerResponseEntity.showFailMsg("订单不存在！");
         }
-        // 拿到 customOffer 信息
-        if (order.getOfferId() != null) {
-            CustomOfferVO customerOffer = customOfferService.getCustomerOffer(order.getOfferId());
-            orderVO.setOfferMessage(customerOffer.getDescription());
-            serviceGoodsId = Long.valueOf(customerOffer.getServiceGoodsId());
-            customerId = Long.valueOf(customerOffer.getTargetUserId());
-        } else if (orderVO.getDemandId() != null) {
-            throw new TutorHeroesException("not implemented yet");
-        }
-        // 拿到 service Goods 信息
-        if (serviceGoodsId != null) {
-            ServiceGoodsBasicInfoVO serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId);
-            orderVO.setServiceGoods(serviceGoodsBasicInfo);
-        }
-        // 获得 tutor 信息
-        UserPublicVO tutorBasicInfo = userFeignClient.getUserPublicInfoByUserId(order.getTutorId());
-        orderVO.setTutorInfo(tutorBasicInfo);
-        // 获得 user 信息
-        UserPublicVO userInfo = userFeignClient.getUserPublicInfoByUserId(customerId);
-        orderVO.setCustomerInfo(userInfo);
+
+        OrderVO orderVO = orderBeanUtil._mapModelToOrderVO(order);
 
         return ServerResponseEntity.success(orderVO);
     }
@@ -100,63 +78,12 @@ public class OrderController {
         }
         List<Order> records = orderPage.getRecords();
 
-        List<Long> serviceGoodsIds = new ArrayList<>();
-        List<Long> customOfferIds = new ArrayList<>();
-        List<Long> bidIds = new ArrayList<>();
-        List<Long> customerIds = new ArrayList<>();
-        List<Long> tutorIds = new ArrayList<>();
-        for (Order record : records) {
-            serviceGoodsIds.add(record.getServiceGoodsId());
-            customerIds.add(record.getCustomerId());
-            tutorIds.add(record.getTutorId());
-            if (record.getOfferId() != null) {
-                customOfferIds.add(record.getOfferId());
-            } else if (record.getBidId() != null) {
-                bidIds.add(record.getBidId());
-            }
-        }
-
-        // 获取 ServiceGoods 信息
-        List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds);
-        Map<Long, ServiceGoodsBasicInfoVO> serviceGoodsIdMap = serviceBasicInfos.stream().collect(Collectors.toMap(ServiceGoodsBasicInfoVO::getId, serviceGoodsBasicInfoVO -> serviceGoodsBasicInfoVO));
-
-        // 获取 customOffer 信息
-        List<CustomOfferVO> customOfferList = customOfferService.getCustomOfferList(customOfferIds, false);
-        Map<Long, CustomOfferVO> customOfferIdMap = customOfferList.stream().collect(Collectors.toMap(e -> Long.valueOf(e.getId()), customOfferVO -> customOfferVO));
-
-        // TODO 获取 bid 信息
-        List<UserPublicVO> userPublicInfos;
-        if (isTutor) {
-            // 获取 user 信息
-            userPublicInfos = userFeignClient.getUserPublicInfosByIds(customerIds);
-        } else {
-            // 获取 tutor 信息
-            userPublicInfos = userFeignClient.getUserPublicInfosByIds(tutorIds);
-        }
-        Map<Long, UserPublicVO> userIdMap = userPublicInfos.stream().collect(Collectors.toMap(UserPublicVO::getId, userPublicVO -> userPublicVO));
-
-        List<OrderVO> orderVOList = new ArrayList<>();
-        for (Order record : records) {
-            OrderVO orderVO = BeanUtil.copyProperties(record, OrderVO.class);
-            orderVO.setServiceGoods(serviceGoodsIdMap.get(record.getServiceGoodsId()));
-            orderVO.setStatus(OrderStatusEnum.getByValue(record.getStatus()).getName());
-            if (isTutor) {
-                orderVO.setCustomerInfo(userIdMap.get(record.getCustomerId()));
-            } else {
-                orderVO.setTutorInfo(userIdMap.get(record.getTutorId()));
-            }
-            if (record.getOfferId() != null) {
-                CustomOfferVO customOfferVO = customOfferIdMap.get(record.getOfferId());
-                orderVO.setOfferMessage(customOfferVO.getDescription());
-            } else if (record.getBidId() != null) {
-                // TODO
-            }
-            orderVOList.add(orderVO);
-        }
+        List<OrderVO> orderVOS = orderBeanUtil.mapModelToOrderVO(records, true, false);
 
         PageVO<OrderVO> orderVOPageVO = new PageVO<>();
-        BeanUtil.copyProperties(orderPage, orderVOPageVO);
-        orderVOPageVO.setList(orderVOList);
+        orderVOPageVO.setTotal(orderPage.getTotal());
+        orderVOPageVO.setCurrent(orderPage.getCurrent());
+        orderVOPageVO.setList(orderVOS);
 
         return ServerResponseEntity.success(orderVOPageVO);
     }
@@ -174,5 +101,13 @@ public class OrderController {
     @PutMapping("/close-order")
     public ServerResponseEntity<String> closeOrder(@RequestParam Long orderId) {
         return orderService.confirmDeliveredOrder(orderId);
+    }
+
+    @GetMapping("/orders-with")
+    public ServerResponseEntity<List<OrderVO>> getOrdersWithAsTutor(@RequestParam Long customerId) {
+        List<Order> orders = orderService.getOrdersWithAsTutor(customerId);
+
+        List<OrderVO> orderVOS = orderBeanUtil.mapModelToOrderVO(orders, false, true);
+        return ServerResponseEntity.success(orderVOS);
     }
 }

@@ -150,4 +150,8 @@ public class OrderService {
         // 5% 的服务费
         return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.CEILING);
     }
+
+    public List<Order> getOrdersWithAsTutor(Long customerId) {
+        return orderAccess.retrieveDealtOrder(customerId, AuthUserContext.get().getId());
+    }
 }

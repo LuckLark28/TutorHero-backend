@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -49,6 +50,15 @@ public class OrderAccess {
 
     public Order retrieveOrder(Long orderId) {
         return orderMapper.selectById(orderId);
+    }
+
+    public List<Order> retrieveDealtOrder(Long customerId, Long tutorId) {
+        QueryWrapper<Order> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("customer_id", customerId);
+        queryWrapper.eq("tutor_id", tutorId);
+        queryWrapper.ne("status", OrderStatusEnum.PENDING_PAYMENT.getValue());
+        queryWrapper.orderByDesc("time_to_deliver");
+        return orderMapper.selectList(queryWrapper);
     }
 
     public Order createOrder(Order order) {
