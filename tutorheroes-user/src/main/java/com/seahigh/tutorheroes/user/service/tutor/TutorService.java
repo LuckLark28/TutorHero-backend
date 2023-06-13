@@ -9,16 +9,15 @@ import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
-import com.seahigh.tutorheroes.user.access.tutor.TutorAbilityMapAccess;
-import com.seahigh.tutorheroes.user.access.tutor.TutorAccess;
-import com.seahigh.tutorheroes.user.access.tutor.TutorEducationAccess;
-import com.seahigh.tutorheroes.user.access.tutor.TutorStatisticsAccess;
+import com.seahigh.tutorheroes.user.access.tutor.*;
 import com.seahigh.tutorheroes.user.access.user.UserAccess;
 import com.seahigh.tutorheroes.user.constants.GenderEnum;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
+import com.seahigh.tutorheroes.user.model.user.TutorInvitationLog;
 import com.seahigh.tutorheroes.user.model.user.User;
+import com.seahigh.tutorheroes.user.model.user.UserInvitationLog;
 import com.seahigh.tutorheroes.user.utils.TutorBeanUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -50,6 +49,8 @@ public class TutorService {
     private TutorBeanUtils tutorBeanUtils;
     @Resource
     private TutorStatisticsAccess tutorStatisticsAccess;
+    @Resource
+    private TutorInvitationLogAccess tutorInvitationLogAccess;
 
     /**
      * TODO 分页获取导师列表
@@ -238,5 +239,36 @@ public class TutorService {
             tutorBasicInfoVOs.add(tutorBasicInfoVO);
         }
         return tutorBasicInfoVOs;
+    }
+
+    public ServerResponseEntity<String> getInvited(String invitationCode) {
+        long inviterId = Long.parseLong(invitationCode, 0, invitationCode.length(), 36);
+        Long inviteeId = AuthUserContext.get().getId();
+
+        if (inviterId == inviteeId) {
+            return ServerResponseEntity.showFailMsg("不能邀请自己");
+        }
+        Tutor inviter = tutorAccess.retrieveTutorById(inviterId);
+        log.info("TutorService # getInvited inviter: {}", inviter);
+        if (inviter == null) {
+            return ServerResponseEntity.showFailMsg("邀请码无效，对方不是 tutor");
+        }
+
+        TutorInvitationLog tutorInvitationLog = tutorInvitationLogAccess.retrieveById(inviteeId);
+        if (tutorInvitationLog != null) {
+            return ServerResponseEntity.showFailMsg("你已经被邀请过了，快去邀请别人吧～");
+        }
+
+        TutorInvitationLog userInvitationLog1 = tutorInvitationLogAccess.retrieveById(inviterId);
+        if (userInvitationLog1 != null && Objects.equals(userInvitationLog1.getInviterId(), inviteeId)) {
+            return ServerResponseEntity.showFailMsg("不能互相邀请，尝试邀请别的小伙伴吧～");
+        }
+
+        TutorInvitationLog tutorInvitationLogToSave = new TutorInvitationLog();
+        tutorInvitationLogToSave.setId(inviteeId);
+        tutorInvitationLogToSave.setInviterId(inviterId);
+        tutorInvitationLogAccess.create(tutorInvitationLogToSave);
+
+        return ServerResponseEntity.success("OK");
     }
 }

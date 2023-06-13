@@ -18,10 +18,12 @@ import com.seahigh.tutorheroes.user.DTO.user.NotificationSettingDTO;
 import com.seahigh.tutorheroes.user.VO.user.NotificationSettingVO;
 import com.seahigh.tutorheroes.user.access.user.NotificationSettingAccess;
 import com.seahigh.tutorheroes.user.access.user.UserAccess;
+import com.seahigh.tutorheroes.user.access.user.UserInvitationLogAccess;
 import com.seahigh.tutorheroes.user.access.user.UserWriteOffLogAccess;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.user.model.user.NotificationSetting;
 import com.seahigh.tutorheroes.user.model.user.User;
+import com.seahigh.tutorheroes.user.model.user.UserInvitationLog;
 import com.seahigh.tutorheroes.user.utils.UserBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -43,6 +45,8 @@ public class UserService {
     private UserWriteOffLogAccess userWriteOffLogAccess;
     @Resource
     private UserBeanUtil userBeanUtil;
+    @Resource
+    private UserInvitationLogAccess userInvitationLogAccess;
 
     public User getUserByUserId(Long userId) {
         return userAccess.retrieveUserById(userId);
@@ -201,5 +205,40 @@ public class UserService {
         }
         notificationSettingAccess.updateNotificationSetting(notificationSetting);
         return ServerResponseEntity.success("修改成功");
+    }
+
+    @Transactional
+    public ServerResponseEntity<String> userInvited(String invitationCode) {
+        long inviterId = Long.parseLong(invitationCode, 0, invitationCode.length(), 36);
+        Long inviteeId = AuthUserContext.get().getId();
+        if (inviterId == inviteeId) {
+            return ServerResponseEntity.showFailMsg("不能邀请自己");
+        }
+        User inviter = userAccess.retrieveUserById(inviterId);
+        if (inviter == null) {
+            return ServerResponseEntity.showFailMsg("邀请码无效");
+        }
+
+        UserInvitationLog userInvitationLog2 = userInvitationLogAccess.retrieveById(inviteeId);
+        if (userInvitationLog2 != null) {
+            return ServerResponseEntity.showFailMsg("你已经被邀请过了，快去邀请别人吧～");
+        }
+
+        UserInvitationLog userInvitationLog1 = userInvitationLogAccess.retrieveById(inviterId);
+        if (userInvitationLog1 != null && Objects.equals(userInvitationLog1.getInviterId(), inviteeId)) {
+            return ServerResponseEntity.showFailMsg("不能互相邀请，尝试邀请别的小伙伴吧～");
+        }
+
+        UserInvitationLog userInvitationLog = new UserInvitationLog();
+        userInvitationLog.setId(inviteeId);
+        userInvitationLog.setInviterId(inviterId);
+        userInvitationLogAccess.create(userInvitationLog);
+
+        User user = new User();
+        user.setId(AuthUserContext.get().getId());
+        user.setSourceFrom("好友邀请");
+        userAccess.updateUserById(user);
+
+        return ServerResponseEntity.success("OK");
     }
 }

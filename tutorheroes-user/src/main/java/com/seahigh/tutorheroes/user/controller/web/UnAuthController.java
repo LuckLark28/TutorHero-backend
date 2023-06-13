@@ -13,10 +13,7 @@ import com.seahigh.tutorheroes.user.service.tutor.TutorService;
 import com.seahigh.tutorheroes.user.service.UserService;
 import com.seahigh.tutorheroes.user.service.tutor.TutorStatisticsService;
 import com.seahigh.tutorheroes.user.utils.UserBeanUtil;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;

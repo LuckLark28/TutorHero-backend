@@ -63,4 +63,9 @@ public class TutorController {
     public ServerResponseEntity<String> deleteEducation(@RequestParam Long tutorEducationId) {
         return tutorEducationService.deleteTutorEducation(tutorEducationId);
     }
+
+    @PutMapping("/invite")
+    public ServerResponseEntity<String> getInvited(@RequestParam String invitationCode) {
+        return tutorService.getInvited(invitationCode);
+    }
 }

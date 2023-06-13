@@ -19,9 +19,7 @@ create table tutorheroes_user.user (
 
     `name` varchar(32) not null default '' comment '姓名',
 
-    invite_code varchar(32) not null default '' comment '邀请码',
     source_from varchar(32) not null default '' comment '来源',
-    inviter_id bigint unsigned not null default 0 comment '邀请人的 id',
 
     is_tutor tinyint unsigned not null default 0 comment '是否是导师 0 否 1 是',
 
@@ -127,3 +125,25 @@ create table tutorheroes_user.tutor_statistics (
 
 INSERT INTO tutorheroes_user.user (id, time_created, time_updated, time_deleted, email, phone, open_id, union_id, wechat_nickname, wechat_avatar, nickname, avatar, name, invite_code, source_from, inviter_id, is_tutor, status) VALUES (1644496269906939904, 1684898810, 1686361365, 0, 'wangyg0042@163.com', '', '', '', null, null, 'sally', 'http://oss.tutorhero.top/FmhXe3x4C8I8543lBBe6RhL4VF-l', '', '', '', 0, 1, 1);
 INSERT INTO tutorheroes_user.user (id, time_created, time_updated, time_deleted, email, phone, open_id, union_id, wechat_nickname, wechat_avatar, nickname, avatar, name, invite_code, source_from, inviter_id, is_tutor, status) VALUES (1655923304985841666, 1685687420, 0, 0, 'debug@tutorhero.top', '', '', '', '', '', 'ophelia', '', '', '', '', 0, 0, 1);
+
+create table tutorheroes_user.user_invitation_log (
+    id bigint unsigned not null comment '主键',
+    time_created bigint unsigned not null comment '创建时间',
+    time_updated bigint unsigned not null default 0  comment '更新时间',
+    time_deleted bigint unsigned not null default 0 comment '删除时间',
+    inviter_id bigint unsigned not null comment '邀请人id',
+    primary key (id)
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '用户邀请记录表';
+
+create index idx_user_invitation_log_inviter_id on tutorheroes_user.user_invitation_log (inviter_id, time_deleted);
+
+create table tutorheroes_user.tutor_invitation_log (
+    id bigint unsigned not null comment '主键',
+    time_created bigint unsigned not null comment '创建时间',
+    time_updated bigint unsigned not null default 0  comment '更新时间',
+    time_deleted bigint unsigned not null default 0 comment '删除时间',
+    inviter_id bigint unsigned not null comment '邀请人id',
+    primary key (id)
+) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment 'tutor 邀请记录表';
+
+create index idx_tutor_invitation_log_inviter_id on tutorheroes_user.tutor_invitation_log (inviter_id, time_deleted);

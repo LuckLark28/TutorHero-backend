@@ -98,4 +98,14 @@ public class UserController {
     public ServerResponseEntity<String> updateNotificationSetting(@Valid @RequestBody NotificationSettingDTO notificationSettingDTO) {
         return userService.updateNotificationSetting(notificationSettingDTO);
     }
+
+    @GetMapping("/invitation-code")
+    public ServerResponseEntity<String> getInvitationCode() {
+        return ServerResponseEntity.success(Long.toString(AuthUserContext.get().getId(), 36));
+    }
+
+    @PutMapping("/invite")
+    public ServerResponseEntity<String> invite(@RequestParam String invitationCode) {
+        return userService.userInvited(invitationCode);
+    }
 }

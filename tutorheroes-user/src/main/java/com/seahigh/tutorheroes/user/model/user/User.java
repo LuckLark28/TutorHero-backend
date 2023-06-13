@@ -58,19 +58,9 @@ public class User extends BaseModel {
     private String name;
 
     /**
-     * 邀请码
-     */
-    private String inviteCode;
-
-    /**
      * 用户来源
      */
     private String sourceFrom;
-
-    /**
-     * 邀请人 uuid
-     */
-    private Long inviterId;
 
     /**
      * 是不是 tutor
