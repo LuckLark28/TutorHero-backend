@@ -87,7 +87,7 @@ class ServiceGoodsServiceTest {
 
         Map<String, ServicePricePackageDTO> pricePackageDTOMap = new HashMap<>();
         for (int i = 1; i < 4; i++) {
-            ServicePricePackage pricePackage = new ServicePricePackage(null, PRICE_PACKAGE_TYPE[i-1], PRICE_PACKAGE_TYPE[i-1] +" detail", i, BASIC_PRICE.multiply(BigDecimal.valueOf(i)), PricePackageTypeConstant.getValueByName(PRICE_PACKAGE_TYPE[i-1]));
+            ServicePricePackage pricePackage = new ServicePricePackage(null, PRICE_PACKAGE_TYPE[i-1] +" detail", i, BASIC_PRICE.multiply(BigDecimal.valueOf(i)), PricePackageTypeConstant.getValueByName(PRICE_PACKAGE_TYPE[i-1]));
             ServicePricePackageDTO basicPackageDTO = BeanUtil.copyProperties(pricePackage, ServicePricePackageDTO.class);
             Random random = ThreadLocalRandom.current();
             randomCountries = random.ints(0, COUNTRY.size()).distinct().limit(3).mapToObj(COUNTRY::get).collect(Collectors.toList());

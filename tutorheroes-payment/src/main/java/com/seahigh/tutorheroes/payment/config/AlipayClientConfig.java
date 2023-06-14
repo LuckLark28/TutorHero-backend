@@ -57,6 +57,8 @@ public class AlipayClientConfig {
     // RSA2
     @Value("${alipay.sign-type}")
     private String SIGNTYPE;
+//    @Value("${alipay.aes-key}")
+//    private String AES_KEY;
     
     @Bean
     @SneakyThrows
@@ -80,6 +82,9 @@ public class AlipayClientConfig {
         alipayConfig.setAlipayPublicCertPath(ALIPAY_PUBLIC_KEY);
         //设置支付宝根证书路径
         alipayConfig.setRootCertPath(ALIPAY_ROOT_CERT_PATH);
+        // 设置AES密钥
+//        alipayConfig.setEncryptKey(AES_KEY);
+//        alipayConfig.setEncryptType("AES");
         //构造client
         return new DefaultAlipayClient(alipayConfig);
     }

@@ -9,6 +9,9 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.CompareUtils;
+import com.seahigh.tutorheroes.remote.business.DTO.ServiceGoodsNotificationDTO;
+import com.seahigh.tutorheroes.remote.business.constant.WechatRobotEnum;
+import com.seahigh.tutorheroes.remote.business.feign.WechatRobotClient;
 import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
@@ -60,6 +63,8 @@ public class ServiceGoodsService {
     private CourseCategoryFeignClient courseCategoryFeignClient;
     @Resource
     private ServiceRateStatisticsAccess serviceRateStatisticsAccess;
+    @Resource
+    private WechatRobotClient wechatRobotClient;
 
     private final String[] serviceGoodsModifiableFields = {"title", "description", "courseCategoryId", "images", "searchTags"};
 
@@ -162,6 +167,12 @@ public class ServiceGoodsService {
         }
 
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.AUDITING);
+
+        // 发送企业微信通知
+        ServiceGoodsNotificationDTO serviceGoodsNotificationDTO = BeanUtil.copyProperties(serviceGoods, ServiceGoodsNotificationDTO.class);
+        serviceGoodsNotificationDTO.setBusinessType(BusinessTypeConstant.getNameByValue(serviceGoods.getBusinessType()));
+        serviceGoodsNotificationDTO.setImageUrl(serviceGoods.getImages().split(",")[0]);
+        wechatRobotClient.sendNewGoodsAuditMessage(serviceGoodsNotificationDTO);
         return ServerResponseEntity.success("发布成功！");
     }
 

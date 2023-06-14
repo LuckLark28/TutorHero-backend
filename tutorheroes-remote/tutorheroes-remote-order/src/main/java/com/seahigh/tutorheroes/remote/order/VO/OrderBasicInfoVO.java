@@ -38,7 +38,7 @@ public class OrderBasicInfoVO extends BaseVO {
     private Long tutorId;
 
     /**
-     * 订单状态，订单支付成功后: 1，订单交付: 2，订单 revision: 3，订单关闭: 4，订单发起退款: 5，订单退款成功: 6
+     * @see com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum
      */
     private Integer status;
 

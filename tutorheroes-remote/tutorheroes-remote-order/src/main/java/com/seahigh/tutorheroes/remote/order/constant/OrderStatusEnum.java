@@ -11,7 +11,7 @@ public enum OrderStatusEnum {
     PENDING_PAYMENT(0, "待支付"),
     IN_PROGRESS(1, "进行中"),
     DELIVERED(2, "交付待确认"),
-    REVISION(3, "订单 revision"),
+    REVISION(3, "待修改"),
     WAIT_RATE(4, "待评价"),
     PENDING_REFUND(5, "订单发起退款"),
     REFUNDED(6, "订单退款成功"),

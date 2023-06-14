@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.business.controller;
 
 import com.seahigh.tutorheroes.business.VO.UserChatVO;
+import com.seahigh.tutorheroes.business.config.RongCloudConfig;
 import com.seahigh.tutorheroes.business.service.RongCloudService;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -28,16 +29,14 @@ import java.util.Map;
 @RequestMapping("/im")
 @Slf4j
 public class RongCloudController {
-    private static final String appKey = "82hegw5u86nxx";
-    private static final String appSecret = "h1XVNKiaVoXw";
-
     @Resource
     private RongCloudService rongCloudService;
+    @Resource
+    private RongCloud rongCloud;
 
     @SneakyThrows
     @GetMapping("/getToken")
     public ServerResponseEntity<String> getToken(@RequestParam String userId, @RequestParam String name) {
-        RongCloud rongCloud = RongCloud.getInstance(appKey, appSecret);
         User user = rongCloud.user;
 
         UserModel userModel = new UserModel()
@@ -57,7 +56,6 @@ public class RongCloudController {
     @GetMapping("/online_status")
     public ServerResponseEntity<Map<String, Boolean>> getOnlineStatus(@RequestParam List<Long> userIds) {
         Map<String, Boolean> result = new HashMap<>();
-        RongCloud rongCloud = RongCloud.getInstance(appKey, appSecret);
         User user = rongCloud.user;
         for (Long userId : userIds) {
             UserModel userModel = new UserModel().setId(userId.toString());

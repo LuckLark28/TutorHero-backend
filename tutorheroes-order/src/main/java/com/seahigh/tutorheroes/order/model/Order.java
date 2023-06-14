@@ -48,14 +48,7 @@ public class Order extends BaseModel {
 
     /**
      * 订单状态，订单支付成功后:
-     * 0. 待支付，
-     * 1. 已支付，
-     * 2. 订单交付
-     * 3，订单 revision
-     * 4，订单关闭
-     * 5，订单发起退款
-     * 6，订单退款成功
-     * 7. 订单超时失败
+     * @see com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum
      */
     private Integer status;
 
