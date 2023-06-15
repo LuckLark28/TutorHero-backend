@@ -1,7 +1,7 @@
 create database if not exists `tutorheroes_university` default charset utf8mb4 collate utf8mb4_unicode_ci;
 
 create table if not exists tutorheroes_university.university (
-    id bigint unsigned not null comment '自增id',
+    id bigint unsigned not null comment '主键',
     time_created bigint unsigned not null comment '创建时间',
     time_updated bigint unsigned not null default 0 comment '更新时间',
     time_deleted bigint unsigned not null default 0 comment '删除时间',
@@ -60,6 +60,7 @@ insert into tutorheroes_university.course_category (id, time_created, chinese_na
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level, parent_id) values (null, now(), '土木工程', 'Civil Engineering', '土木工程相关的', 2, 4);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level, parent_id) values (null, now(), '化学工程', 'Chemical Engineering', '土木工程相关的', 2, 4);
 
+insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level, parent_id) values (null, now(), '经济', 'economics', '经济相关的', 2, 5);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level, parent_id) values (null, now(), '金融', 'Finance', '金融相关的', 2, 5);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level, parent_id) values (null, now(), '市场营销', 'Marketing', '市场营销相关的', 2, 5);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level, parent_id) values (null, now(), '管理学', 'Management', '市场营销相关的', 2, 5);

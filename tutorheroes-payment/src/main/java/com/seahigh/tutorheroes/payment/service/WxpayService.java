@@ -79,10 +79,10 @@ public class WxpayService {
         // request.setXxx(val)设置所需参数，具体参数可见Request定义
         PrepayRequest request = new PrepayRequest();
         Amount amount = new Amount();
-//        BigDecimal price = new BigDecimal(orderBasicInfo.getPrice());
-//        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
-//        amount.setTotal(price.add(serviceFee).multiply(new BigDecimal(100)).intValue());
-        amount.setTotal(1); // 单位是分
+        BigDecimal price = new BigDecimal(orderBasicInfo.getPrice());
+        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
+        amount.setTotal(price.add(serviceFee).multiply(new BigDecimal(100)).intValue());
+//        amount.setTotal(1); // 单位是分
         request.setAmount(amount);
         request.setAppid(wxPayClientConfig.getAppId());
         request.setMchid(wxPayClientConfig.getMerchantId());

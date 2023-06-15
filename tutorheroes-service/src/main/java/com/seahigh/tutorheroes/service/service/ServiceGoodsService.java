@@ -104,6 +104,7 @@ public class ServiceGoodsService {
         ServiceRateStatistics serviceRateStatistics = new ServiceRateStatistics();
         serviceRateStatistics.setId(serviceGoods.getId());
         serviceRateStatistics.setTutorId(AuthUserContext.get().getId());
+        serviceRateStatistics.setBusinessType(serviceGoods.getBusinessType());
         serviceRateStatisticsAccess.createNew(serviceRateStatistics);
         return ServerResponseEntity.success(serviceGoods.getId().toString());
     }
@@ -296,7 +297,7 @@ public class ServiceGoodsService {
             bestServiceGoodsIds.add(RandomUtil.randomEle(worstServiceGoodsIds));
         }
 
-        List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByIds(bestServiceGoodsIds);
+        List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(bestServiceGoodsIds);
 
         List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, true, true, true);
         return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);

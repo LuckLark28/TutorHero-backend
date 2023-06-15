@@ -121,13 +121,6 @@ public class LoginService {
         return ServerResponseEntity.success(tokenInfoVO);
     }
 
-    public User _createNewUser(User newUser) {
-        newUser.setNickname(String.format("TutorHero_%s", EnglishNameGenerator.generate()));
-        User user = userAccess.createUser(newUser);
-        notificationSettingAccess.insertNotificationSetting(user.getId());
-        return user;
-    }
-
     public ServerResponseEntity<TokenInfoVO> logout() {
         UserInfoInTokenBO userInfoInToken = AuthUserContext.get();
         // 删除该用户在该系统的token
@@ -162,5 +155,13 @@ public class LoginService {
         emailDTO.setSubject("验证码");
         emailDTO.setContent(code);
         emailFeignClient.sendVerificationCode(emailDTO);
+    }
+
+    public User _createNewUser(User newUser) {
+        log.info("创建新用户：{}", newUser);
+        newUser.setNickname(String.format("TutorHero_%s", EnglishNameGenerator.generate()));
+        User user = userAccess.createUser(newUser);
+        notificationSettingAccess.insertNotificationSetting(user.getId());
+        return user;
     }
 }

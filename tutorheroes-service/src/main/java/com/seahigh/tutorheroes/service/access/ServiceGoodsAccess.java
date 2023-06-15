@@ -44,6 +44,13 @@ public class ServiceGoodsAccess {
         return serviceGoodsMapper.selectBatchIds(ids);
     }
 
+    public List<ServiceGoods> retrieveOnSaleServiceGoodsByIds(List<Long> ids) {
+        QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("id", ids);
+        queryWrapper.eq("status", ServiceGoodsStatusConstant.ON_SALE);
+        return serviceGoodsMapper.selectList(queryWrapper);
+    }
+
     public void updateServiceGoodsStatus(Long id, Integer status) {
         ServiceGoods serviceGoods = new ServiceGoods();
         serviceGoods.setId(id);

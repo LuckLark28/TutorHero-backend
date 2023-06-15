@@ -15,9 +15,11 @@ import java.nio.charset.StandardCharsets;
  */
 public class LoadResouceFile {
     public static String loadResourceFileToString(String fileName) {
-        File file = new ClassPathResource(fileName).getFile();
-        try (InputStream inputStream = new FileInputStream(file);) {
-            return new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+
+        ClassPathResource classPathResource = new ClassPathResource(fileName);
+        InputStream stream = classPathResource.getStream();
+        try {
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
