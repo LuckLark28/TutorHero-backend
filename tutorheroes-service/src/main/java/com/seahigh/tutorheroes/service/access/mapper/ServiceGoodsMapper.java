@@ -19,5 +19,5 @@ public interface ServiceGoodsMapper extends BaseMapper<ServiceGoods> {
      * @param serviceGoodsQueryDTO 查询条件
      * @return 分页对象
      */
-    Page<ServiceGoods> selectPage(@Param("page") Page<ServiceGoods> page, @Param("query") ServiceGoodsQueryDTO serviceGoodsQueryDTO);
+    Page<ServiceGoods> iSelectPage(@Param("page") Page<ServiceGoods> page, @Param("query") ServiceGoodsQueryDTO serviceGoodsQueryDTO);
 }

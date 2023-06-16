@@ -71,6 +71,7 @@ public class UserService {
 
     public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfoList(List<Long> userIds) {
         List<User> users = userAccess.retrieveUsersByIds(userIds);
+        log.info(users.toString());
         return ServerResponseEntity.success(userBeanUtil.mapModelToUserPublicVO(users));
     }
 

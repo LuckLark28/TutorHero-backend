@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.seahigh.tutorheroes.service.access.mapper.ServiceGoodsMapper">
-    <select id="selectPage" resultType="com.seahigh.tutorheroes.service.model.ServiceGoods">
+    <select id="iSelectPage" resultType="com.seahigh.tutorheroes.service.model.ServiceGoods">
         select distinct sg.id, sg.time_created, sg.tutor_id, sg.title, sg.description, sg.course_category_id, sg.images, sg.video, sg.search_tags, sg.business_type, sg.status from tutorheroes_service.service_goods as sg
             left join tutorheroes_service.service_rate_statistics on sg.id = service_rate_statistics.id
         <if test="(query.deliveryTime != null and query.deliveryTime != 0) or (query.budgetFrom != null and query.budgetFrom != 0) or (query.budgetTo != null and query.budgetTo != 0)">

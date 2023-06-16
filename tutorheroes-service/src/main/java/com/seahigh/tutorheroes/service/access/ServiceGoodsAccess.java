@@ -97,6 +97,6 @@ public class ServiceGoodsAccess {
     }
 
     public Page<ServiceGoods> retrieveServiceGoodsPage(Page<ServiceGoods> page, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
-        return serviceGoodsMapper.selectPage(page, serviceGoodsQueryDTO);
+        return serviceGoodsMapper.iSelectPage(page, serviceGoodsQueryDTO);
     }
 }

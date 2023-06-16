@@ -40,6 +40,11 @@ public class UserQueryDTO {
     private String wechatNickname;
 
     /**
+     * 是否是 tutor
+     */
+    private Integer isTutor;
+
+    /**
      * 昵称
      */
     private String nickname;
