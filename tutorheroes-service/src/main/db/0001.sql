@@ -8,7 +8,7 @@ create table if not exists tutorheroes_service.service_goods (
 
     tutor_id bigint unsigned not null comment '导师id',
     title varchar(80) not null default '' comment '标题',
-    description varchar(1024) not null default '' comment '描述',
+    description TEXT not null default '' comment '描述',
 
     course_category_id bigint unsigned not null default 0 comment '课程分类id',
     images varchar(1024) not null default '' comment '图片',
@@ -18,6 +18,8 @@ create table if not exists tutorheroes_service.service_goods (
     status tinyint unsigned not null default 0 comment '状态',
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+alter table tutorheroes_service.service_goods modify description TEXT comment '描述';
 
 create index idx_service_goods_tutor_id on tutorheroes_service.service_goods (tutor_id, time_deleted);
 create index idx_service_goods_course_category_id on tutorheroes_service.service_goods (course_category_id, time_deleted, status);

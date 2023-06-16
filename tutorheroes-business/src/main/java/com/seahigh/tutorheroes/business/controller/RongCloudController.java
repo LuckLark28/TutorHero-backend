@@ -106,13 +106,13 @@ public class RongCloudController {
         if (ip == null || ip.length() == 0 || "unknown".equalsIgnoreCase(ip)) {
             ip = request.getRemoteAddr();
         }
-        if("0:0:0:0:0:0:0:1".equals(ip)){
+        if ("0:0:0:0:0:0:0:1".equals(ip)){
             return "127.0.0.1";
-        }else {
+        } else {
             if(ip.equals("127.0.0.1") || ip.equalsIgnoreCase("localhost") && StringUtils.isBlank(request.getRemoteAddr())){
                 ip = request.getRemoteAddr();
             }
         }
-        return ip;
+        return ip.split(",")[0];
     }
 }
