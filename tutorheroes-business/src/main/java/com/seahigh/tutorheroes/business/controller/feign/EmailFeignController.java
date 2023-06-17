@@ -45,7 +45,7 @@ public class EmailFeignController implements EmailFeignClient {
         String nickname = userPublicVO.getNickname();
 
         String emailHtml = LoadResouceFile.loadResourceFileToString("newDelivery.html");
-        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"http://beta.tutorhero.top/chatroom?with=%s\">%s</a>", tutorId, nickname));
+        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", tutorId, nickname));
         emailHtml = emailHtml.replace("{orderId}", String.valueOf(orderId));
         emailDTO.setContent(emailHtml);
         emailDTO.setSubject("您的订单有新的交付");
@@ -71,8 +71,8 @@ public class EmailFeignController implements EmailFeignClient {
         log.info("emailTo: {}", emailTo);
 
         String emailHtml = LoadResouceFile.loadResourceFileToString("orderPaid.html");
-        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"http://beta.tutorhero.top/chatroom?with=%s\">%s</a>", customerId, nickname));
-        emailHtml = emailHtml.replace("{orderId}", String.format("<a href=\"http://beta.tutorhero.top/tutor/orders\">#%s</a>", orderId));
+        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", customerId, nickname));
+        emailHtml = emailHtml.replace("{orderId}", String.format("<a href=\"https://www.tutorhero.top/tutor/orders\">#%s</a>", orderId));
         emailHtml = emailHtml.replace("{money}", money);
         emailDTO.setContent(emailHtml);
         emailDTO.setSubject("恭喜您成交一个新订单～");

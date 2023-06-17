@@ -1,5 +1,7 @@
 package com.seahigh.tutorheroes.business.task;
 
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.cloud.commons.lang.StringUtils;
 import com.seahigh.tutorheroes.business.service.EmailService;
 import com.seahigh.tutorheroes.business.util.LoadResouceFile;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
@@ -31,6 +33,7 @@ public class CrontabTask {
     private UserFeignClient userFeignClient;
 
     @Scheduled(cron = "0 0/30 * * * ?")
+//    @Scheduled(cron = "0/10 * * * * ?")
     public void task() {
         sendChatNotification();
     }
@@ -38,26 +41,32 @@ public class CrontabTask {
     private void sendChatNotification() {
         Set<Object> zSet = RedisUtil.popZSet(TaskEnum.CHAT_NOTIFICATION.getKey(), 0L, System.currentTimeMillis());
         log.info("chatNotification zSet: {}", zSet);
-        Map<Long, ArrayList<String>> map = new HashMap<>();
+        Map<String, ArrayList<String>> map = new HashMap<>();
         if (!zSet.isEmpty()) {
-            List<Long> userIds = new ArrayList<>();
+            Set<Long> userIds = new HashSet<>();
+            Map<Long, Long> senderTargetIdMap = new HashMap<>();
             for (Object object : zSet) {
                 String[] split = ((String) object).split("-");
                 Long userId = Long.valueOf(split[0]);
+                Long targetId = Long.valueOf(split[1]);
                 userIds.add(userId);
-                ArrayList<String> contentList = map.getOrDefault(userId, new ArrayList<>());
-                contentList.add("<p>" + split[1] + "</p>");
-                map.put(userId, contentList);
+                userIds.add(targetId);
+                senderTargetIdMap.put(userId, targetId);
+                String mapKey = StrUtil.format("{}:{}", userId, targetId);
+                ArrayList<String> contentList = map.getOrDefault(mapKey, new ArrayList<>());
+                contentList.add("<p>" + split[2] + "</p>");
+                map.put(mapKey, contentList);
             }
-            List<UserDetailVO> userInfosByIds = userFeignClient.getUserDetailInfosByIds(userIds);
+            List<UserDetailVO> userInfosByIds = userFeignClient.getUserDetailInfosByIds(new ArrayList<>(userIds));
             Map<Long, UserDetailVO> idUserInfoMap = userInfosByIds.stream().collect(Collectors.toMap(e -> Long.valueOf(e.getId()), userPublicVO -> userPublicVO));
 
-            for (Map.Entry<Long, UserDetailVO> longUserDetailVOEntry : idUserInfoMap.entrySet()) {
-                Long userId = longUserDetailVOEntry.getKey();
-                UserDetailVO userDetailVO = longUserDetailVOEntry.getValue();
+            for (Map.Entry<Long, Long> longLongEntry : senderTargetIdMap.entrySet()) {
+                Long senderId = longLongEntry.getKey();
+                Long targetId = longLongEntry.getValue();
+                UserDetailVO userDetailVO = idUserInfoMap.get(senderId);
                 String nickname = userDetailVO.getNickname();
-                String emailTo = userDetailVO.getEmail();
-                ArrayList<String> contentList = map.get(userId);
+                String emailTo = idUserInfoMap.get(targetId).getEmail();
+                ArrayList<String> contentList = map.get(StrUtil.format("{}:{}", senderId, targetId));
 
                 EmailDTO emailDTO = new EmailDTO();
                 emailDTO.setEmailTo(emailTo);
@@ -65,7 +74,7 @@ public class CrontabTask {
                 String join = String.join("", contentList);
                 String emailHtml = LoadResouceFile.loadResourceFileToString("normalMessage.html");
                 emailHtml = emailHtml.replace("{message}", join);
-                emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"http://beta.tutorhero.top/chatroom?with=%s\">%s</a>", userId, nickname));
+                emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", senderId, nickname));
                 emailDTO.setContent(emailHtml);
                 emailService.sendSingleEmail(emailDTO);
             }
