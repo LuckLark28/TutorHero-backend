@@ -28,8 +28,6 @@ import java.util.stream.Collectors;
 @Component
 public class OrderBeanUtil {
     @Resource
-    private OrderService orderService;
-    @Resource
     private CustomOfferService customOfferService;
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
@@ -65,6 +63,9 @@ public class OrderBeanUtil {
     }
 
     public List<OrderVO> mapModelToOrderVO(List<Order> orders, Boolean includeTutor, Boolean includeCustomer) {
+        return mapModelToOrderVO(orders, true, includeTutor, includeCustomer);
+    }
+    public List<OrderVO> mapModelToOrderVO(List<Order> orders, Boolean includeServiceGoods, Boolean includeTutor, Boolean includeCustomer) {
         if (orders.size() == 0) {
             return Collections.emptyList();
         }
@@ -84,9 +85,12 @@ public class OrderBeanUtil {
             }
         }
 
-        // 获取 ServiceGoods 信息
-        List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds);
-        Map<Long, ServiceGoodsBasicInfoVO> serviceGoodsIdMap = serviceBasicInfos.stream().collect(Collectors.toMap(ServiceGoodsBasicInfoVO::getId, serviceGoodsBasicInfoVO -> serviceGoodsBasicInfoVO));
+        Map<Long, ServiceGoodsBasicInfoVO> serviceGoodsIdMap = new HashMap<>();
+        if (includeServiceGoods) {
+            // 获取 ServiceGoods 信息
+            List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds);
+            serviceGoodsIdMap = serviceBasicInfos.stream().collect(Collectors.toMap(ServiceGoodsBasicInfoVO::getId, serviceGoodsBasicInfoVO -> serviceGoodsBasicInfoVO));
+        }
 
         // 获取 customOffer 信息
         List<CustomOfferVO> customOfferList = customOfferService.getCustomOfferList(customOfferIds, false);
@@ -111,7 +115,9 @@ public class OrderBeanUtil {
         List<OrderVO> orderVOList = new ArrayList<>();
         for (Order record : orders) {
             OrderVO orderVO = BeanUtil.copyProperties(record, OrderVO.class);
-            orderVO.setServiceGoods(serviceGoodsIdMap.get(record.getServiceGoodsId()));
+            if (includeServiceGoods) {
+                orderVO.setServiceGoods(serviceGoodsIdMap.get(record.getServiceGoodsId()));
+            }
             orderVO.setStatus(OrderStatusEnum.getByValue(record.getStatus()).getName());
             if (includeCustomer) {
                 orderVO.setCustomerInfo(customerIdMap.get(record.getCustomerId()));

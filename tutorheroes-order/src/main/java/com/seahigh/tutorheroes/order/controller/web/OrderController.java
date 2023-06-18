@@ -35,12 +35,6 @@ public class OrderController {
     @Resource
     private OrderService orderService;
     @Resource
-    private CustomOfferService customOfferService;
-    @Resource
-    private ServiceGoodsFeignClient serviceGoodsFeignClient;
-    @Resource
-    private UserFeignClient userFeignClient;
-    @Resource
     private OrderBeanUtil orderBeanUtil;
 
     @PostMapping

@@ -7,6 +7,7 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.order.DTO.BackstageOrderQueryDTO;
 import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.access.CustomOfferAccess;
@@ -39,10 +40,8 @@ import java.util.*;
 public class OrderService {
     @Resource
     private OrderAccess orderAccess;
-
     @Resource
     private CustomOfferAccess customOfferAccess;
-
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
 
@@ -146,12 +145,16 @@ public class OrderService {
         }
     }
 
+    public List<Order> getOrdersWithAsTutor(Long customerId) {
+        return orderAccess.retrieveDealtOrder(customerId, AuthUserContext.get().getId());
+    }
+
+    public Page<Order> getOrderInPage(PageDTO pageDTO, BackstageOrderQueryDTO orderQueryDTO) {
+        return orderAccess.retrieveOrdersInPage(pageDTO, orderQueryDTO);
+    }
+
     private BigDecimal _calculateServiceFee(BigDecimal price) {
         // 5% 的服务费
         return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.CEILING);
-    }
-
-    public List<Order> getOrdersWithAsTutor(Long customerId) {
-        return orderAccess.retrieveDealtOrder(customerId, AuthUserContext.get().getId());
     }
 }

@@ -35,19 +35,14 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class CustomOfferService {
-
     @Resource
     private CustomOfferAccess customOfferAccess;
-
     @Resource
     private CustomOfferExtraFieldAccess customOfferExtraFieldAccess;
-
     @Resource
     private OrderService orderService;
-
     @Resource
     private OrderAccess orderAccess;
-
 
     @Transactional
     public ServerResponseEntity<CustomOfferVO> create(CustomOfferDTO customOfferDTO) {

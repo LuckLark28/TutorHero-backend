@@ -11,6 +11,7 @@ import com.qiniu.util.Auth;
 import com.qiniu.util.StringMap;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.business.config.OSSConfig;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,8 +39,8 @@ public class OssController {
         final String bucket = ossConfig.getBucket();
 
         log.info(fileName);
-        String[] split = fileName.split("\\.");
-        fileName = split[0] + "_" + UUID.randomUUID() + "." + split[1];
+        String[] split = fileName.replace(" ", "_").split("\\.");
+        fileName = split[0] + "_" + UUID.randomUUID().toString().replace("-", "") + "." + split[1];
         fileName = String.format("%s/%s/%s/%s", DateUtil.date().year(), DateUtil.date().month(), DateUtil.date().dayOfMonth(), fileName);
 
         StringMap putPolicy = new StringMap();

@@ -36,15 +36,20 @@ public class PageUtil<T extends BaseModel, K> {
         }
 
         methodMap.forEach((k, v) -> {
-            if (v != null && !(v instanceof List)) {
-                queryWrapper.like(k, v);
-            } else if (k.startsWith("time") && v != null && ((List<?>) v).size() == 2) {
-                List<?> timeDuration = (List<?>) v;
-                queryWrapper.between(k, timeDuration.get(0), timeDuration.get(1));
-            } else if (v != null && ((List<?>) v).size() > 0) {
-                // 这里 (List) 类型转变很重要，否则数据结构会是 Object 里面套 List，而不是直接 List
-                // 进而导致 in 失效
-                queryWrapper.in(k, (List<?>) v);
+            if (v != null) {
+                if (k.endsWith("_from") && v instanceof Long) {
+                    queryWrapper.ge(k.substring(0, k.length() - 5), v);
+                } else if (k.endsWith("_to") && v instanceof Long) {
+                    queryWrapper.le(k.substring(0, k.length() - 3), v);
+                } else if (v instanceof List) {
+                    queryWrapper.in(k, (List<?>) v);
+                } else if (k.endsWith("_id") || k.equals("id")) {
+                    queryWrapper.eq(k, v);
+                } else if (!(v instanceof String)) {
+                    queryWrapper.eq(k, v);
+                } else {
+                    queryWrapper.like(k, v);
+                }
             }
         });
 

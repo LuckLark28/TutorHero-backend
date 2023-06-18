@@ -6,6 +6,7 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
+import com.seahigh.tutorheroes.service.DTO.BackstageServiceQueryDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
@@ -62,10 +63,7 @@ public class ServiceController {
     }
 
     @GetMapping("/page")
-    public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(@Valid PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
-        if (Objects.equals(queryDTO.getStatus(), -1)) {
-            queryDTO.setStatus(null);
-        }
+    public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(@Valid PageDTO pageDTO, BackstageServiceQueryDTO queryDTO) {
         log.info("get service goods in page: {}", queryDTO);
         log.info("page: {}", pageDTO);
         return serviceGoodsService.getServiceGoodsInPage(pageDTO, queryDTO);

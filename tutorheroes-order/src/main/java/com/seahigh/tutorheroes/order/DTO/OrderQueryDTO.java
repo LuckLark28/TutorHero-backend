@@ -13,9 +13,17 @@ import java.util.List;
 public class OrderQueryDTO {
     private List<Integer> status;
 
-    private List<Long> timeCreated;
+    private Long timeCreatedFrom;
 
-    private List<Long> timeToDeliver;
+    private Long timeCreatedTo;
+
+    private Long timeToDeliverFrom;
+
+    private Long timeToDeliverTo;
+
+//    private List<Long> timeCreated;
+
+//    private List<Long> timeToDeliver;
 
     private Long customerId;
 

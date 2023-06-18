@@ -126,3 +126,4 @@ insert into tutorheroes_university.course_category (id, time_created, chinese_na
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, level, parent_id) values (null, now(), '服装设计', 2, 5);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, level, parent_id) values (null, now(), '珠宝设计', 2, 5);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, level, parent_id) values (null, now(), '室内设计', 2, 5);
+insert into tutorheroes_university.course_category (id, time_created, chinese_name, level, parent_id) values (null, now(), '统计', 2, 1);

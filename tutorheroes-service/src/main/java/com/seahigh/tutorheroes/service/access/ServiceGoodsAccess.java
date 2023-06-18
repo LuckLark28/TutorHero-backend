@@ -4,8 +4,10 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
+import com.seahigh.tutorheroes.service.DTO.BackstageServiceQueryDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.access.mapper.ServiceGoodsMapper;
 import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
@@ -58,10 +60,11 @@ public class ServiceGoodsAccess {
         serviceGoodsMapper.updateById(serviceGoods);
     }
 
-    public Page<ServiceGoods> retrieveServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
+    public Page<ServiceGoods> retrieveServiceGoodsInPage(PageDTO pageDTO, BackstageServiceQueryDTO queryDTO) {
         Page<ServiceGoods> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
 
-        QueryWrapper<ServiceGoods> queryWrapper = pageUtil.retrievePage(pageDTO, queryDTO);
+        PageUtil<ServiceGoods, BackstageServiceQueryDTO> baseModelObjectPageUtil = new PageUtil<>();
+        QueryWrapper<ServiceGoods> queryWrapper = baseModelObjectPageUtil.retrievePage(pageDTO, queryDTO);
 
         return serviceGoodsMapper.selectPage(page, queryWrapper);
     }

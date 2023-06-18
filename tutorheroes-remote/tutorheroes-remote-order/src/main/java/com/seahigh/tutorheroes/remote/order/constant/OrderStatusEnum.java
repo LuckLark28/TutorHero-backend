@@ -15,7 +15,7 @@ public enum OrderStatusEnum {
     WAIT_RATE(4, "待评价"),
     PENDING_REFUND(5, "订单发起退款"),
     REFUNDED(6, "订单退款成功"),
-    TIMEOUT(7, "订单超时失败"),
+    TIMEOUT(7, "超时失败"),
     FINISHED(8, "已完成"),
     ;
 

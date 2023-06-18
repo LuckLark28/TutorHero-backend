@@ -2,7 +2,6 @@ package com.seahigh.tutorheroes.order.VO;
 
 import com.seahigh.tutorheroes.common.vo.BaseVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
-import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

@@ -3,9 +3,11 @@ package com.seahigh.tutorheroes.order.access;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.order.DTO.BackstageOrderQueryDTO;
 import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.access.mapper.OrderMapper;
 import com.seahigh.tutorheroes.order.constant.OrderSourceType;
@@ -31,6 +33,7 @@ public class OrderAccess {
     private final BaseQueryWrapperFactory<Order> queryFactory = new BaseQueryWrapperFactory<>();
 
     private final PageUtil<Order, OrderQueryDTO> pageUtil = new PageUtil<>();
+    private final PageUtil<Order, BackstageOrderQueryDTO> backstageQueryUtil = new PageUtil<>();
 
     /**
      * 获取已经生成的，未超时订单
@@ -108,5 +111,10 @@ public class OrderAccess {
         queryWrapper.eq("status", statusEnum.getValue());
         return orderMapper.selectCount(queryWrapper);
 
+    }
+
+    public Page<Order> retrieveOrdersInPage(PageDTO pageDTO, BackstageOrderQueryDTO orderQueryDTO) {
+        QueryWrapper<Order> orderQueryWrapper = backstageQueryUtil.retrievePage(pageDTO, orderQueryDTO);
+        return orderMapper.selectPage(new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize()), orderQueryWrapper);
     }
 }

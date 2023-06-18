@@ -240,7 +240,7 @@ public class ServiceGoodsService {
         return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, false, false, false);
     }
 
-    public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
+    public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(PageDTO pageDTO, BackstageServiceQueryDTO queryDTO) {
         Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, queryDTO);
 
         PageVO<ServiceGoodsVO> pageVO = new PageVO<>();
