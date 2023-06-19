@@ -1,11 +1,10 @@
 package com.seahigh.tutorheroes.user.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
-import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
-import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
 import com.seahigh.tutorheroes.user.service.tutor.TutorEducationService;
 import com.seahigh.tutorheroes.user.service.tutor.TutorService;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -47,6 +47,11 @@ public class TutorController {
     @PostMapping("/become-tutor-finish")
     public ServerResponseEntity<String> becomeTutorFinish() {
         return tutorService.becomeTutorFinish();
+    }
+
+    @GetMapping("/self-tutor-education")
+    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducation() {
+        return tutorEducationService.getTutorEducation(AuthUserContext.get().getId(), true);
     }
 
     @GetMapping("/tutor-name")

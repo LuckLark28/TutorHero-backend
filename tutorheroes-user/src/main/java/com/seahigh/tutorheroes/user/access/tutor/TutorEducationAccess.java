@@ -56,6 +56,12 @@ public class TutorEducationAccess {
         return tutorEducationMapper.selectList(queryWrapper);
     }
 
+    public List<TutorEducation> retrieveTutorEducations(List<Long> userIds) {
+        QueryWrapper<TutorEducation> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("tutor_id", userIds);
+        return tutorEducationMapper.selectList(queryWrapper);
+    }
+
     public List<TutorEducation> retrieveTutorEducationByUniversityAndDegree(Long tutorId, Long universityId, Integer degree) {
         QueryWrapper<TutorEducation> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.eq("tutor_id", tutorId);

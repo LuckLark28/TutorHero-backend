@@ -4,7 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
-import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
+import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
 import com.seahigh.tutorheroes.user.constants.GenderEnum;
 import com.seahigh.tutorheroes.user.constants.TutorDegreeEnum;
@@ -36,7 +36,7 @@ public class TutorBeanUtils {
      * @param tutorEducations 从数据库中查出来的数据
      * @return 转换后的数据
      */
-    public List<TutorEducationVO> _mapModelToTutorEducationVO(List<TutorEducation> tutorEducations) {
+    public List<TutorEducationVO> _mapModelToTutorEducationVO(List<TutorEducation> tutorEducations, Boolean includeCertificate) {
         List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
 
         // 请求 university 数据, 如果没有数据, let it crash
@@ -49,7 +49,9 @@ public class TutorBeanUtils {
             TutorEducationVO tutorEducationVO = BeanUtil.copyProperties(e, TutorEducationVO.class);
             tutorEducationVO.setDegree(TutorDegreeEnum.getNameByValue(e.getDegree()));
             tutorEducationVO.setUniversityBasicInfo(universityBasicInfoVOMap.get(e.getUniversityId()));
-            tutorEducationVO.setCertificate(Arrays.asList(e.getCertificate().split(",")));
+            if (includeCertificate) {
+                tutorEducationVO.setCertificate(Arrays.asList(e.getCertificate().split(",")));
+            }
             res.add(tutorEducationVO);
         });
         return res;

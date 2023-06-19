@@ -20,7 +20,9 @@ public class TutorBasicInfoVO {
 
     private String level;
 
-    private String country;
+    private TutorEducationVO highestEducation;
+
+//    private String country;
 
     private Long timeCreated;
 

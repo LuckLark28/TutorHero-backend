@@ -4,20 +4,21 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
+import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
+import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
+import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
 import com.seahigh.tutorheroes.user.access.tutor.*;
 import com.seahigh.tutorheroes.user.access.user.UserAccess;
-import com.seahigh.tutorheroes.user.constants.GenderEnum;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
 import com.seahigh.tutorheroes.user.model.user.TutorInvitationLog;
 import com.seahigh.tutorheroes.user.model.user.User;
-import com.seahigh.tutorheroes.user.model.user.UserInvitationLog;
 import com.seahigh.tutorheroes.user.utils.TutorBeanUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -51,32 +52,8 @@ public class TutorService {
     private TutorStatisticsAccess tutorStatisticsAccess;
     @Resource
     private TutorInvitationLogAccess tutorInvitationLogAccess;
-
-    /**
-     * TODO 分页获取导师列表
-     */
-//    public ServerResponseEntity<List<TutorVO>> getTutorsInPage(PageDTO pageDTO, TutorQueryDTO tutorQueryDTO) {
-//        Page<Tutor> tutorPage = tutorAccess.retrieveTutorPage(pageDTO, tutorQueryDTO);
-//        List<Tutor> tutors = tutorPage.getRecords();
-//        List<Long> tutorIds = tutors.stream().map(Tutor::getId).collect(Collectors.toList());
-//
-//        List<User> users = userAccess.retrieveUsersByIds(tutorIds);
-//
-//        HashMap<Long, User> userMap = new HashMap<>();
-//        users.forEach(e -> userMap.put(e.getId(), e));
-//
-//        HashMap<Long, Tutor> tutorMap = new HashMap<>();
-//        tutors.forEach(e -> tutorMap.put(e.getId(), e));
-//
-//        List<TutorVO> tutorVOS = new ArrayList<>();
-//        for (Long tutorId : tutorIds) {
-//            User user = userMap.get(tutorId);
-//            Tutor tutor = tutorMap.get(tutorId);
-//            tutorVOS.add(_mapModelToTutorVO(tutor, user));
-//        }
-//
-//        return ServerResponseEntity.success(tutorVOS);
-//    }
+    @Resource
+    private UniversityFeignClient universityFeignClient;
 
     /**
      * 成为导师第一步，完善个人的 profile
@@ -228,14 +205,47 @@ public class TutorService {
      * @return tutor 的基本信息
      */
     public List<TutorBasicInfoVO> getTutorBasicInfos(List<Long> tutorIds) {
+        if (tutorIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
         List<Tutor> tutors = tutorAccess.retrieveTutorsByIds(tutorIds);
         List<User> users = userAccess.retrieveUsersByIds(tutorIds);
         Map<Long, User> userIdMap = users.stream().collect(Collectors.toMap(User::getId, e -> e));
+
+        // 获得对应的最高学历
+
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducations(tutorIds);
+        Map<Long, List<TutorEducation>> idTutorEducationMap = tutorEducations.stream().collect(Collectors.groupingBy(TutorEducation::getTutorId));
+
+        List<Long> universityIds = tutorEducations.stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
+        List<UniversityBasicInfoVO> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
+        Map<Long, UniversityBasicInfoVO> idUniversityBasicInfoMap = universityBasicInfoByIds.stream().collect(Collectors.toMap(UniversityBasicInfoVO::getId, e -> e));
+
 
         List<TutorBasicInfoVO> tutorBasicInfoVOs = new ArrayList<>();
         for (Tutor tutor : tutors) {
             User user = userIdMap.get(tutor.getId());
             TutorBasicInfoVO tutorBasicInfoVO = tutorBeanUtils.mapModelToTutorBasicInfoVO(user, tutor);
+
+            List<TutorEducation> collect = idTutorEducationMap.get(tutor.getId()).stream().filter(e -> e.getVerified() == 1).collect(Collectors.toList());
+            TutorEducation tutorEducation;
+            if (collect.size() == 0) {
+                Optional<TutorEducation> max = tutorEducations.stream().max(Comparator.comparing(TutorEducation::getDegree));
+                if (max.isPresent()) {
+                    // 如果没有已认证的学历，则返回最高学历
+                    tutorEducation = max.get();
+                } else {
+                    // TODO 报警
+                    throw new RuntimeException("Tutor状态异常！");
+                }
+            } else {
+                // 如果有已认证的学历，返回已认证的学历中最高的学历
+                tutorEducation = collect.stream().max(Comparator.comparing(TutorEducation::getDegree)).get();
+            }
+            TutorEducationVO tutorEducationVO = tutorBeanUtils.mapModelToTutorEducationVO(tutorEducation, idUniversityBasicInfoMap.get(tutorEducation.getUniversityId()));
+            tutorBasicInfoVO.setHighestEducation(tutorEducationVO);
+
             tutorBasicInfoVOs.add(tutorBasicInfoVO);
         }
         return tutorBasicInfoVOs;

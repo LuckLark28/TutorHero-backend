@@ -1,16 +1,12 @@
 package com.seahigh.tutorheroes.user.controller.backstage;
 
-import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.user.DTO.tutor.TutorQueryDTO;
-import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
-import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
+import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.user.service.tutor.TutorEducationService;
 import com.seahigh.tutorheroes.user.service.tutor.TutorService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import javax.validation.Valid;
 import java.util.List;
 
 /**

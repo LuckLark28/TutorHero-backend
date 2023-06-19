@@ -6,9 +6,9 @@ import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
+import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
-import com.seahigh.tutorheroes.user.VO.tutor.TutorEducationVO;
 import com.seahigh.tutorheroes.user.access.tutor.TutorEducationAccess;
 import com.seahigh.tutorheroes.user.constants.TutorDegreeEnum;
 import com.seahigh.tutorheroes.user.constants.TutorEducationStatusEnum;
@@ -77,12 +77,12 @@ public class TutorEducationService {
         return ServerResponseEntity.success("删除成功");
     }
 
-    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducation(Long tutorId) {
+    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducation(Long tutorId, Boolean includeCertificate) {
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
         if (tutorEducations.size() == 0) {
             return ServerResponseEntity.success(Collections.emptyList());
         }
-        List<TutorEducationVO> res = tutorBeanUtils._mapModelToTutorEducationVO(tutorEducations);
+        List<TutorEducationVO> res = tutorBeanUtils._mapModelToTutorEducationVO(tutorEducations, includeCertificate);
         return ServerResponseEntity.success(res);
     }
 
@@ -113,7 +113,7 @@ public class TutorEducationService {
         if (tutorEducations.size() == 0) {
             return ServerResponseEntity.success(Collections.emptyList());
         }
-        return ServerResponseEntity.success(tutorBeanUtils._mapModelToTutorEducationVO(tutorEducations));
+        return ServerResponseEntity.success(tutorBeanUtils._mapModelToTutorEducationVO(tutorEducations, true));
     }
 
     public ServerResponseEntity<String> verifyTutorEducation(Long tutorEducationId) {
