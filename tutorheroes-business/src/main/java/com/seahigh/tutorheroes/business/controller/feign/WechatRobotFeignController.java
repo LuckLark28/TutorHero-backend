@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.business.controller.feign;
 
+import com.seahigh.tutorheroes.business.config.WebhookConfig;
 import com.seahigh.tutorheroes.business.service.WechatWebhookService;
 import com.seahigh.tutorheroes.remote.business.DTO.ServiceGoodsNotificationDTO;
 import com.seahigh.tutorheroes.remote.business.constant.WechatRobotEnum;
@@ -19,6 +20,8 @@ import javax.annotation.Resource;
 public class WechatRobotFeignController implements WechatRobotClient {
     @Resource
     private WechatWebhookService wechatWebhookService;
+    @Resource
+    private WebhookConfig webhookConfig;
 
     public String sendWechatNotify(WechatRobotEnum wechatRobotEnum, String content) {
 //        switch (wechatRobotEnum) {
@@ -30,6 +33,9 @@ public class WechatRobotFeignController implements WechatRobotClient {
 
     @Override
     public String sendNewGoodsAuditMessage(ServiceGoodsNotificationDTO serviceGoodsNotificationDTO) {
-        return wechatWebhookService.sendNewGoodsMessage(serviceGoodsNotificationDTO);
+        if (webhookConfig.getEnabled()) {
+            return wechatWebhookService.sendNewGoodsMessage(serviceGoodsNotificationDTO);
+        }
+        return "";
     }
 }
