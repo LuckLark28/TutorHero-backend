@@ -3,7 +3,6 @@ package com.seahigh.tutorheroes.business.service;
 import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.business.VO.UserChatVO;
 import com.seahigh.tutorheroes.business.access.UserChatAccess;
-import com.seahigh.tutorheroes.business.config.IP2RegionConfig;
 import com.seahigh.tutorheroes.business.model.UserChat;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
@@ -29,7 +28,7 @@ public class RongCloudService {
     @Resource
     private UserFeignClient userFeignClient;
     @Resource
-    private IP2RegionConfig ip2RegionConfig;
+    private Searcher ip2RegionSearcher;
 
     public ServerResponseEntity<UserChatVO> createUserChat(Long userId) {
         UserChat userChat = new UserChat();
@@ -78,10 +77,7 @@ public class RongCloudService {
 
     @SneakyThrows
     private String _getCountry(String ip) {
-        Searcher searcher;
-        searcher = Searcher.newWithFileOnly(ip2RegionConfig.getDbPath());
-        String region = searcher.search(ip);
-        searcher.close();
+        String region = ip2RegionSearcher.search(ip);
         log.info(region);
         return region.split("\\|")[0];
     }
