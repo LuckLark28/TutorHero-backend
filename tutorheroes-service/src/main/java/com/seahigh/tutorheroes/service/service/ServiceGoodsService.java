@@ -1,7 +1,6 @@
 package com.seahigh.tutorheroes.service.service;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -10,7 +9,6 @@ import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.CompareUtils;
 import com.seahigh.tutorheroes.remote.business.DTO.ServiceGoodsNotificationDTO;
-import com.seahigh.tutorheroes.remote.business.constant.WechatRobotEnum;
 import com.seahigh.tutorheroes.remote.business.feign.WechatRobotClient;
 import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
@@ -169,13 +167,12 @@ public class ServiceGoodsService {
 
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.AUDITING);
 
-
-
         // 发送企业微信通知
         ServiceGoodsNotificationDTO serviceGoodsNotificationDTO = BeanUtil.copyProperties(serviceGoods, ServiceGoodsNotificationDTO.class);
         serviceGoodsNotificationDTO.setBusinessType(BusinessTypeConstant.getNameByValue(serviceGoods.getBusinessType()));
         serviceGoodsNotificationDTO.setImageUrl(serviceGoods.getImages().split(",")[0]);
         wechatRobotClient.sendNewGoodsAuditMessage(serviceGoodsNotificationDTO);
+
         return ServerResponseEntity.success("发布成功！");
     }
 
@@ -272,9 +269,10 @@ public class ServiceGoodsService {
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods(Integer businessType) {
         log.info("查询首页推荐商品, businessType: {}", businessType);
         List<ServiceGoods> bestServiceGoods = serviceGoodsAccess.retrieveServiceGoodsByStatisticsDesc(businessType, 6);
+        List<Long> bestServiceGoodsIds = bestServiceGoods.stream().map(ServiceGoods::getId).collect(Collectors.toList());
         List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveZeroServiceGoodsStatistics(businessType, 2);
         if (serviceRateStatistics.size() > 0) {
-            List<Long> zeroServiceGoodsIds = serviceRateStatistics.stream().map(ServiceRateStatistics::getId).collect(Collectors.toList());
+            List<Long> zeroServiceGoodsIds = serviceRateStatistics.stream().map(ServiceRateStatistics::getId).filter(id -> !bestServiceGoodsIds.contains(id)).collect(Collectors.toList());
             bestServiceGoods.addAll(serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(zeroServiceGoodsIds));
         }
 
