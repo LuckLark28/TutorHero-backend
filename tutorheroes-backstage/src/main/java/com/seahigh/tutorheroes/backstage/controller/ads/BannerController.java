@@ -31,6 +31,10 @@ public class BannerController {
         if (bannerDTO.getId() != null) {
             return ServerResponseEntity.showFailMsg("错误传参");
         }
+        // 前端传的 status 是字符串，比如 全部、上架、下架，需要转换成数字
+        if (bannerDTO.getStatus() != null) {
+            bannerDTO.setStatus(BannerStatusEnum.getEnumByName(bannerDTO.getStatus()).getValue().toString());
+        }
         return bannerService.createBanner(bannerDTO);
     }
     @PutMapping

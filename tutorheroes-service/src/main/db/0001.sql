@@ -19,8 +19,6 @@ create table if not exists tutorheroes_service.service_goods (
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
-alter table tutorheroes_service.service_goods modify description TEXT comment '描述';
-
 create index idx_service_goods_tutor_id on tutorheroes_service.service_goods (tutor_id, time_deleted);
 create index idx_service_goods_course_category_id on tutorheroes_service.service_goods (course_category_id, time_deleted, status);
 create index idx_service_goods_business_type on tutorheroes_service.service_goods (business_type, time_deleted, status);

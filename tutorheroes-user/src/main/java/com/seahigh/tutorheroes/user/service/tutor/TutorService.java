@@ -244,6 +244,7 @@ public class TutorService {
                 tutorEducation = collect.stream().max(Comparator.comparing(TutorEducation::getDegree)).get();
             }
             TutorEducationVO tutorEducationVO = tutorBeanUtils.mapModelToTutorEducationVO(tutorEducation, idUniversityBasicInfoMap.get(tutorEducation.getUniversityId()));
+            tutorEducationVO.setCertificate(null);
             tutorBasicInfoVO.setHighestEducation(tutorEducationVO);
 
             tutorBasicInfoVOs.add(tutorBasicInfoVO);
