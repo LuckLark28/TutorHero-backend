@@ -67,5 +67,14 @@ public class PageUtil<T extends BaseModel, K> {
         }
         return queryWrapper;
     }
-
+    // 辅助函数，用于映射查询参数到实际的数据库字段
+    private String mapToActualField(String fieldName) {
+        if (fieldName.contains("start") || fieldName.contains("end")) {
+            return fieldName.substring(0, fieldName.lastIndexOf('_'));
+        } else if (fieldName.contains("min") || fieldName.contains("max")) {
+            return fieldName.substring(0, fieldName.lastIndexOf('_'));
+        } else {
+            return fieldName;
+        }
+    }
 }

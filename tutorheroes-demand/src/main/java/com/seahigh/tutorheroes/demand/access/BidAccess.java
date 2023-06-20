@@ -1,0 +1,34 @@
+package com.seahigh.tutorheroes.demand.access;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
+import com.seahigh.tutorheroes.demand.access.mapper.BidMapper;
+import com.seahigh.tutorheroes.demand.model.Bid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Repository;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+@Repository
+@Slf4j
+public class BidAccess {
+    @Resource
+    private BidMapper bidMapper;
+
+    private final BaseQueryWrapperFactory<Bid> queryFactory = new BaseQueryWrapperFactory<>();
+
+    public Bid insertBid(Bid bid){
+        bidMapper.insert(bid);
+        return bid;
+    }
+
+    public Bid retrieveBidById(Long id) { return bidMapper.selectById(id); }
+
+    public List<Bid> retrieveBidsByDemandId(Long demandId) {
+        QueryWrapper<Bid> bidQueryWrapper = queryFactory.getQueryWrapper()
+                .eq("demand_id", demandId)
+                .orderByDesc("time_created");
+        return bidMapper.selectList(bidQueryWrapper);
+    }
+}

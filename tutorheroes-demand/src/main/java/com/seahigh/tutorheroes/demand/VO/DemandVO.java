@@ -1,8 +1,12 @@
 package com.seahigh.tutorheroes.demand.VO;
 
 import com.seahigh.tutorheroes.common.vo.BaseVO;
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
+import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -14,24 +18,24 @@ import lombok.EqualsAndHashCode;
 public class DemandVO extends BaseVO {
 
     /**
-     * 需求的发布者
+     * 需求的发布者 // TODO 到时候变成userBasicInfoVO
      */
     private Long userId;
 
     /**
      * 需求的类别, 0: 课程辅导, 1: 作业辅导，2: 文书代写，3: 考前复习，4: 修改简历
      */
-    private String category;
+    private String type;
 
     /**
      * 需求需要的能力，即专业方向
      */
-    private String[] abilities;
+    private CourseCategoryVO ability;
 
     /**
-     * 学校 id
+     * 学校信息
      */
-    private Long universityId;
+    private UniversityBasicInfoVO university;
 
     /**
      * 课程编号
@@ -40,29 +44,30 @@ public class DemandVO extends BaseVO {
 
 
     /**
-     * 需求标题
-     */
-    private String title;
-
-    /**
      * 需求描述
      */
-    private String detail;
+    private String description;
 
     /**
      * 相关附件的URL，最多5个
      */
-    private String[] attachments;
+    private List<String> attachments;
 
     /**
-     * 需求预算
+     * 需求的截止日期，deadline
      */
-    private Double budget;
+    private Long deadline;
 
     /**
-     * 交付时间戳
+     * 需求预算 - 货币种类
+     *    0. CNY 1. USD 2. GBP etc
      */
-    private Long timeToDeliver;
+    private String budgetCurrency;
+
+    /**
+     * 需求预算 - 金额
+     */
+    private String budgetMoney;
 
     /**
      * 需求状态, 0: 等待招标, 1: 成功招标, 2: 超时
