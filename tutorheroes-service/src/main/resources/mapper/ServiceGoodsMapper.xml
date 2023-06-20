@@ -50,4 +50,14 @@
             service_rate_statistics.five_star_count desc, service_rate_statistics.total_rate_count desc
         </trim>
     </select>
+    <select id="selectBestSellingServiceGoods" resultType="com.seahigh.tutorheroes.service.model.ServiceGoods">
+        select sg.id, sg.time_created, sg.tutor_id, sg.title, sg.description, sg.course_category_id, sg.images, sg.video, sg.search_tags, sg.business_type, sg.status from tutorheroes_service.service_goods as sg
+            left join tutorheroes_service.service_rate_statistics on sg.id = service_rate_statistics.id
+            where sg.business_type = #{businessType} and sg.status = 2 and sg.time_deleted = 0
+            order by
+            <trim prefixOverrides=",">
+                service_rate_statistics.five_star_count desc, service_rate_statistics.total_rate_count desc
+            </trim>
+            limit 0, #{limit}
+    </select>
 </mapper>

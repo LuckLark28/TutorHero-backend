@@ -7,6 +7,8 @@ import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * @author wangyonggang
  * @date 2023/4/17
@@ -20,4 +22,6 @@ public interface ServiceGoodsMapper extends BaseMapper<ServiceGoods> {
      * @return 分页对象
      */
     Page<ServiceGoods> iSelectPage(@Param("page") Page<ServiceGoods> page, @Param("query") ServiceGoodsQueryDTO serviceGoodsQueryDTO);
+
+    List<ServiceGoods> selectBestSellingServiceGoods(@Param("businessType") Integer businessType, @Param("limit") Integer limit);
 }

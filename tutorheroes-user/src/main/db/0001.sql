@@ -123,9 +123,6 @@ create table tutorheroes_user.tutor_statistics (
     primary key (id)
 ) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '导师统计数据表';
 
-INSERT INTO tutorheroes_user.user (id, time_created, time_updated, time_deleted, email, phone, open_id, union_id, wechat_nickname, wechat_avatar, nickname, avatar, name, invite_code, source_from, inviter_id, is_tutor, status) VALUES (1644496269906939904, 1684898810, 1686361365, 0, 'wangyg0042@163.com', '', '', '', null, null, 'sally', 'http://oss.tutorhero.top/FmhXe3x4C8I8543lBBe6RhL4VF-l', '', '', '', 0, 1, 1);
-INSERT INTO tutorheroes_user.user (id, time_created, time_updated, time_deleted, email, phone, open_id, union_id, wechat_nickname, wechat_avatar, nickname, avatar, name, invite_code, source_from, inviter_id, is_tutor, status) VALUES (1655923304985841666, 1685687420, 0, 0, 'debug@tutorhero.top', '', '', '', '', '', 'ophelia', '', '', '', '', 0, 0, 1);
-
 create table tutorheroes_user.user_invitation_log (
     id bigint unsigned not null comment '主键',
     time_created bigint unsigned not null comment '创建时间',

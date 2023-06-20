@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.service.access;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.service.access.mapper.ServiceRateStatisticsMapper;
@@ -47,6 +48,14 @@ public class ServiceRateStatisticsAccess {
     public List<ServiceRateStatistics> retrieveAllServiceGoodsStatistics(Integer businessType) {
         QueryWrapper<ServiceRateStatistics> queryWrapper = queryWrapperFactory.getQueryWrapper();
         queryWrapper.eq("business_type", businessType);
+        return serviceRateStatisticsMapper.selectList(queryWrapper);
+    }
+
+    public List<ServiceRateStatistics> retrieveZeroServiceGoodsStatistics(Integer businessType, Integer limit) {
+        QueryWrapper<ServiceRateStatistics> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("business_type", businessType);
+        queryWrapper.orderByAsc("total_rate_count");
+        queryWrapper.last(StrUtil.format("limit {}", limit));
         return serviceRateStatisticsMapper.selectList(queryWrapper);
     }
 }

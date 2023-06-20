@@ -8,7 +8,7 @@ create table if not exists tutorheroes_service.service_goods (
 
     tutor_id bigint unsigned not null comment '导师id',
     title varchar(80) not null default '' comment '标题',
-    description TEXT not null default '' comment '描述',
+    description TEXT not null comment '描述',
 
     course_category_id bigint unsigned not null default 0 comment '课程分类id',
     images varchar(1024) not null default '' comment '图片',

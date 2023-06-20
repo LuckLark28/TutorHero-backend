@@ -53,6 +53,10 @@ public class ServiceGoodsAccess {
         return serviceGoodsMapper.selectList(queryWrapper);
     }
 
+    public List<ServiceGoods> retrieveServiceGoodsByStatisticsDesc(Integer businessType, Integer limit) {
+        return serviceGoodsMapper.selectBestSellingServiceGoods(businessType, limit);
+    }
+
     public void updateServiceGoodsStatus(Long id, Integer status) {
         ServiceGoods serviceGoods = new ServiceGoods();
         serviceGoods.setId(id);

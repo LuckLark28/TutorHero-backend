@@ -40,7 +40,6 @@ create table if not exists tutorheroes_university.course_category (
     primary key (id)
 ) comment '课程专业类别表';
 
-# insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level) values (1, now(), '数学', 'Math', '数学相关', 1);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level) values (1, now(), '理科', 'Science', '理科相关', 1);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level) values (2, now(), '工科', 'Engineering', '工科相关', 1);
 insert into tutorheroes_university.course_category (id, time_created, chinese_name, english_name, description, level) values (3, now(), '商科', 'Business', '商科', 1);

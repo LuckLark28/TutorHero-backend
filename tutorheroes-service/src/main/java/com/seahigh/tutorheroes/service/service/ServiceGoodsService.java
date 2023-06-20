@@ -169,6 +169,8 @@ public class ServiceGoodsService {
 
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.AUDITING);
 
+
+
         // 发送企业微信通知
         ServiceGoodsNotificationDTO serviceGoodsNotificationDTO = BeanUtil.copyProperties(serviceGoods, ServiceGoodsNotificationDTO.class);
         serviceGoodsNotificationDTO.setBusinessType(BusinessTypeConstant.getNameByValue(serviceGoods.getBusinessType()));
@@ -268,38 +270,15 @@ public class ServiceGoodsService {
     }
 
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods(Integer businessType) {
-        log.info("查询首页推荐商品");
-
-        List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveAllServiceGoodsStatistics(businessType);
-        if (serviceRateStatistics.size() == 0) {
-            return ServerResponseEntity.success(Collections.emptyList());
-        }
-        serviceRateStatistics.sort((o1, o2) -> {
-            if (!Objects.equals(o1.getFiveStarCount(), o2.getFiveStarCount())) {
-                return Math.toIntExact(o1.getFiveStarCount() - o2.getFiveStarCount());
-            } else {
-                return Math.toIntExact(o1.getTotalRateCount() - o2.getTotalRateCount());
-            }
-        });
-
-        List<Long> bestServiceGoodsIds = new ArrayList<>();
-        List<Long> worstServiceGoodsIds = new ArrayList<>();
-
-        for (int i = 0; i < serviceRateStatistics.size(); i++) {
-            if (i < 3) {
-                bestServiceGoodsIds.add(serviceRateStatistics.get(i).getId());
-            } else if (i > serviceRateStatistics.size() - 10) {
-                worstServiceGoodsIds.add(serviceRateStatistics.get(i).getId());
-            }
+        log.info("查询首页推荐商品, businessType: {}", businessType);
+        List<ServiceGoods> bestServiceGoods = serviceGoodsAccess.retrieveServiceGoodsByStatisticsDesc(businessType, 6);
+        List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveZeroServiceGoodsStatistics(businessType, 2);
+        if (serviceRateStatistics.size() > 0) {
+            List<Long> zeroServiceGoodsIds = serviceRateStatistics.stream().map(ServiceRateStatistics::getId).collect(Collectors.toList());
+            bestServiceGoods.addAll(serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(zeroServiceGoodsIds));
         }
 
-        if (serviceRateStatistics.size() > 4) {
-            bestServiceGoodsIds.add(RandomUtil.randomEle(worstServiceGoodsIds));
-        }
-
-        List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(bestServiceGoodsIds);
-
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, true, true, true);
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(bestServiceGoods, true, true, true);
         return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
     }
 
