@@ -18,8 +18,6 @@ import java.math.BigDecimal;
 public class ServicePricePackage extends BaseModel {
     private Long serviceGoodsId;
 
-    private String name;
-
     private String detail;
 
     /**

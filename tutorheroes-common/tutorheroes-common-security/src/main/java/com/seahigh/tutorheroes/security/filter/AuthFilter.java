@@ -2,7 +2,6 @@ package com.seahigh.tutorheroes.security.filter;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
-import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig;
 import com.seahigh.tutorheroes.common.handler.HttpHandler;
 import com.seahigh.tutorheroes.common.response.ResponseEnum;
@@ -12,13 +11,12 @@ import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.security.TokenManager;
 import com.seahigh.tutorheroes.security.adapter.AuthConfigAdapter;
 import com.seahigh.tutorheroes.security.bo.UserInfoInTokenBO;
-import com.seahigh.tutorheroes.security.constant.Auth;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 
+import javax.annotation.Resource;
 import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -35,18 +33,18 @@ import java.util.Objects;
 @Component
 public class AuthFilter implements Filter {
 
-	private static Logger logger = LoggerFactory.getLogger(AuthFilter.class);
+	private static final Logger logger = LoggerFactory.getLogger(AuthFilter.class);
 
-	@Autowired
+	@Resource
 	private AuthConfigAdapter authConfigAdapter;
 
-	@Autowired
+	@Resource
 	private HttpHandler httpHandler;
 
-	@Autowired
+	@Resource
 	private TokenManager tokenManager;
 
-	@Autowired
+	@Resource
 	private FeignInsideAuthConfig feignInsideAuthConfig;
 
 	@Override

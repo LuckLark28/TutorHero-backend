@@ -8,11 +8,6 @@ import lombok.EqualsAndHashCode;
 @Data
 public class UserWriteOffLog extends BaseModel {
 
-    /**
-     * 用户 id
-     */
-    private Long userId;
-
     private String leaveReasonSelect;
 
     private String leaveReason;

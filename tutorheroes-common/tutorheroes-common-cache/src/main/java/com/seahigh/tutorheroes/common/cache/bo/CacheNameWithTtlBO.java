@@ -1,7 +1,7 @@
 package com.seahigh.tutorheroes.common.cache.bo;
 
 /**
- * 通过 cacheName 配置 和 时间告诉缓存多久清楚一遍
+ * 通过 cacheName 配置 和 时间告诉缓存多久清除一遍
  */
 public class CacheNameWithTtlBO {
 

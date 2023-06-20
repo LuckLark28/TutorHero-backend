@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.seahigh.tutorheroes</groupId>
         <artifactId>TutorHeroes</artifactId>
-        <version>0.6.0</version>
+        <version>0.8.0</version>
     </parent>
 
     <artifactId>tutorheroes-remote</artifactId>
@@ -14,6 +14,11 @@
     <description>tutorheroes 对内接口</description>
     <modules>
         <module>tutorheroes-remote-user</module>
+        <module>tutorheroes-remote-service</module>
+        <module>tutorheroes-remote-university</module>
+        <module>tutorheroes-remote-demand</module>
+        <module>tutorheroes-remote-order</module>
+        <module>tutorheroes-remote-business</module>
     </modules>
 
 

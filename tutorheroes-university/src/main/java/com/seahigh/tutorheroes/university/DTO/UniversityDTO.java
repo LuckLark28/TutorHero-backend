@@ -47,9 +47,9 @@ public class UniversityDTO {
     private String introduction;
 
     /**
-     * 学校等级
+     * qs 排名
      */
-    private Integer level;
+    private Integer qsRank;
 
     /**
      * 学校所在城市

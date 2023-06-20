@@ -8,14 +8,24 @@ import lombok.EqualsAndHashCode;
 @Data
 public class OrderRate extends BaseModel {
     /**
-     * 评论id, 雪花算法生成
-     */
-    private Long id;
-
-    /**
-     * 订单id
+     * 订单 id
      */
     private Long orderId;
+
+    /**
+     * 服务商品 id
+     */
+    private Long serviceGoodsId;
+
+    /**
+     * tutor id
+     */
+    private Long tutorId;
+
+    /**
+     * 客户 id
+     */
+    private Long customerId;
 
     /**
      * 评价内容
@@ -28,9 +38,17 @@ public class OrderRate extends BaseModel {
     private Integer score;
 
     /**
+     * 评价细节分数, 逗号分隔
+     */
+    private String breakdownScore;
+
+    /**
      * 评价图片, 用逗号分隔, 最多 3 张
      */
     private String images;
 
-    // TODO 想要加上一些 tag，比如：态度好，教学好，沟通好，态度差，教学差，沟通差
+    /**
+     * 用户评论还是默认好评, 0: 默认好评, 1: 用户评论， 2: 用户追评
+     */
+    private Integer rateType;
 }

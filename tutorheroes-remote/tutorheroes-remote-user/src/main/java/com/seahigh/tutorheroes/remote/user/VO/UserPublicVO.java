@@ -27,9 +27,9 @@ public class UserPublicVO {
     private String avatar;
 
     /**
-     * 所在国家
+     * 性别
      */
-    private String country;
+    private String gender;
 
     /**
      * 是否是 tutor

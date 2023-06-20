@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="description" content="email code">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    @media screen and (max-width: 600px) {
+      .main-table {
+        width: 100% !important;
+      }
+    }
+    .title::after {
+      content: "TutorHero, 留学更简单！";
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      font-family: 微软雅黑;
+    }
+    .welcome::after {
+      content: "尊敬的用户：";
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+<div style="background-color:#ECECEC;">
+  <table cellpadding="0" align="center" class="main-table"
+         style="width: 60%;height: 100%; margin: 0px auto; text-align: left; position: relative; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; border-bottom-left-radius: 5px; font-size: 14px; font-family: 微软雅黑, 黑体, serif; line-height: 1.5; box-shadow: rgb(153, 153, 153) 0px 0px 5px; border-collapse: collapse; background: #fff initial initial;">
+    <tbody>
+    <tr>
+      <th valign="middle"
+          style="height: 25px; line-height: 25px; padding: 15px 35px; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #409eff; background-color: #409eff; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom-right-radius: 0px; border-bottom-left-radius: 0px;" class="title">
+      </th>
+    </tr>
+    <tr>
+      <td style="word-break:break-all">
+        <div style="padding:25px 35px 40px; background-color:#fff;opacity:0.8;">
+
+          <h2 style="margin: 5px 0px; " class="welcome">
+          </h2>
+          <p>TutorHero <font color="#ff8c00">{nickname}</font> 向您的需求 <font color="#ff8c00">{demandId}</font> 发起了一个投标，标价 <font color="#ff8c00">{money}</font> 元。</p>
+          <p>您可以点击 <font color="#ff8c00">{demandId}</font> 查看订单交付情况，感谢您使用「TutorHero」～</p><br>
+
+          <div style="width:100%;margin:0 auto;">
+            <div style="padding:10px 10px 0;border-top:1px solid #ccc;color:#747474;margin-bottom:20px;line-height:1.3em;font-size:12px;text-align:right">
+              <p>──TutorHero</p>
+              <br>
+              <p>此为系统邮件，请勿回复<br>
+                Please do not reply to this email
+              </p>
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

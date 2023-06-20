@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
+import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_INSIDE_URL_PREFIX;
+
 /**
  * @author wangyonggang
  * @date 2023/4/18
@@ -16,9 +18,9 @@ import java.util.List;
 @FeignClient(value = "tutorheroes-user",contextId = "tutor")
 public interface TutorFeignClient {
 
-    @GetMapping("/tutor/basic-info")
-    ServerResponseEntity<TutorBasicInfoVO> getTutorBasicInfo(@RequestParam("tutorId") Long tutorId);
+    @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/tutor/basic-info")
+    TutorBasicInfoVO getTutorBasicInfo(@RequestParam("tutorId") Long tutorId);
 
-    @GetMapping("tutor/basic-info-list-by-ids")
-    ServerResponseEntity<List<TutorBasicInfoVO>> getTutorBasicInfosById(@RequestParam("tutorIds") List<Long> tutorIds);
+    @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/tutor/basic-info-list-by-ids")
+    List<TutorBasicInfoVO> getTutorBasicInfosById(@RequestParam("tutorIds") List<Long> tutorIds);
 }

@@ -4,10 +4,13 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
+import com.seahigh.tutorheroes.service.DTO.BackstageServiceQueryDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.access.mapper.ServiceGoodsMapper;
+import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
 import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import org.springframework.stereotype.Repository;
 
@@ -39,6 +42,21 @@ public class ServiceGoodsAccess {
         return serviceGoodsMapper.selectById(id);
     }
 
+    public List<ServiceGoods> retrieveServiceGoodsByIds(List<Long> ids) {
+        return serviceGoodsMapper.selectBatchIds(ids);
+    }
+
+    public List<ServiceGoods> retrieveOnSaleServiceGoodsByIds(List<Long> ids) {
+        QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("id", ids);
+        queryWrapper.eq("status", ServiceGoodsStatusConstant.ON_SALE);
+        return serviceGoodsMapper.selectList(queryWrapper);
+    }
+
+    public List<ServiceGoods> retrieveServiceGoodsByStatisticsDesc(Integer businessType, Integer limit) {
+        return serviceGoodsMapper.selectBestSellingServiceGoods(businessType, limit);
+    }
+
     public void updateServiceGoodsStatus(Long id, Integer status) {
         ServiceGoods serviceGoods = new ServiceGoods();
         serviceGoods.setId(id);
@@ -46,11 +64,11 @@ public class ServiceGoodsAccess {
         serviceGoodsMapper.updateById(serviceGoods);
     }
 
-    public Page<ServiceGoods> retrieveServiceGoodsInPage(PageDTO pageDTO, ServiceGoodsQueryDTO queryDTO) {
-
+    public Page<ServiceGoods> retrieveServiceGoodsInPage(PageDTO pageDTO, BackstageServiceQueryDTO queryDTO) {
         Page<ServiceGoods> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
 
-        QueryWrapper<ServiceGoods> queryWrapper = pageUtil.retrievePage(pageDTO, queryDTO);
+        PageUtil<ServiceGoods, BackstageServiceQueryDTO> baseModelObjectPageUtil = new PageUtil<>();
+        QueryWrapper<ServiceGoods> queryWrapper = baseModelObjectPageUtil.retrievePage(pageDTO, queryDTO);
 
         return serviceGoodsMapper.selectPage(page, queryWrapper);
     }
@@ -80,7 +98,12 @@ public class ServiceGoodsAccess {
         QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.in("course_category_id", courseCategoryIds);
         queryWrapper.eq("business_type", businessType);
+        queryWrapper.eq("status", ServiceGoodsStatusConstant.ON_SALE);
         queryWrapper.orderByDesc("time_created").last("limit 8");
         return serviceGoodsMapper.selectList(queryWrapper);
+    }
+
+    public Page<ServiceGoods> retrieveServiceGoodsPage(Page<ServiceGoods> page, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
+        return serviceGoodsMapper.iSelectPage(page, serviceGoodsQueryDTO);
     }
 }

@@ -19,7 +19,7 @@ import java.util.List;
  */
 @RestController
 @Slf4j
-@RequestMapping("/university/course-category")
+@RequestMapping("/ua/course-category")
 public class CourseCategoryController {
 
     @Resource
@@ -30,31 +30,13 @@ public class CourseCategoryController {
         return courseCategoryService.getAllCourseCategoriesInTree();
     }
 
-    @GetMapping("/children")
-    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByParentId(@RequestParam Long parentId) {
-        return courseCategoryService.getCourseCategoriesByParentId(parentId);
-    }
-
-    @GetMapping("/by-ids")
-    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByIds(@RequestParam List<Long> ids) {
-        return courseCategoryService.getCourseCategoriesByIds(ids);
-    }
-
     @GetMapping("/by-id")
     public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(@RequestParam Long id) {
         return courseCategoryService.getCourseCategoryById(id);
-    }
-
-    @GetMapping(value="/chinese-names")
-    ServerResponseEntity<List<String>> getCourseCategoryChineseNamesByIds(@RequestParam List<Long> ids){
-        return courseCategoryService.getCourseCategoryChineseNamesByIds(ids);
     }
 
     @GetMapping(value="/by-level")
     ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByLevel(@RequestParam Integer level){
         return courseCategoryService.getCourseCategoriesByLevel(level);
     }
-
-
-
 }

@@ -22,11 +22,12 @@ public class DefaultAuthConfigAdapter implements AuthConfigAdapter {
 	 */
 	private static final String FEIGN_INSIDER_URI = FeignInsideAuthConfig.FEIGN_INSIDE_URL_PREFIX + "/insider/**";
 
+	private static final String[] PAYMENT_NOTIFY = {"/payment/alipay/notify"};
+
 	/**
 	 * 外部直接调用接口，无需登录权限 unwanted auth
 	 */
-	private static final String EXTERNAL_URI = "/**/auth/**";
-
+	private static final String UA = "/**/ua/**";
 
 	@Override
 	public List<String> pathPatterns() {
@@ -37,7 +38,8 @@ public class DefaultAuthConfigAdapter implements AuthConfigAdapter {
 	public List<String> excludePathPatterns(String... paths) {
 		List<String> arrayList = new ArrayList<>();
 		arrayList.add(FEIGN_INSIDER_URI);
-		arrayList.add(EXTERNAL_URI);
+		arrayList.add(UA);
+		arrayList.addAll(Arrays.asList(PAYMENT_NOTIFY));
 		arrayList.addAll(Arrays.asList(paths));
 		return arrayList;
 	}

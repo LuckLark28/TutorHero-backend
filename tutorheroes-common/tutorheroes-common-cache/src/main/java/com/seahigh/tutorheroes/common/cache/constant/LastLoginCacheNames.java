@@ -7,4 +7,6 @@ package com.seahigh.tutorheroes.common.cache.constant;
  */
 public interface LastLoginCacheNames {
     String LAST_LOGIN = "tutorheroes_last_login:";
+
+    String LAST_LOGIN_IP = "tutorheroes_last_login_ip:";
 }

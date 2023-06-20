@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 @Component
@@ -19,7 +20,7 @@ public class FeignBasicAuthRequestInterceptor implements RequestInterceptor {
 
     private static final Logger logger = LoggerFactory.getLogger(FeignBasicAuthRequestInterceptor.class);
 
-    @Autowired
+    @Resource
     private FeignInsideAuthConfig feignInsideAuthConfig;
 
     @Override

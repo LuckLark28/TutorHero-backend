@@ -8,11 +8,6 @@ import lombok.EqualsAndHashCode;
 @Data
 public class User extends BaseModel {
     /**
-     * 雪花算法生成 id
-     */
-    private Long id;
-
-    /**
      * 邮箱
      */
     private String email;
@@ -47,6 +42,10 @@ public class User extends BaseModel {
      */
     private String nickname;
 
+    /**
+     * 性别
+     */
+    private Integer gender;
 
     /**
      * 头像
@@ -59,25 +58,9 @@ public class User extends BaseModel {
     private String name;
 
     /**
-     * 所在国家
-     */
-    private String country;
-
-
-    /**
-     * 邀请码
-     */
-    private String inviteCode;
-
-    /**
      * 用户来源
      */
     private String sourceFrom;
-
-    /**
-     * 邀请人 uuid
-     */
-    private String inviterUuid;
 
     /**
      * 是不是 tutor

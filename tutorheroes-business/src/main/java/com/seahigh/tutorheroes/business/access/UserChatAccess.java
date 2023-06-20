@@ -2,6 +2,7 @@ package com.seahigh.tutorheroes.business.access;
 
 import com.seahigh.tutorheroes.business.access.mapper.UserChatMapper;
 import com.seahigh.tutorheroes.business.model.UserChat;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
@@ -25,10 +26,12 @@ public class UserChatAccess {
         return userChatMapper.selectById(id);
     }
 
-    public void updateLastLoginTime(Long userId, Long now) {
+    public void updateLastLoginTime(Long userId, Long lastLoginTime, String lastLoginIp, Integer timezoneOffset) {
         UserChat userChat = new UserChat();
         userChat.setId(userId);
-        userChat.setLastLoginTime(now);
+        userChat.setLastLoginTime(lastLoginTime);
+        userChat.setLastLoginIp(lastLoginIp);
+        userChat.setTimezoneOffset(timezoneOffset);
         userChatMapper.updateById(userChat);
     }
 }

@@ -33,4 +33,10 @@ public class CustomOfferExtraFieldAccess {
         queryWrapper.eq("custom_offer_id", customOfferId);
         return customOfferExtraFieldMapper.selectList(queryWrapper);
     }
+
+    public List<CustomOfferExtraField> retrieveCustomOfferExtraFields(List<Long> customOfferIds) {
+        QueryWrapper<CustomOfferExtraField> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("custom_offer_id", customOfferIds);
+        return customOfferExtraFieldMapper.selectList(queryWrapper);
+    }
 }

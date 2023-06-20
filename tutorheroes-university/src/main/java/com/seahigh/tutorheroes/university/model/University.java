@@ -4,6 +4,7 @@ import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 public class University extends BaseModel {
 
@@ -45,7 +46,7 @@ public class University extends BaseModel {
     /**
      * QS 排名
      */
-    private Integer level;
+    private Integer qsRank;
 
     /**
      * 学校所在城市

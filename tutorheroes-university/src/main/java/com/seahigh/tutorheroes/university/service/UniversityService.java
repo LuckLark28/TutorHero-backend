@@ -30,6 +30,7 @@ public class UniversityService {
     private UniversityAccess universityAccess;
 
     public ServerResponseEntity<UniversityVO> createNewUniversity(UniversityDTO universityDTO) {
+        log.info("传进来的参数: {}", universityDTO);
         University university = universityAccess.insertUniversity(BeanUtil.copyProperties(universityDTO, University.class));
         return ServerResponseEntity.success(BeanUtil.copyProperties(university, UniversityVO.class));
     }
@@ -39,14 +40,14 @@ public class UniversityService {
         return ServerResponseEntity.success(BeanUtil.copyProperties(university, UniversityBasicInfoVO.class));
     }
 
-    public ServerResponseEntity<PageVO<UniversityBasicInfoVO>> getUniversityInPage(PageDTO pageDTO, UniversityQueryDTO queryDTO) {
+    public ServerResponseEntity<PageVO<UniversityVO>> getUniversityInPage(PageDTO pageDTO, UniversityQueryDTO queryDTO) {
 
 
         Page<University> universityPage = universityAccess.retrieveUniversityByPage(pageDTO, queryDTO);
 
-        PageVO<UniversityBasicInfoVO> result = new PageVO<>();
+        PageVO<UniversityVO> result = new PageVO<>();
         BeanUtil.copyProperties(universityPage, result);
-        result.setList(BeanUtil.copyToList(universityPage.getRecords(), UniversityBasicInfoVO.class));
+        result.setList(BeanUtil.copyToList(universityPage.getRecords(), UniversityVO.class));
 
         return ServerResponseEntity.success(result);
     }
@@ -57,9 +58,9 @@ public class UniversityService {
         return ServerResponseEntity.success(BeanUtil.copyToList(universityList, UniversityBasicInfoVO.class));
     }
 
-    public ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByIds(List<Long> universityIds) {
+    public List<UniversityBasicInfoVO> getUniversityBasicInfoByIds(List<Long> universityIds) {
         List<University> universities = universityAccess.retrieveUniversityByIds(universityIds);
-        return ServerResponseEntity.success(BeanUtil.copyToList(universities, UniversityBasicInfoVO.class));
+        return BeanUtil.copyToList(universities, UniversityBasicInfoVO.class);
     }
 
     public ServerResponseEntity<String> updateUniversity(UniversityDTO universityDTO) {

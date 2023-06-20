@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
+import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
@@ -41,7 +42,7 @@ import static org.mockito.Mockito.when;
 class ServiceGoodsServiceTest {
 
     @MockBean
-    private UniversityFeignClient universityFeignClient;
+    private CourseCategoryFeignClient courseCategoryFeignClient;
 
     @MockBean
     private TutorFeignClient tutorFeignClient;
@@ -86,7 +87,7 @@ class ServiceGoodsServiceTest {
 
         Map<String, ServicePricePackageDTO> pricePackageDTOMap = new HashMap<>();
         for (int i = 1; i < 4; i++) {
-            ServicePricePackage pricePackage = new ServicePricePackage(null, PRICE_PACKAGE_TYPE[i-1], PRICE_PACKAGE_TYPE[i-1] +" detail", i, BASIC_PRICE.multiply(BigDecimal.valueOf(i)), PricePackageTypeConstant.getValueByName(PRICE_PACKAGE_TYPE[i-1]));
+            ServicePricePackage pricePackage = new ServicePricePackage(null, PRICE_PACKAGE_TYPE[i-1] +" detail", i, BASIC_PRICE.multiply(BigDecimal.valueOf(i)), PricePackageTypeConstant.getValueByName(PRICE_PACKAGE_TYPE[i-1]));
             ServicePricePackageDTO basicPackageDTO = BeanUtil.copyProperties(pricePackage, ServicePricePackageDTO.class);
             Random random = ThreadLocalRandom.current();
             randomCountries = random.ints(0, COUNTRY.size()).distinct().limit(3).mapToObj(COUNTRY::get).collect(Collectors.toList());
@@ -112,10 +113,10 @@ class ServiceGoodsServiceTest {
     void getServiceGoods() {
         CourseCategoryVO courseCategoryVO = new CourseCategoryVO();
         courseCategoryVO.setId(COURSE_CATEGORY_ID);
-        when(universityFeignClient.getCourseCategoryById(COURSE_CATEGORY_ID)).thenReturn(ServerResponseEntity.success(courseCategoryVO));
+        when(courseCategoryFeignClient.getCourseCategoryById(COURSE_CATEGORY_ID)).thenReturn(courseCategoryVO);
         TutorBasicInfoVO tutorBasicInfoVO = new TutorBasicInfoVO();
         tutorBasicInfoVO.setId(TUTOR_ID.toString());
-        when(tutorFeignClient.getTutorBasicInfo(TUTOR_ID)).thenReturn(ServerResponseEntity.success(tutorBasicInfoVO));
+        when(tutorFeignClient.getTutorBasicInfo(TUTOR_ID)).thenReturn(tutorBasicInfoVO);
 
         ServerResponseEntity<ServiceGoodsVO> serviceGoodsResponse = serviceGoodsService.getServiceGoods(serviceGoodsId);
         assertTrue(serviceGoodsResponse.isSuccess());

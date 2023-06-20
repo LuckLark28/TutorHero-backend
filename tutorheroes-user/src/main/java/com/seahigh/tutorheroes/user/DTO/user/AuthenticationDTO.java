@@ -23,7 +23,7 @@ public class AuthenticationDTO {
 
 	/**
 	 * @see com.seahigh.tutorheroes.common.constants.SystemTypeEnum
-	 * 系统类型 0.Web 1.app 2.小程序 3.后台管理端
+	 * 系统类型 0.Web 1.app 2.小程序
 	 */
 	@NotNull(message = "sysType不能为空")
 	protected Integer sysType;

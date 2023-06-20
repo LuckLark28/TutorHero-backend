@@ -16,10 +16,13 @@ public class TutorBasicInfoVO {
      */
     private String nickname;
     private String avatar;
+    private String gender;
 
-    private Integer level;
+    private String level;
 
-    private String country;
+    private TutorEducationVO highestEducation;
+
+//    private String country;
 
     private Long timeCreated;
 
