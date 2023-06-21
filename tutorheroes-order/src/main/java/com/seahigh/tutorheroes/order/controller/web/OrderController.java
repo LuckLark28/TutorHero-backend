@@ -38,11 +38,11 @@ public class OrderController {
     private OrderBeanUtil orderBeanUtil;
 
     @PostMapping
-    public ServerResponseEntity<OrderVO> createOrder(@RequestParam(required = false) Long offerId, @RequestParam(required = false) Long demandId) {
+    public ServerResponseEntity<OrderVO> createOrder(@RequestParam(required = false) Long offerId, @RequestParam(required = false) Long bidId) {
         if (offerId != null) {
             return orderService.createOrderByOfferId(offerId);
-        } else if (demandId != null){
-            return ServerResponseEntity.showFailMsg("not implemented yet");
+        } else if (bidId != null){
+            return orderService.createOrderByBidId(bidId);
         } else {
             return ServerResponseEntity.showFailMsg("invalid params");
         }

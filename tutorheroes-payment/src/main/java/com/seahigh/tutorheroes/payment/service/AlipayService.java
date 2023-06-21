@@ -41,19 +41,14 @@ import java.util.concurrent.locks.ReentrantLock;
 public class AlipayService {
     @Resource
     private AlipayClient alipayClient;
-
     @Resource
     private AlipayClientConfig alipayClientConfig;
-
     @Resource
     private OrderFeignClient orderFeignClient;
-
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
-
     @Resource
     private AlipayAccess alipayAccess;
-
     @Resource
     private PaymentAccess paymentAccess;
 

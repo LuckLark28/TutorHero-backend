@@ -5,9 +5,9 @@ package com.seahigh.tutorheroes.order.constant;
  * @date 2023/5/17
  * @description
  */
-public enum OrderSourceType {
+public enum OrderSourceEnum {
 
-    DEMAND,
+    BID,
     OFFER
     ;
 

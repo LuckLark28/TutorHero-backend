@@ -41,6 +41,14 @@ public class BidAccess {
         bidMapper.updateById(bid);
     }
 
+    public void updateBidStatus(List<Long> bidIds, Integer status) {
+        QueryWrapper<Bid> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("id", bidIds);
+        Bid bid = new Bid();
+        bid.setStatus(status);
+        bidMapper.update(bid, queryWrapper);
+    }
+
     public Page<Bid> retrieveBidsPage(PageDTO pageDTO, Long tutorId, Integer bidStatus) {
         Page<Bid> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
         QueryWrapper<Bid> bidQueryWrapper = queryFactory.getQueryWrapper()

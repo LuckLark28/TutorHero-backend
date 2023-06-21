@@ -24,8 +24,6 @@ import java.util.List;
 public class BidController {
     @Resource
     private BidService bidService;
-    @Resource
-    private DemandService demandService;
 
     @PostMapping
     public ServerResponseEntity<String> createNewBid(@Valid @RequestBody BidDTO bidDTO) {
@@ -39,18 +37,6 @@ public class BidController {
 
     @GetMapping("/self-bids")
     public ServerResponseEntity<PageVO<BidVO>> getBidsByTutorId(@Valid PageDTO pageDTO, @RequestParam Integer bidStatus) {
-        return bidService.getBidsByTutorId(pageDTO, AuthUserContext.get().getId(), bidStatus);
+        return ServerResponseEntity.success(bidService.getBidsByTutorId(pageDTO, AuthUserContext.get().getId(), bidStatus));
     }
-
-//    @PutMapping("/accept")
-//    public ServerResponseEntity<String> acceptBid(@RequestParam Long bidId) {
-//        return bidService.acceptBid(bidId);
-//    }
-
-//    @GetMapping
-//    public ServerResponseEntity<BidVO> getBidById(@RequestParam Long bidId) {
-//        BidVO bid = bidService.getBid(bidId);
-//        if (bid == null) return ServerResponseEntity.showFailMsg("当前bid不存在");
-//        return ServerResponseEntity.success(bid);
-//    }
 }

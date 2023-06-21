@@ -4,6 +4,8 @@ import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.math.BigDecimal;
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Bid extends BaseModel {
@@ -26,7 +28,7 @@ public class Bid extends BaseModel {
     /**
      * tutor的竞价，单位 元
      */
-    private Float biddingPrice;
+    private BigDecimal biddingPrice;
 
     /**
      * 竞价的备注

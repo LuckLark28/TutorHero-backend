@@ -25,6 +25,9 @@ public interface EmailFeignClient {
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/order-delivered-email")
     String sendOrderDeliveredEmail(@RequestBody EmailDTO emailDTO);
 
+    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/new-bid-email")
+    String sendNewBidNotification(@RequestBody EmailDTO emailDTO);
+
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/order-paid-email")
     String sendOrderPaidEmail(@RequestBody EmailDTO emailDTO);
 

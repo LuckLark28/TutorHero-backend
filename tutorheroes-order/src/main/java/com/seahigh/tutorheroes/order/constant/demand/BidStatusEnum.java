@@ -10,6 +10,7 @@ import lombok.Data;
 public enum BidStatusEnum {
     WAIT_ACCEPT(0, "待接受"),
     ACCEPTED(1, "已接受"),
+    FAILED(2, "竞标失败")
     ;
 
     private Integer value;

@@ -54,6 +54,31 @@ public class EmailFeignController implements EmailFeignClient {
     }
 
     @Override
+    public String sendNewBidNotification(EmailDTO emailDTO) {
+        String[] split = emailDTO.getContent().split("-");
+
+        Long customerId = Long.valueOf(split[0]);
+        Long tutorId = Long.valueOf(split[1]);
+        Long demandId = Long.valueOf(split[2]);
+        String money = split[3];
+
+        UserPublicVO userPublicVO = userFeignClient.getUserPublicInfoByUserId(tutorId);
+        String nickname = userPublicVO.getNickname();
+
+        String emailTo = userFeignClient.getUserEmailById(customerId);
+        emailDTO.setEmailTo(emailTo);
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("newBid.html");
+        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", customerId, nickname));
+        emailHtml = emailHtml.replace("{demandId}", String.format("<a href=\"https://www.tutorhero.top/demands?id=\">#%s</a>", demandId));
+        emailHtml = emailHtml.replace("{money}", money);
+        emailDTO.setContent(emailHtml);
+        emailDTO.setSubject("恭喜您收到一个新的竞价信息～");
+
+        return sendSingleEmail(emailDTO);
+    }
+
+    @Override
     public String sendOrderPaidEmail(EmailDTO emailDTO) {
         log.info("in param: {}", emailDTO);
         String[] split = emailDTO.getContent().split("-");
@@ -67,8 +92,6 @@ public class EmailFeignController implements EmailFeignClient {
 
         String emailTo = userFeignClient.getUserEmailById(tutorId);
         emailDTO.setEmailTo(emailTo);
-
-        log.info("emailTo: {}", emailTo);
 
         String emailHtml = LoadResouceFile.loadResourceFileToString("orderPaid.html");
         emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", customerId, nickname));

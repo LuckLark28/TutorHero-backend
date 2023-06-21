@@ -38,3 +38,5 @@ CREATE TABLE tutorheroes_order.`bid` (
 
 create index bid_tutor_id on tutorheroes_order.bid(tutor_id, time_deleted);
 create index bid_demand_id on tutorheroes_order.bid(demand_id, time_deleted);
+
+alter table tutorheroes_order.`order` modify bid_id bigint unsigned not null default 0 comment '需求竞价的id';

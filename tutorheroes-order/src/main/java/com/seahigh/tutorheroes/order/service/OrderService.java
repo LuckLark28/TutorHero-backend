@@ -12,10 +12,15 @@ import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.access.customOffer.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.OrderAccess;
+import com.seahigh.tutorheroes.order.access.demand.BidAccess;
+import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
-import com.seahigh.tutorheroes.order.constant.OrderSourceType;
+import com.seahigh.tutorheroes.order.constant.OrderSourceEnum;
+import com.seahigh.tutorheroes.order.constant.demand.BidStatusEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.Order;
+import com.seahigh.tutorheroes.order.model.demand.Bid;
+import com.seahigh.tutorheroes.order.model.demand.Demand;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
@@ -29,6 +34,7 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author wangyonggang
@@ -44,14 +50,19 @@ public class OrderService {
     private CustomOfferAccess customOfferAccess;
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
+    @Resource
+    private BidAccess bidAccess;
+    @Resource
+    private DemandAccess demandAccess;
 
     public ServerResponseEntity<OrderVO> createOrderByOfferId(Long offerId) {
-        Order order = orderAccess.retrieveValidOrder(offerId, OrderSourceType.OFFER);
+        Order order = orderAccess.retrieveValidOrder(offerId, OrderSourceEnum.OFFER);
         if (order != null) {
             return ServerResponseEntity.success(BeanUtil.copyProperties(order, OrderVO.class));
         }
         // 获取报价信息
         CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(offerId);
+        // 生成订单
         Order orderToSave = new Order();
         orderToSave.setOfferId(offerId);
         orderToSave.setCustomerId(customOffer.getTargetUserId());
@@ -63,6 +74,28 @@ public class OrderService {
         ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId());
         orderToSave.setTutorId(Long.valueOf(serviceGoodsBasicInfoVO.getTutorId()));
         log.info("createOrderByOfferId 真实保存对象: {}", orderToSave);
+        orderAccess.createOrder(orderToSave);
+        return ServerResponseEntity.success(BeanUtil.copyProperties(orderToSave, OrderVO.class));
+    }
+
+    public ServerResponseEntity<OrderVO> createOrderByBidId(Long bidId) {
+        Order order = orderAccess.retrieveValidOrder(bidId, OrderSourceEnum.BID);
+        if (order != null) {
+            return ServerResponseEntity.success(BeanUtil.copyProperties(order, OrderVO.class));
+        }
+        // 获取竞价信息
+        Bid bid = bidAccess.retrieveBidById(bidId);
+        Demand demand = demandAccess.retrieveDemandById(bid.getDemandId());
+        // 生成订单
+        Order orderToSave = new Order();
+        orderToSave.setBidId(bidId);
+        orderToSave.setCustomerId(demand.getUserId());
+        orderToSave.setServiceGoodsId(bid.getServiceGoodsId());
+        orderToSave.setTimeToDeliver(bid.getDeliveryDate());
+        orderToSave.setPrice(bid.getBiddingPrice());
+        orderToSave.setServiceFee(_calculateServiceFee(bid.getBiddingPrice()));
+        orderToSave.setTutorId(bid.getTutorId());
+        log.info("createOrderByBidId 真实保存对象: {}", orderToSave);
         orderAccess.createOrder(orderToSave);
         return ServerResponseEntity.success(BeanUtil.copyProperties(orderToSave, OrderVO.class));
     }
@@ -87,6 +120,7 @@ public class OrderService {
     public String updateOrderPaid(Long orderId) {
         Order order = orderAccess.retrieveOrder(orderId);
         if (order == null) {
+            // TODO 报警
             throw new TutorHeroesException("订单不存在");
         }
         boolean updated = orderAccess.updateOrderStatus(orderId, OrderStatusEnum.IN_PROGRESS.getValue());
@@ -98,8 +132,21 @@ public class OrderService {
         if (order.getOfferId() != null) {
             customOfferAccess.updateCustomOfferStatus(order.getOfferId(), CustomOfferStatusEnum.ACCEPTED.getValue());
             RedisUtil.removeZSet(TaskEnum.OFFER_TIMEOUT.getKey(), order.getOfferId().toString());
-        } else {
-            // TODO 更新投标的状态
+        } else if (order.getBidId() != null) {
+            // 需要拿到这个 demand 的其他所有 bid，更新他们的状态
+            Bid bid = bidAccess.retrieveBidById(order.getBidId());
+            Demand demand = demandAccess.retrieveDemandById(bid.getDemandId());
+            List<Bid> bids = bidAccess.retrieveBidsByDemandId(demand.getId());
+            List<Long> bidIdsToBeDeclined = bids.stream().map(Bid::getId).filter(id -> !Objects.equals(id, order.getBidId())).collect(Collectors.toList());
+            bidAccess.updateBidStatus(bidIdsToBeDeclined, BidStatusEnum.FAILED.getValue());
+            // 需要拿到这些 bid 生成的订单，避免有某些订单处于 未支付状态，进而重复支付的情况
+            List<Order> orders = orderAccess.retrieveOrderByBidIds(bidIdsToBeDeclined);
+            if (orders.size() > 0) {
+                List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
+                orderAccess.updateOrderVoidStatus(orderIds);
+            }
+            // 最后更新中标的 bid 的状态
+            bidAccess.updateBidStatus(order.getBidId(), BidStatusEnum.ACCEPTED.getValue());
         }
         return "update order paid success";
     }

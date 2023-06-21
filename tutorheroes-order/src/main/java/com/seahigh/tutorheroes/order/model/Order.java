@@ -17,7 +17,7 @@ public class Order extends BaseModel {
      */
 
     /**
-     * 需求的 id
+     * 需求竞价的 id
      */
     private Long bidId;
 
