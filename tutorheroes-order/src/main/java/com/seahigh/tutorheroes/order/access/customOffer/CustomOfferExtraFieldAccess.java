@@ -1,11 +1,10 @@
-package com.seahigh.tutorheroes.order.access;
+package com.seahigh.tutorheroes.order.access.customOffer;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.order.access.mapper.CustomOfferExtraFieldMapper;
-import com.seahigh.tutorheroes.order.model.CustomOfferExtraField;
+import com.seahigh.tutorheroes.order.model.customeOffer.CustomOfferExtraField;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;

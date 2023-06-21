@@ -23,4 +23,8 @@ public interface TutorFeignClient {
 
     @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/tutor/basic-info-list-by-ids")
     List<TutorBasicInfoVO> getTutorBasicInfosById(@RequestParam("tutorIds") List<Long> tutorIds);
+
+    @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/tutor/abilities")
+    List<Long> getTutorAbilities(@RequestParam("tutorId") Long tutorId);
+
 }

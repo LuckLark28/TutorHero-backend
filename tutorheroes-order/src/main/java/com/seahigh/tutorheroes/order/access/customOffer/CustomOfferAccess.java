@@ -1,8 +1,7 @@
-package com.seahigh.tutorheroes.order.access;
+package com.seahigh.tutorheroes.order.access.customOffer;
 
 import com.seahigh.tutorheroes.order.access.mapper.CustomOfferMapper;
-import com.seahigh.tutorheroes.order.model.CustomOffer;
-import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;

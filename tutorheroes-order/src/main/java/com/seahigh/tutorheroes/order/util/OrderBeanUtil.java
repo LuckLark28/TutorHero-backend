@@ -65,6 +65,7 @@ public class OrderBeanUtil {
     public List<OrderVO> mapModelToOrderVO(List<Order> orders, Boolean includeTutor, Boolean includeCustomer) {
         return mapModelToOrderVO(orders, true, includeTutor, includeCustomer);
     }
+
     public List<OrderVO> mapModelToOrderVO(List<Order> orders, Boolean includeServiceGoods, Boolean includeTutor, Boolean includeCustomer) {
         if (orders.size() == 0) {
             return Collections.emptyList();

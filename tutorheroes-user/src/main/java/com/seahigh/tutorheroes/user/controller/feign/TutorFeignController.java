@@ -28,4 +28,9 @@ public class TutorFeignController implements TutorFeignClient {
     public List<TutorBasicInfoVO> getTutorBasicInfosById(List<Long> tutorIds) {
         return tutorService.getTutorBasicInfos(tutorIds);
     }
+
+    @Override
+    public List<Long> getTutorAbilities(Long tutorId) {
+        return tutorService.getTutorAbilities(tutorId);
+    }
 }

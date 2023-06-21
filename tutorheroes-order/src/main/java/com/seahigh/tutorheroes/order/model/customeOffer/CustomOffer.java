@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.order.model;
+package com.seahigh.tutorheroes.order.model.customeOffer;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import lombok.Data;

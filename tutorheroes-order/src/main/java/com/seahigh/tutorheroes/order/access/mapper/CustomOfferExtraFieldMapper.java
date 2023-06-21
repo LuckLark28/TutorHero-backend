@@ -1,7 +1,7 @@
 package com.seahigh.tutorheroes.order.access.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.seahigh.tutorheroes.order.model.CustomOfferExtraField;
+import com.seahigh.tutorheroes.order.model.customeOffer.CustomOfferExtraField;
 
 /**
  * @author wangyonggang

@@ -282,4 +282,8 @@ public class TutorService {
 
         return ServerResponseEntity.success("OK");
     }
+
+    public List<Long> getTutorAbilities(Long tutorId) {
+        return tutorAbilityMapAccess.retrieveTutorAbilityMapByTutorId(tutorId).stream().map(TutorAbilityMap::getCourseCategoryId).collect(Collectors.toList());
+    }
 }
