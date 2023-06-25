@@ -1,0 +1,46 @@
+package com.seahigh.tutorheroes.wallet.controller.backstage;
+
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.wallet.DTO.CouponDTO;
+import com.seahigh.tutorheroes.wallet.DTO.CouponUserDTO;
+import com.seahigh.tutorheroes.wallet.service.coupon.CouponService;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+/**
+ * @author wangyonggang
+ * @date 2023/6/21
+ * @description
+ */
+@RestController("BackstageCouponController")
+@RequestMapping("/coupon")
+public class CouponController {
+    @Resource
+    private CouponService couponService;
+
+    @PostMapping
+    public ServerResponseEntity<String> createNewCoupon(@Valid @RequestBody CouponDTO couponDTO) {
+        couponService.create(couponDTO);
+        return ServerResponseEntity.success("OK!");
+    }
+
+    @PutMapping
+    public ServerResponseEntity<String> updateCoupon(@Valid @RequestBody CouponDTO couponDTO) {
+        if (couponDTO.getId() == null) {
+            return ServerResponseEntity.showFailMsg("id 不能为空");
+        }
+        if (couponService.updateCoupon(couponDTO)) {
+            return ServerResponseEntity.success("OK");
+        } else {
+            return ServerResponseEntity.showFailMsg("更新失败，请重试!");
+        }
+    }
+
+    @PostMapping("give-to-user")
+    public ServerResponseEntity<String> giveCouponToUser(@Valid @RequestBody CouponUserDTO couponUserDTO) {
+        return ServerResponseEntity.success(couponService.giveCouponToUser(couponUserDTO));
+    }
+
+}

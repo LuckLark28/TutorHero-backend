@@ -74,7 +74,7 @@ public class WxpayService {
         log.info("orderId: {}", orderId);
         OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
 
-        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(orderBasicInfo.getServiceGoodsId());
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(orderBasicInfo.getServiceGoodsId(), false, false, false);
 
         // request.setXxx(val)设置所需参数，具体参数可见Request定义
         PrepayRequest request = new PrepayRequest();

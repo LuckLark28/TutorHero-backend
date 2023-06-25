@@ -222,21 +222,21 @@ public class ServiceGoodsService {
         return ServerResponseEntity.success("上架成功！");
     }
 
-    public ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceGoodsBasicInfo(Long id) {
+    public ServiceGoodsBasicInfoVO getServiceGoodsBasicInfo(Long id, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         if (serviceGoods == null) {
-            return ServerResponseEntity.showFailMsg("服务商品不存在");
+            throw new TutorHeroesException("服务商品不存在");
         }
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVO = _mapServiceGoodsToServiceGoodsBasicInfoVO(Collections.singletonList(serviceGoods), false, false, false);
-        return ServerResponseEntity.success(serviceGoodsBasicInfoVO.get(0));
+        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVO = _mapServiceGoodsToServiceGoodsBasicInfoVO(Collections.singletonList(serviceGoods), includingCourseCategory, includingTutor, includingRate);
+        return serviceGoodsBasicInfoVO.get(0);
     }
 
-    public List<ServiceGoodsBasicInfoVO> getServiceGoodsBasicInfos(List<Long> ids) {
+    public List<ServiceGoodsBasicInfoVO> getServiceGoodsBasicInfos(List<Long> ids, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
         List<ServiceGoods> serviceGoodsList = serviceGoodsAccess.retrieveServiceGoodsByIds(ids);
         if (serviceGoodsList.size() == 0) {
             return Collections.emptyList();
         }
-        return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, false, false, false);
+        return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, includingCourseCategory, includingTutor, includingRate);
     }
 
     public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(PageDTO pageDTO, BackstageServiceQueryDTO queryDTO) {
@@ -273,7 +273,9 @@ public class ServiceGoodsService {
         List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveZeroServiceGoodsStatistics(businessType, 2);
         if (serviceRateStatistics.size() > 0) {
             List<Long> zeroServiceGoodsIds = serviceRateStatistics.stream().map(ServiceRateStatistics::getId).filter(id -> !bestServiceGoodsIds.contains(id)).collect(Collectors.toList());
-            bestServiceGoods.addAll(serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(zeroServiceGoodsIds));
+            if (zeroServiceGoodsIds.size() > 0) {
+                bestServiceGoods.addAll(serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(zeroServiceGoodsIds));
+            }
         }
 
         List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(bestServiceGoods, true, true, true);

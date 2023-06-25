@@ -1,7 +1,6 @@
 package com.seahigh.tutorheroes.order.controller.backstage;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.mysql.jdbc.log.Log;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
@@ -45,7 +44,7 @@ public class OrderController {
         }
 
         List<Order> records = orderPage.getRecords();
-        List<OrderVO> orderVOS = orderBeanUtil.mapModelToOrderVO(records, false, true, true);
+        List<OrderVO> orderVOS = orderBeanUtil._mapModelToOrderVO(records, false, true, true);
         pageVO.setList(orderVOS);
         log.info("请求完成");
         return ServerResponseEntity.success(pageVO);

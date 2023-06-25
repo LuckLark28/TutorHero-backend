@@ -1,7 +1,11 @@
 package com.seahigh.tutorheroes.order.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.VO.PageVO;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.CustomOfferDTO;
@@ -10,18 +14,24 @@ import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
 import com.seahigh.tutorheroes.order.access.customOffer.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.customOffer.CustomOfferExtraFieldAccess;
 import com.seahigh.tutorheroes.order.access.OrderAccess;
+import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOfferExtraField;
 import com.seahigh.tutorheroes.order.model.Order;
+import com.seahigh.tutorheroes.order.model.demand.Demand;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
+import com.seahigh.tutorheroes.order.util.CustomOfferBeanUtil;
+import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
+import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
+import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -43,6 +53,12 @@ public class CustomOfferService {
     private OrderService orderService;
     @Resource
     private OrderAccess orderAccess;
+    @Resource
+    private CustomOfferBeanUtil customOfferBeanUtil;
+    @Resource
+    private ServiceGoodsFeignClient serviceGoodsFeignClient;
+    @Resource
+    private DemandAccess demandAccess;
 
     @Transactional
     public ServerResponseEntity<CustomOfferVO> create(CustomOfferDTO customOfferDTO) {
@@ -50,6 +66,7 @@ public class CustomOfferService {
         // 新建 CustomerOffer 记录
         CustomOffer customOffer = BeanUtil.copyProperties(customOfferDTO, CustomOffer.class, "businessType");
         customOffer.setBusinessType(BusinessTypeConstant.getValueByName(customOfferDTO.getBusinessType()));
+        customOffer.setTutorId(AuthUserContext.get().getId());
         customOffer = customOfferAccess.createNew(customOffer);
         Long customOfferId = customOffer.getId();
 
@@ -66,7 +83,9 @@ public class CustomOfferService {
         customOfferVO.setExtraFields(collect);
 
         // 添加延时任务，24小时以后，如果订单没有成交，则自动失效
-        RedisUtil.addZSet(TaskEnum.OFFER_TIMEOUT.getKey(), customOffer.getId().toString(), TimeUtils.now() + 60 * 60 * 24);
+        if (customOffer.getDemandId() == null) {
+            RedisUtil.addZSet(TaskEnum.OFFER_TIMEOUT.getKey(), customOffer.getId().toString(), TimeUtils.now() + 60 * 60 * 24);
+        }
 
         return ServerResponseEntity.success(customOfferVO);
     }
@@ -87,29 +106,50 @@ public class CustomOfferService {
         return customOfferVO;
     }
 
+    public List<CustomOfferVO> getCustomOfferByDemand(Long demandId) {
+        Demand demand = demandAccess.retrieveDemandById(demandId);
+        if (!Objects.equals(demand.getUserId(), AuthUserContext.get().getId())) {
+            throw new TutorHeroesException("无权查看该需求的报价");
+        }
+
+        List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferByDemandId(demandId);
+        if (customOffers.size() == 0) {
+            return Collections.emptyList();
+        }
+        List<Long> customOfferIds = customOffers.stream().map(CustomOffer::getId).collect(Collectors.toList());
+        List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOfferIds);
+
+        List<Long> serviceGoodsIds = customOffers.stream().map(CustomOffer::getServiceGoodsId).collect(Collectors.toList());
+        List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds, false, true, true);
+
+        return customOfferBeanUtil.mapModelToCustomOfferVO(customOffers, customOfferExtraFields, serviceBasicInfos);
+    }
+
+    public CustomOfferVO getCustomOfferByDemandAndTutor(Long demandId, Long tutorId) {
+        CustomOffer customOffer = customOfferAccess.retrieveCustomerOfferByDemandAndTutor(demandId, tutorId);
+        if (customOffer == null) {
+            return null;
+        }
+        log.info(customOffer.toString());
+        List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOffer.getId());
+
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, true, true);
+
+        return customOfferBeanUtil.mapModelToCustomOfferVO(customOffer, customOfferExtraFields, serviceBasicInfo);
+    }
+
     public List<CustomOfferVO> getCustomOfferList(List<Long> customOfferIds) {
         return getCustomOfferList(customOfferIds, true);
     }
 
     public List<CustomOfferVO> getCustomOfferList(List<Long> customOfferIds, Boolean includingExtraFields) {
         List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferList(customOfferIds);
-        List<CustomOfferVO> customOfferVOS = new ArrayList<>();
-        for (CustomOffer customOffer : customOffers) {
-            CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);
-            customOfferVO.setBusinessType(BusinessTypeConstant.getNameByValue(customOffer.getBusinessType()));
-            customOfferVO.setStatus(Objects.requireNonNull(CustomOfferStatusEnum.getByValue(customOffer.getStatus())).getName());
-            customOfferVOS.add(customOfferVO);
+        List<CustomOfferExtraField> customOfferExtraFields = null;
+        if (includingExtraFields) {
+            customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOfferIds);
         }
-        if (!includingExtraFields) {
-            return customOfferVOS;
-        }
-        List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOfferIds);
-        Map<Long, List<CustomOfferExtraField>> customOfferIdExtraFieldsMap = customOfferExtraFields.stream().collect(Collectors.groupingBy(CustomOfferExtraField::getCustomOfferId));
-        for (CustomOfferVO customOfferVO : customOfferVOS) {
-            List<CustomOfferExtraField> customOfferExtraFields1 = customOfferIdExtraFieldsMap.get(Long.valueOf(customOfferVO.getId()));
-            customOfferVO.setExtraFields(customOfferExtraFields1.stream().collect(Collectors.toMap(CustomOfferExtraField::getFieldKey, CustomOfferExtraField::getFieldValue)));
-        }
-        return customOfferVOS;
+
+        return customOfferBeanUtil.mapModelToCustomOfferVO(customOffers, customOfferExtraFields, null);
     }
 
     @Transactional
@@ -117,5 +157,17 @@ public class CustomOfferService {
         Order order = orderAccess.retrieveOrderByOfferId(offerId);
         orderService.updateOrderTimeout(order.getId());
         customOfferAccess.updateCustomOfferStatus(offerId, CustomOfferStatusEnum.TIMEOUT.getValue());
+    }
+
+    public PageVO<CustomOfferVO> getCustomOfferByTutor(PageDTO pageDTO, Long tutorId, Integer status) {
+        Page<CustomOffer> customOfferPage = customOfferAccess.retrieveCustomOfferPage(pageDTO, tutorId, status);
+        List<CustomOffer> customOffers = customOfferPage.getRecords();
+        List<CustomOfferVO> customOfferVOList = customOfferBeanUtil.mapModelToCustomOfferVO(customOffers, null, null);
+
+        PageVO<CustomOfferVO> pageVO = new PageVO<>();
+        pageVO.setTotal(customOfferPage.getTotal());
+        pageVO.setCurrent(customOfferPage.getCurrent());
+        pageVO.setList(customOfferVOList);
+        return pageVO;
     }
 }

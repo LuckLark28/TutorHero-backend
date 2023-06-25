@@ -1,18 +1,19 @@
 package com.seahigh.tutorheroes.order.util;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.seahigh.tutorheroes.order.VO.demand.BidVO;
 import com.seahigh.tutorheroes.order.VO.demand.DemandBasicVO;
 import com.seahigh.tutorheroes.order.VO.demand.DemandVO;
 import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
-import com.seahigh.tutorheroes.order.model.demand.Bid;
 import com.seahigh.tutorheroes.order.model.demand.Demand;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
+import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
+import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -29,53 +30,15 @@ import java.util.stream.Collectors;
 @Slf4j
 public class DemandBeanUtil {
     @Resource
-    private DemandAccess demandAccess;
-    @Resource
     private CourseCategoryFeignClient courseCategoryFeignClient;
     @Resource
     private UniversityFeignClient universityFeignClient;
-
-    public List<BidVO> _mapModelToBidVO(List<Bid> bids, Boolean includingDemand) {
-        Map<Long, DemandBasicVO> demandBasicVOMap = new HashMap<>();
-        if (includingDemand) {
-            List<Long> demandIds = bids.stream().map(Bid::getDemandId).collect(Collectors.toList());
-            List<Demand> demands = demandAccess.retrieveDemandById(demandIds);
-            List<Long> courseCategoryIds = demands.stream().map(Demand::getCourseCategoryId).collect(Collectors.toList());
-            List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
-            Map<Long, CourseCategoryVO> courseCategoryVOMap = courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, e -> e));
-            for (Demand demand : demands) {
-                DemandBasicVO demandBasicVO = mapModelToDemandBasicVO(demand, courseCategoryVOMap.get(demand.getCourseCategoryId()));
-                demandBasicVOMap.put(demand.getId(), demandBasicVO);
-            }
-        }
-        List<BidVO> bidVOList = new ArrayList<>();
-        for (Bid bid : bids) {
-            BidVO bidVO = mapModelToBidVO(bid, demandBasicVOMap.getOrDefault(bid.getDemandId(), null));
-            bidVOList.add(bidVO);
-        }
-
-        return bidVOList;
-    }
-
-    public BidVO mapModelToBidVO(Bid bid, DemandBasicVO demandBasicVO) {
-        BidVO bidVO = BeanUtil.copyProperties(bid, BidVO.class);
-        bidVO.setDemand(demandBasicVO);
-        return bidVO;
-    }
-
-    public BidVO _mapModelToBidVO(Bid bid) {
-        BidVO bidVO = BeanUtil.copyProperties(bid, BidVO.class);
-        Demand demand = demandAccess.retrieveDemandById(bid.getDemandId());
-        CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(demand.getCourseCategoryId());
-        DemandBasicVO demandBasicVO = mapModelToDemandBasicVO(demand, courseCategoryVO);
-        bidVO.setDemand(demandBasicVO);
-        return bidVO;
-    }
+    @Resource
+    private UserFeignClient userFeignClient;
 
     public DemandBasicVO mapModelToDemandBasicVO(Demand demand, CourseCategoryVO courseCategoryVO) {
         DemandBasicVO demandBasicVO = BeanUtil.copyProperties(demand, DemandBasicVO.class);
         demandBasicVO.setBusinessType(BusinessTypeConstant.getNameByValue(demand.getBusinessType()));
-        demandBasicVO.setFileUrls(Arrays.asList(demand.getFileUrl().split(",")));
         demandBasicVO.setStatus(DemandStatusEnum.getByValue(demand.getStatus()).getName());
         demandBasicVO.setAbility(courseCategoryVO);
         return demandBasicVO;
@@ -86,12 +49,15 @@ public class DemandBeanUtil {
      * @param demand Demand 对象
      * @return DemandVO 对象
      */
-    public DemandVO mapModelToDemandVO(Demand demand, CourseCategoryVO courseCategoryVO, UniversityBasicInfoVO universityBasicInfoVO) {
+    public DemandVO mapModelToDemandVO(Demand demand, UserPublicVO userPublicVO, CourseCategoryVO courseCategoryVO, UniversityBasicInfoVO universityBasicInfoVO) {
         DemandVO demandVO = BeanUtil.copyProperties(demand, DemandVO.class);
         demandVO.setBusinessType(BusinessTypeConstant.getNameByValue(demand.getBusinessType()));
-        demandVO.setFileUrls(Arrays.asList(demand.getFileUrl().split(",")));
+        if (!demand.getFileUrl().isEmpty()) {
+            demandVO.setFileUrls(Arrays.asList(demand.getFileUrl().split(",")));
+        }
         demandVO.setStatus(DemandStatusEnum.getByValue(demand.getStatus()).getName());
 
+        demandVO.setUserBasicInfo(userPublicVO);
         demandVO.setAbility(courseCategoryVO);
 
         if (demand.getUniversityId() != 0) {
@@ -107,7 +73,10 @@ public class DemandBeanUtil {
         if (demand.getUniversityId() != 0) {
              universityBasicInfo = universityFeignClient.getUniversityBasicInfo(demand.getUniversityId());
         }
-        return mapModelToDemandVO(demand, courseCategoryVO, universityBasicInfo);
+
+        Long userId = demand.getUserId();
+        UserPublicVO userPublicInfo = userFeignClient.getUserPublicInfoByUserId(userId);
+        return mapModelToDemandVO(demand, userPublicInfo, courseCategoryVO, universityBasicInfo);
     }
 
     public List<DemandVO> _mapModelToDemandVO(List<Demand> demandList) {
@@ -115,20 +84,34 @@ public class DemandBeanUtil {
             return Collections.emptyList();
         }
 
-        List<Long> courseCategoryIds = demandList.stream().map(Demand::getCourseCategoryId).collect(Collectors.toList());
+        List<Long> courseCategoryIds = new ArrayList<>();
+        List<Long> universityIds = new ArrayList<>();
+        List<Long> userIds = new ArrayList<>();
+
+        for (Demand demand : demandList) {
+            courseCategoryIds.add(demand.getCourseCategoryId());
+            if (demand.getUniversityId() != 0) {
+                universityIds.add(demand.getUniversityId());
+            }
+            userIds.add(demand.getUserId());
+        }
+
         List<CourseCategoryVO> courseCategoriesByIds = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
         Map<Long, CourseCategoryVO> courseCategoryVOMap = courseCategoriesByIds.stream().collect(Collectors.toMap(CourseCategoryVO::getId, e -> e));
 
-        List<Long> universityIds = demandList.stream().map(Demand::getUniversityId).filter(e -> e != 0).collect(Collectors.toList());
         Map<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = new HashMap<>();
         if (universityIds.size() > 0) {
             List<UniversityBasicInfoVO> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
             universityBasicInfoVOMap = universityBasicInfoByIds.stream().collect(Collectors.toMap(UniversityBasicInfoVO::getId, e -> e));
         }
 
+        List<UserPublicVO> userPublicInfosByIds = userFeignClient.getUserPublicInfosByIds(userIds);
+        Map<Long, UserPublicVO> userIdMap = userPublicInfosByIds.stream().collect(Collectors.toMap(UserPublicVO::getId, e -> e));
+
+
         List<DemandVO> demandVOList = new ArrayList<>();
         for (Demand demand : demandList) {
-            DemandVO demandVO = mapModelToDemandVO(demand, courseCategoryVOMap.get(demand.getCourseCategoryId()), universityBasicInfoVOMap.getOrDefault(demand.getUniversityId(), null));
+            DemandVO demandVO = mapModelToDemandVO(demand, userIdMap.get(demand.getUserId()), courseCategoryVOMap.get(demand.getCourseCategoryId()), universityBasicInfoVOMap.getOrDefault(demand.getUniversityId(), null));
             demandVOList.add(demandVO);
         }
         return demandVOList;

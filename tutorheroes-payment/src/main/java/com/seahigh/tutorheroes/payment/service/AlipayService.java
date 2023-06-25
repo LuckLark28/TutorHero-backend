@@ -71,7 +71,7 @@ public class AlipayService {
         log.info("price: {}", price);
         // 拿到商品信息中的商品标题
         Long serviceGoodsId = orderBasicInfo.getServiceGoodsId();
-        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId);
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false);
         if (serviceBasicInfo == null) {
             throw new TutorHeroesException("商品不存在");
         }

@@ -130,4 +130,11 @@ public class OrderAccess {
         queryWrapper.in("bid_id", bidIdsToBeDeclined);
         return orderMapper.selectList(queryWrapper);
     }
+
+    public void deleteOrder(Long id) {
+        Order order = new Order();
+        order.setTimeDeleted(TimeUtils.now());
+        order.setId(id);
+        orderMapper.updateById(order);
+    }
 }

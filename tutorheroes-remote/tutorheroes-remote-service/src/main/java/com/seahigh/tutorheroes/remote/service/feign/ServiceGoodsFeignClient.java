@@ -21,10 +21,10 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 @FeignClient(value="tutorheroes-service", contextId = "service")
 public interface ServiceGoodsFeignClient {
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/basic-info")
-    ServiceGoodsBasicInfoVO getServiceBasicInfo(@RequestParam(value = "id") Long id);
+    ServiceGoodsBasicInfoVO getServiceBasicInfo(@RequestParam(value = "id") Long id, @RequestParam(value = "includingCourseCategory") boolean includingCourseCategory, @RequestParam(value = "includingTutor") boolean includingTutor, @RequestParam(value = "includingRate") boolean includingRate);
 
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/basic-infos")
-    List<ServiceGoodsBasicInfoVO> getServiceBasicInfos(@RequestParam(value = "ids") List<Long> ids);
+    List<ServiceGoodsBasicInfoVO> getServiceBasicInfos(@RequestParam(value = "ids") List<Long> ids, @RequestParam(value = "includingCourseCategory") boolean includingCourseCategory, @RequestParam(value = "includingTutor") boolean includingTutor, @RequestParam(value = "includingRate") boolean includingRate);
 
     @PutMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/update-statistics")
     Boolean updateServiceStatistics(@RequestBody ServiceRateStatisticsDTO serviceRateStatisticsDTO);

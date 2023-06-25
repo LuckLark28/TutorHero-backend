@@ -21,13 +21,13 @@ public class ServiceFeignController implements ServiceGoodsFeignClient {
     private ServiceGoodsService serviceGoodsService;
 
     @Override
-    public ServiceGoodsBasicInfoVO getServiceBasicInfo(Long id) {
-        return serviceGoodsService.getServiceGoodsBasicInfo(id).getData();
+    public ServiceGoodsBasicInfoVO getServiceBasicInfo(Long id, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
+        return serviceGoodsService.getServiceGoodsBasicInfo(id, includingCourseCategory, includingTutor, includingRate);
     }
 
     @Override
-    public List<ServiceGoodsBasicInfoVO> getServiceBasicInfos(List<Long> ids) {
-        return serviceGoodsService.getServiceGoodsBasicInfos(ids);
+    public List<ServiceGoodsBasicInfoVO> getServiceBasicInfos(List<Long> ids, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
+        return serviceGoodsService.getServiceGoodsBasicInfos(ids, includingCourseCategory, includingTutor, includingRate);
     }
 
     @Override

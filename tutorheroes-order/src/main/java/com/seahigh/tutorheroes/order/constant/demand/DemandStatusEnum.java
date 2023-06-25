@@ -1,12 +1,9 @@
 package com.seahigh.tutorheroes.order.constant.demand;
 
 public enum DemandStatusEnum {
-    /**
-     * 需求状态, 0: 等待招标, 1: 成功招标, 2: 超时
-     */
-    WAIT_BIDDING("等待招标", 0),
-    BID_ACCEPTED("成功招标", 1),
-    TIME_OUT("超时",2)
+    WAIT_BIDDING("TutorHero 竞价中", 0),
+    BID_ACCEPTED("已成交", 1),
+    TIME_OUT("已超时失效",2)
     ;
 
     public final String name;

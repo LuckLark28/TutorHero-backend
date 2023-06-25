@@ -52,7 +52,6 @@ public class Order extends BaseModel {
      */
     private Integer status;
 
-
     /**
      * 订单金额
      */
@@ -62,7 +61,12 @@ public class Order extends BaseModel {
      * 服务费
      */
     private BigDecimal serviceFee;
-    
+
+    /**
+     * (使用优惠券等)抵扣的价格
+     */
+    private BigDecimal discountAmount;
+
     /**
      * 订单完成时间
      */

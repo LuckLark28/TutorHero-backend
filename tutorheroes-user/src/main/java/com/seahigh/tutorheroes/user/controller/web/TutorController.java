@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.user.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
@@ -72,5 +73,10 @@ public class TutorController {
     @PutMapping("/invite")
     public ServerResponseEntity<String> getInvited(@RequestParam String invitationCode) {
         return tutorService.getInvited(invitationCode);
+    }
+
+    @GetMapping("/tutor-abilities")
+    public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities() {
+        return tutorService.getCourseCategory(AuthUserContext.get().getId());
     }
 }

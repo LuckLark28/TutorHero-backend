@@ -7,7 +7,6 @@ import com.seahigh.tutorheroes.order.DTO.demand.DemandDTO;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandQueryDTO;
 import com.seahigh.tutorheroes.order.VO.demand.DemandVO;
 import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
-import com.seahigh.tutorheroes.order.service.demand.BidService;
 import com.seahigh.tutorheroes.order.service.demand.DemandService;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -49,10 +48,14 @@ public class DemandController {
         log.info("demandQueryDTO: {}", demandQueryDTO);
 
         List<Long> tutorAbilities = tutorFeignClient.getTutorAbilities(AuthUserContext.get().getId());
-        for (Long courseCategoryId : demandQueryDTO.getCourseCategoryIds()) {
-            if (!tutorAbilities.contains(courseCategoryId)) {
-                return ServerResponseEntity.showFailMsg("您没有权限查看该课程类别的需求");
+        if (demandQueryDTO.getCourseCategoryId() != null && demandQueryDTO.getCourseCategoryId().size() > 0) {
+            for (Long courseCategoryId : demandQueryDTO.getCourseCategoryId()) {
+                if (!tutorAbilities.contains(courseCategoryId)) {
+                    return ServerResponseEntity.showFailMsg("您没有权限查看该课程类别的需求");
+                }
             }
+        } else {
+            return ServerResponseEntity.showFailMsg("专业方向不能为空");
         }
 
         return demandService.getDemandsInPage(pageDTO, demandQueryDTO, DemandStatusEnum.WAIT_BIDDING.getValue());

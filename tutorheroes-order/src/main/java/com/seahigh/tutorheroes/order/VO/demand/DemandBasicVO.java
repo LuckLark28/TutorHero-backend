@@ -2,17 +2,15 @@ package com.seahigh.tutorheroes.order.VO.demand;
 
 import com.seahigh.tutorheroes.common.vo.BaseVO;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
-import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
-import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import lombok.Data;
-
-import java.util.List;
+import lombok.EqualsAndHashCode;
 
 /**
  * @author wangyonggang
  * @date 2023/6/21
  * @description
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 public class DemandBasicVO extends BaseVO {
     /**
@@ -35,11 +33,6 @@ public class DemandBasicVO extends BaseVO {
      * 需求描述
      */
     private String description;
-
-    /**
-     * 相关附件的URL，最多5个
-     */
-    private List<String> fileUrls;
 
     /**
      * 需求的截止日期，deadline

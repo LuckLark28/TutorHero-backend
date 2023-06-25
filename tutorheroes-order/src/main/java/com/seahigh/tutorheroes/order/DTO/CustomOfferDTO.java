@@ -24,6 +24,8 @@ public class CustomOfferDTO {
     @NotNull(message = "targetUserId不能为空")
     private Long targetUserId;
 
+    private Long demandId;
+
     @NotNull(message = "timeToDeliver不能为空")
     private Long timeToDeliver;
 

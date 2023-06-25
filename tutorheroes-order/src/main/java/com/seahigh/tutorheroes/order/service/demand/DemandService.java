@@ -7,6 +7,7 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandDTO;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandQueryDTO;
+import com.seahigh.tutorheroes.order.VO.demand.DemandBasicVO;
 import com.seahigh.tutorheroes.order.VO.demand.DemandVO;
 import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.model.demand.Demand;
@@ -34,7 +35,7 @@ public class DemandService {
         demand.setBusinessType(BusinessTypeConstant.getValueByName(demandDTO.getBusinessType()));
         demand.setUserId(AuthUserContext.get().getId());
         demandAccess.insertDemand(demand);
-        return ServerResponseEntity.success("OK!");
+        return ServerResponseEntity.success(demand.getId().toString());
     }
 
     public ServerResponseEntity<DemandVO> getDemand(Long demandId) {

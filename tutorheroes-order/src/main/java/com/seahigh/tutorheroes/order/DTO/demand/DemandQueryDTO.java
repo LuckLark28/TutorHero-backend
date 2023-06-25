@@ -9,7 +9,7 @@ import java.util.List;
 public class DemandQueryDTO {
     private String businessType;
 
-    private List<Long> courseCategoryIds;
+    private List<Long> courseCategoryId;
 
     private Long universityId;
 
@@ -17,7 +17,7 @@ public class DemandQueryDTO {
 
     private Long deadlineTo;
 
-    private BigDecimal budgetMoneyFrom;
+    private BigDecimal budgetFrom;
 
-    private BigDecimal budgetMoneyTo;
+    private BigDecimal budgetTo;
 }

@@ -10,7 +10,8 @@ import java.util.List;
 public class DemandDTO {
 
     /**
-     * 需求的类别, 0: 课程辅导, 1: 作业辅导，2: 文书代写，3: 考前复习，4: 修改简历
+     * 需求的类别
+     * @see com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant
      */
     @NotNull(message = "type不能为空")
     private String businessType;

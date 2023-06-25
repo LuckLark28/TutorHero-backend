@@ -1,0 +1,61 @@
+create database if not exists tutorheroes_wallet default charset utf8mb4 collate utf8mb4_unicode_ci;
+
+create table tutorheroes_wallet.discount_coupon (
+    id bigint unsigned not null comment '主键',
+    time_created bigint unsigned not null comment '创建时间',
+    time_updated bigint unsigned not null default 0  comment '更新时间',
+    time_deleted bigint unsigned not null default 0 comment '删除时间',
+
+    name varchar(16) not null comment '券的名称',
+    description varchar(1024) not null default '' comment '券的详细介绍',
+    rate integer unsigned not null default 0,
+    maximum_amount integer unsigned not null default 0,
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table tutorheroes_wallet.tutor_bonus_coupon (
+    id bigint unsigned not null comment '主键',
+    time_created bigint unsigned not null comment '创建时间',
+    time_updated bigint unsigned not null default 0  comment '更新时间',
+    time_deleted bigint unsigned not null default 0 comment '删除时间',
+
+    name varchar(16) not null comment '券的名称',
+    description varchar(1024) not null default '' comment '券的详细介绍',
+    rate integer unsigned not null default 0,
+    maximum_amount integer unsigned not null default 0,
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table tutorheroes_wallet.exempt_coupon (
+    id bigint unsigned not null comment '主键',
+    time_created bigint unsigned not null comment '创建时间',
+    time_updated bigint unsigned not null default 0  comment '更新时间',
+    time_deleted bigint unsigned not null default 0 comment '删除时间',
+
+    name varchar(16) not null comment '券的名称',
+    description varchar(1024) not null default '' comment '券的详细介绍',
+    type tinyint unsigned not null comment '减免类型',
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table tutorheroes_wallet.coupon_user_map (
+    id bigint unsigned not null comment '主键',
+    time_created bigint unsigned not null comment '创建时间',
+    time_updated bigint unsigned not null default 0  comment '更新时间',
+    time_deleted bigint unsigned not null default 0 comment '删除时间',
+
+    user_id bigint unsigned not null comment '用户 id',
+    coupon_id bigint unsigned not null comment '券 id',
+    coupon_type tinyint unsigned not null comment '对应券表',
+    time_used bigint unsigned not null default 0 comment '使用时间',
+    order_id bigint unsigned not null default 0 comment '订单 id',
+    time_expired bigint unsigned not null comment '过期时间',
+
+    primary key (id),
+    unique key (order_id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create index coupon_user_user_id on tutorheroes_wallet.coupon_user_map (user_id, time_deleted);

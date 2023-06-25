@@ -4,29 +4,19 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
-import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
-import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.model.Order;
-import com.seahigh.tutorheroes.order.service.CustomOfferService;
 import com.seahigh.tutorheroes.order.service.OrderService;
 import com.seahigh.tutorheroes.order.util.OrderBeanUtil;
-import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
-import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
-import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
-import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
-import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import javax.servlet.ServletRequest;
 import javax.validation.Valid;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping
@@ -37,15 +27,14 @@ public class OrderController {
     @Resource
     private OrderBeanUtil orderBeanUtil;
 
-    @PostMapping
-    public ServerResponseEntity<OrderVO> createOrder(@RequestParam(required = false) Long offerId, @RequestParam(required = false) Long bidId) {
-        if (offerId != null) {
-            return orderService.createOrderByOfferId(offerId);
-        } else if (bidId != null){
-            return orderService.createOrderByBidId(bidId);
-        } else {
-            return ServerResponseEntity.showFailMsg("invalid params");
-        }
+    @PostMapping("/by-offer")
+    public ServerResponseEntity<OrderVO> createOrderByOffer(@RequestParam Long offerId) {
+        return orderService.createOrderByOfferId(offerId);
+    }
+
+    @GetMapping("/by-offer")
+    public ServerResponseEntity<OrderVO> getOrderByOffer(@RequestParam Long offerId) {
+        return ServerResponseEntity.success(orderService.getOrderByOfferId(offerId));
     }
 
     @GetMapping
@@ -72,7 +61,7 @@ public class OrderController {
         }
         List<Order> records = orderPage.getRecords();
 
-        List<OrderVO> orderVOS = orderBeanUtil.mapModelToOrderVO(records, !isTutor, isTutor);
+        List<OrderVO> orderVOS = orderBeanUtil._mapModelToOrderVO(records, !isTutor, isTutor);
 
         PageVO<OrderVO> orderVOPageVO = new PageVO<>();
         orderVOPageVO.setTotal(orderPage.getTotal());
@@ -101,7 +90,7 @@ public class OrderController {
     public ServerResponseEntity<List<OrderVO>> getOrdersWithAsTutor(@RequestParam Long customerId) {
         List<Order> orders = orderService.getOrdersWithAsTutor(customerId);
 
-        List<OrderVO> orderVOS = orderBeanUtil.mapModelToOrderVO(orders, false, true);
+        List<OrderVO> orderVOS = orderBeanUtil._mapModelToOrderVO(orders, false, true);
         return ServerResponseEntity.success(orderVOS);
     }
 }

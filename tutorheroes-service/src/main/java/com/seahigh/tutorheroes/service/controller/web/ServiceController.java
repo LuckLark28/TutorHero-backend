@@ -36,10 +36,10 @@ public class ServiceController {
         return serviceGoodsService.getServiceGoods(id);
     }
 
-    @GetMapping("/basic-info")
-    public ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(@RequestParam Long id) {
-        return serviceGoodsService.getServiceGoodsBasicInfo(id);
-    }
+//    @GetMapping("/basic-info")
+//    public ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(@RequestParam Long id) {
+//        return ServerResponseEntity.success(serviceGoodsService.getServiceGoodsBasicInfo(id));
+//    }
 
     /**
      * tutor 获取自己的服务列表，不做分页

@@ -7,9 +7,10 @@ package com.seahigh.tutorheroes.order.constant;
  */
 public enum CustomOfferStatusEnum {
 
-    VALID(0, "有效"),
-    ACCEPTED(1, "被接受"),
-    TIMEOUT(2, "超时失效")
+    VALID(0, "待接受"),
+    ACCEPTED(1, "已接受"),
+    TIMEOUT(2, "超时失效"),
+    DECLINED(3, "竞价失败")
     ;
 
     private final Integer value;

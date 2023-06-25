@@ -18,6 +18,16 @@ public class CustomOffer extends BaseModel {
 
     private Long targetUserId;
 
+    /**
+     * 如果是针对需求的投标，则会有 demandId
+     */
+    private Long demandId;
+
+    /**
+     * 发布者的 id，其实是可以从 service Goods 里面拿到
+     */
+    private Long tutorId;
+
     private Long timeToDeliver;
 
     private BigDecimal price;

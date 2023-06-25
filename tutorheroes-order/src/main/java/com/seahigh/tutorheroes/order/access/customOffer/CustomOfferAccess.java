@@ -1,5 +1,9 @@
 package com.seahigh.tutorheroes.order.access.customOffer;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.order.access.mapper.CustomOfferMapper;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import org.springframework.stereotype.Repository;
@@ -18,6 +22,8 @@ public class CustomOfferAccess {
     @Resource
     private CustomOfferMapper customOfferMapper;
 
+    private final BaseQueryWrapperFactory<CustomOffer> queryWrapperFactory = new BaseQueryWrapperFactory<>();
+
 
     public CustomOffer createNew(CustomOffer customOffer) {
         customOfferMapper.insert(customOffer);
@@ -26,6 +32,21 @@ public class CustomOfferAccess {
 
     public CustomOffer retrieveCustomerOffer(Long customOfferId) {
         return customOfferMapper.selectById(customOfferId);
+    }
+
+    public Page<CustomOffer> retrieveCustomOfferPage(PageDTO pageDTO, Long tutorId, Integer status) {
+        Page<CustomOffer> customOfferPage = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
+        QueryWrapper<CustomOffer> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("tutor_id", tutorId);
+        queryWrapper.eq("status", status);
+        return customOfferMapper.selectPage(customOfferPage, queryWrapper);
+    }
+
+    public CustomOffer retrieveCustomerOfferByDemandAndTutor(Long demandId, Long tutorId) {
+        QueryWrapper<CustomOffer> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("demand_id", demandId);
+        queryWrapper.eq("tutor_id", tutorId);
+        return customOfferMapper.selectOne(queryWrapper);
     }
 
     public List<CustomOffer> retrieveCustomerOfferList(List<Long> customOfferIds) {
@@ -37,5 +58,19 @@ public class CustomOfferAccess {
         customOffer.setId(offerId);
         customOffer.setStatus(status);
         customOfferMapper.updateById(customOffer);
+    }
+
+    public void updateCustomOfferStatus(List<Long> offerIds, Integer status) {
+        QueryWrapper<CustomOffer> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.in("id", offerIds);
+        CustomOffer customOffer = new CustomOffer();
+        customOffer.setStatus(status);
+        customOfferMapper.update(customOffer, queryWrapper);
+    }
+
+    public List<CustomOffer> retrieveCustomerOfferByDemandId(Long demandId) {
+        QueryWrapper<CustomOffer> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("demand_id", demandId);
+        return customOfferMapper.selectList(queryWrapper);
     }
 }

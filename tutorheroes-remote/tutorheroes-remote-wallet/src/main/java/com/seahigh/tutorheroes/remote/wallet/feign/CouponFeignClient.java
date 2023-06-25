@@ -1,0 +1,23 @@
+package com.seahigh.tutorheroes.remote.wallet.feign;
+
+import com.seahigh.tutorheroes.remote.wallet.DTO.UseCouponDTO;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_INSIDE_URL_PREFIX;
+
+/**
+ * @author wangyonggang
+ * @date 2023/6/22
+ * @description
+ */
+@FeignClient(value = "tutorheroes-wallet",contextId = "coupon")
+public interface CouponFeignClient {
+    @PutMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/ore-use-coupon")
+    String preUseCoupon(@RequestBody UseCouponDTO useCouponDTO);
+
+    @PutMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/use-coupon")
+    String useCoupon(@RequestParam("orderId") Long orderId);
+}

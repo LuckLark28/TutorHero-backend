@@ -22,6 +22,8 @@ public class ServiceGoodsBasicInfoVO {
      */
     private TutorBasicInfoVO tutorBasicInfo;
 
+    private Long courseCategoryId;
+
     /**
      * 服务商品的类目
      */

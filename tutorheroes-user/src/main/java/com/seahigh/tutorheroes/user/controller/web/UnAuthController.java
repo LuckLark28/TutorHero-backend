@@ -74,11 +74,6 @@ public class UnAuthController {
         return tutorEducationService.getTutorHighestEducationByTutorId(tutorId);
     }
 
-    @GetMapping("/tutor/abilities")
-    public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities(@RequestParam Long tutorId) {
-        return tutorService.getCourseCategory(tutorId);
-    }
-
     @GetMapping("/tutor/statistics")
     public ServerResponseEntity<TutorPublicStatisticsVO> getTutorStatistics(@RequestParam Long tutorId) {
         return tutorStatisticsService.getTutorStatistics(tutorId);

@@ -1,14 +1,11 @@
 package com.seahigh.tutorheroes.order.util;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.CustomOfferService;
-import com.seahigh.tutorheroes.order.service.OrderService;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
@@ -49,7 +46,7 @@ public class OrderBeanUtil {
         }
         // 拿到 service Goods 信息
         if (serviceGoodsId != null) {
-            ServiceGoodsBasicInfoVO serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId);
+            ServiceGoodsBasicInfoVO serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false);
             orderVO.setServiceGoods(serviceGoodsBasicInfo);
         }
         // 获得 tutor 信息
@@ -62,11 +59,11 @@ public class OrderBeanUtil {
         return orderVO;
     }
 
-    public List<OrderVO> mapModelToOrderVO(List<Order> orders, Boolean includeTutor, Boolean includeCustomer) {
-        return mapModelToOrderVO(orders, true, includeTutor, includeCustomer);
+    public List<OrderVO> _mapModelToOrderVO(List<Order> orders, Boolean includeTutor, Boolean includeCustomer) {
+        return _mapModelToOrderVO(orders, true, includeTutor, includeCustomer);
     }
 
-    public List<OrderVO> mapModelToOrderVO(List<Order> orders, Boolean includeServiceGoods, Boolean includeTutor, Boolean includeCustomer) {
+    public List<OrderVO> _mapModelToOrderVO(List<Order> orders, Boolean includeServiceGoods, Boolean includeTutor, Boolean includeCustomer) {
         if (orders.size() == 0) {
             return Collections.emptyList();
         }
@@ -89,7 +86,7 @@ public class OrderBeanUtil {
         Map<Long, ServiceGoodsBasicInfoVO> serviceGoodsIdMap = new HashMap<>();
         if (includeServiceGoods) {
             // 获取 ServiceGoods 信息
-            List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds);
+            List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds, false, false, false);
             serviceGoodsIdMap = serviceBasicInfos.stream().collect(Collectors.toMap(ServiceGoodsBasicInfoVO::getId, serviceGoodsBasicInfoVO -> serviceGoodsBasicInfoVO));
         }
 
