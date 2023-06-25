@@ -1,8 +1,8 @@
 package com.seahigh.tutorheroes.wallet.controller.backstage;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.wallet.DTO.CouponUserMapDTO;
 import com.seahigh.tutorheroes.wallet.DTO.CouponDTO;
-import com.seahigh.tutorheroes.wallet.DTO.CouponUserDTO;
 import com.seahigh.tutorheroes.wallet.service.coupon.CouponService;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,7 +39,7 @@ public class CouponController {
     }
 
     @PostMapping("give-to-user")
-    public ServerResponseEntity<String> giveCouponToUser(@Valid @RequestBody CouponUserDTO couponUserDTO) {
+    public ServerResponseEntity<String> giveCouponToUser(@Valid @RequestBody CouponUserMapDTO couponUserDTO) {
         return ServerResponseEntity.success(couponService.giveCouponToUser(couponUserDTO));
     }
 

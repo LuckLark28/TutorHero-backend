@@ -8,22 +8,23 @@ import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.BackstageOrderQueryDTO;
+import com.seahigh.tutorheroes.order.DTO.CreateOrderDTO;
 import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
-import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.access.customOffer.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.OrderAccess;
-import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.constant.OrderSourceEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.Order;
-import com.seahigh.tutorheroes.order.model.demand.Demand;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
-import com.seahigh.tutorheroes.order.util.OrderBeanUtil;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
+import com.seahigh.tutorheroes.remote.wallet.DTO.UseCouponDTO;
+import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
+import com.seahigh.tutorheroes.remote.wallet.feign.CouponFeignClient;
+import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -49,28 +50,48 @@ public class OrderService {
     private CustomOfferAccess customOfferAccess;
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
+    @Resource
+    private CouponFeignClient couponFeignClient;
 
-    public ServerResponseEntity<OrderVO> createOrderByOfferId(Long offerId) {
-        Order order = orderAccess.retrieveValidOrder(offerId, OrderSourceEnum.OFFER);
+    @Transactional(rollbackFor = Exception.class)
+    public ServerResponseEntity<OrderVO> createOrderByOfferId(CreateOrderDTO createOrderDTO) {
+        Order order = orderAccess.retrieveValidOrder(createOrderDTO.getOfferId(), OrderSourceEnum.OFFER);
         if (order != null) {
             // 让原来的订单失效，原因：用户可能使用了不同的优惠券，导致价格变化，进而会导致微信或支付宝支付错误，所以需要重新生成订单
             orderAccess.deleteOrder(order.getId());
         }
+
         // 获取报价信息
-        CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(offerId);
+        CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(createOrderDTO.getOfferId());
         // 生成订单
         Order orderToSave = new Order();
-        orderToSave.setOfferId(offerId);
+        orderToSave.setOfferId(createOrderDTO.getOfferId());
         orderToSave.setCustomerId(customOffer.getTargetUserId());
         orderToSave.setServiceGoodsId(customOffer.getServiceGoodsId());
         orderToSave.setTimeToDeliver(customOffer.getTimeToDeliver());
+        // 这个价格是用户和 tutor 成交的价格
         orderToSave.setPrice(customOffer.getPrice());
-        orderToSave.setServiceFee(_calculateServiceFee(customOffer.getPrice()));
+        // 这个是服务费
+        BigDecimal serviceFee = _calculateServiceFee(customOffer.getPrice());
+        orderToSave.setServiceFee(serviceFee);
+        // 这个价格是使用券以后优惠的价格
+        if (createOrderDTO.getCouponUserMapId() != null) {
+            BigDecimal discount = couponFeignClient.getDiscountAmount(customOffer.getPrice(), serviceFee, createOrderDTO.getCouponUserMapId());
+            orderToSave.setDiscountAmount(discount);
+        }
         // 获取对应的服务商品信息，进而拿到 tutorId
         ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, false, false);
         orderToSave.setTutorId(Long.valueOf(serviceGoodsBasicInfoVO.getTutorId()));
         log.info("createOrderByOfferId 真实保存对象: {}", orderToSave);
         orderAccess.createOrder(orderToSave);
+
+        // 更新券的状态
+        if (createOrderDTO.getCouponUserMapId() != null) {
+            UseCouponDTO useCouponDTO = new UseCouponDTO();
+            useCouponDTO.setOrderId(orderToSave.getId());
+            useCouponDTO.setUserCouponId(createOrderDTO.getCouponUserMapId());
+            couponFeignClient.preUseCoupon(useCouponDTO);
+        }
         return ServerResponseEntity.success(BeanUtil.copyProperties(orderToSave, OrderVO.class));
     }
 

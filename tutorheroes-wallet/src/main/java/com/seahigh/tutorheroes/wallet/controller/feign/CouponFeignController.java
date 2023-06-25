@@ -1,11 +1,13 @@
 package com.seahigh.tutorheroes.wallet.controller.feign;
 
+import com.seahigh.tutorheroes.remote.wallet.DTO.CouponUserMapDTO;
 import com.seahigh.tutorheroes.remote.wallet.DTO.UseCouponDTO;
 import com.seahigh.tutorheroes.remote.wallet.feign.CouponFeignClient;
 import com.seahigh.tutorheroes.wallet.service.coupon.CouponService;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 
 /**
  * @author wangyonggang
@@ -25,5 +27,15 @@ public class CouponFeignController implements CouponFeignClient {
     @Override
     public String useCoupon(Long orderId) {
         return couponService.useCoupon(orderId);
+    }
+
+    @Override
+    public BigDecimal getDiscountAmount(BigDecimal price, BigDecimal serviceFee, Long couponUserMapId) {
+        return couponService.getCouponDiscount(price, serviceFee, couponUserMapId);
+    }
+
+    @Override
+    public String giveCouponToUser(CouponUserMapDTO couponUserDTO) {
+        return couponService.giveCouponToUser(couponUserDTO);
     }
 }

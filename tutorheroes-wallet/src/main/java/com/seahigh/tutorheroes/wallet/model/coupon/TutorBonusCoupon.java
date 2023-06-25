@@ -1,5 +1,7 @@
 package com.seahigh.tutorheroes.wallet.model.coupon;
 
+import com.seahigh.tutorheroes.common.database.model.BaseModel;
+import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

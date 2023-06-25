@@ -1,7 +1,7 @@
-package com.seahigh.tutorheroes.wallet.VO;
+package com.seahigh.tutorheroes.remote.wallet.VO;
 
 import com.seahigh.tutorheroes.common.vo.BaseVO;
-import com.seahigh.tutorheroes.wallet.model.coupon.Coupon;
+import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

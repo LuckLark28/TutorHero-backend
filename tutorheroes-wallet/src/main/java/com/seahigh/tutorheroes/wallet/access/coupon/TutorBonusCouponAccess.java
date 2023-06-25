@@ -33,6 +33,10 @@ public class TutorBonusCouponAccess {
 
     }
 
+    public TutorBonusCoupon retrieveTutorBonusCoupon(Long id) {
+        return tutorBonusCouponMapper.selectById(id);
+    }
+
     public TutorBonusCoupon createNew(TutorBonusCoupon toSave) {
         tutorBonusCouponMapper.insert(toSave);
         return toSave;

@@ -1,10 +1,11 @@
 package com.seahigh.tutorheroes.remote.wallet.feign;
 
+import com.seahigh.tutorheroes.remote.wallet.DTO.CouponUserMapDTO;
 import com.seahigh.tutorheroes.remote.wallet.DTO.UseCouponDTO;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
 
 import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_INSIDE_URL_PREFIX;
 
@@ -20,4 +21,10 @@ public interface CouponFeignClient {
 
     @PutMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/use-coupon")
     String useCoupon(@RequestParam("orderId") Long orderId);
+
+    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/get-discount-amount")
+    BigDecimal getDiscountAmount(@RequestParam("price") BigDecimal price, @RequestParam("serviceFee") BigDecimal serviceFee, @RequestParam("couponUserMapId") Long couponUserMapId);
+
+    @PostMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/coupon")
+    String giveCouponToUser(@RequestBody CouponUserMapDTO couponUserDTO);
 }

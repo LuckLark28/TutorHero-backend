@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.wallet.DTO;
+package com.seahigh.tutorheroes.remote.wallet.DTO;
 
 import lombok.Data;
 
@@ -10,7 +10,7 @@ import javax.validation.constraints.NotNull;
  * @description
  */
 @Data
-public class CouponUserDTO {
+public class CouponUserMapDTO {
     @NotNull(message = "用户 id 不能为空")
     private Long userId;
 

@@ -1,5 +1,7 @@
 package com.seahigh.tutorheroes.wallet.constant;
 
+import java.util.Objects;
+
 /**
  * @author wangyonggang
  * @date 2023/6/21
@@ -23,5 +25,23 @@ public enum ExemptCouponType {
 
     public String getName() {
         return name;
+    }
+
+    public static ExemptCouponType getByName(String name) {
+        for (ExemptCouponType exemptCouponType : ExemptCouponType.values()) {
+            if (Objects.equals(exemptCouponType.getName(), name)) {
+                return exemptCouponType;
+            }
+        }
+        throw new IllegalArgumentException("No matching constant for [" + name + "]");
+    }
+
+    public static ExemptCouponType getByValue(Integer value) {
+        for (ExemptCouponType exemptCouponType : ExemptCouponType.values()) {
+            if (Objects.equals(exemptCouponType.getValue(), value)) {
+                return exemptCouponType;
+            }
+        }
+        throw new IllegalArgumentException("No matching constant for [" + value + "]");
     }
 }

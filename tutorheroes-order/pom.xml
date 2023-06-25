@@ -59,7 +59,11 @@
             <artifactId>tutorheroes-remote-order</artifactId>
             <version>${project.version}</version>
         </dependency>
-
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-remote-wallet</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!--注册中心客户端-->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

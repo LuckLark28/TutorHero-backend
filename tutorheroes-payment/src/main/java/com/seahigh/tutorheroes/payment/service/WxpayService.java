@@ -6,15 +6,13 @@ import com.alibaba.cloud.commons.io.IOUtils;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
-import com.seahigh.tutorheroes.payment.access.PaymentAccess;
 import com.seahigh.tutorheroes.payment.access.WxPaymentAccess;
 import com.seahigh.tutorheroes.payment.config.WxPayClientConfig;
 import com.seahigh.tutorheroes.payment.constant.PaymentTypeEnum;
-import com.seahigh.tutorheroes.payment.model.Payment;
 import com.seahigh.tutorheroes.payment.model.WxPayment;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
-import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
-import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
+import com.seahigh.tutorheroes.payment.util.NewPaymentUtil;
+import com.seahigh.tutorheroes.payment.util.PriceCalculator;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
@@ -64,9 +62,7 @@ public class WxpayService {
     @Resource
     private WxPaymentAccess wxPaymentAccess;
     @Resource
-    private PaymentAccess paymentAccess;
-    @Resource
-    private EmailFeignClient emailFeignClient;
+    private NewPaymentUtil newPaymentUtil;
 
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -79,9 +75,8 @@ public class WxpayService {
         // request.setXxx(val)设置所需参数，具体参数可见Request定义
         PrepayRequest request = new PrepayRequest();
         Amount amount = new Amount();
-        BigDecimal price = new BigDecimal(orderBasicInfo.getPrice());
-        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
-        amount.setTotal(price.add(serviceFee).multiply(new BigDecimal(100)).intValue());
+        BigDecimal finalPriceToPay = PriceCalculator.getFinalPriceToPay(orderBasicInfo);
+        amount.setTotal(finalPriceToPay.multiply(new BigDecimal(100)).intValue()); // 单位是 分
 //        amount.setTotal(1); // 单位是分
         request.setAmount(amount);
         request.setAppid(wxPayClientConfig.getAppId());
@@ -102,6 +97,8 @@ public class WxpayService {
         }
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @GlobalTransactional
     public Transaction queryOrder(Long orderId) {
         QueryOrderByOutTradeNoRequest queryRequest = new QueryOrderByOutTradeNoRequest();
         queryRequest.setMchid(wxPayClientConfig.getMerchantId());
@@ -169,9 +166,11 @@ public class WxpayService {
         if (lock.tryLock()) {
             try {
                 log.info("new payment: {}", transaction);
-                // 插入 WxPayment
+                Long orderId = Long.valueOf(orderBasicInfo.getId());
+
+                // 1. 插入 WxPayment
                 WxPayment wxPayment = new WxPayment();
-                wxPayment.setOrderId(Long.valueOf(transaction.getOutTradeNo()));
+                wxPayment.setOrderId(orderId);
                 wxPayment.setTransactionId(transaction.getTransactionId());
                 wxPayment.setBankType(transaction.getBankType());
                 wxPayment.setOpenId(transaction.getPayer().getOpenid());
@@ -181,27 +180,34 @@ public class WxpayService {
                 wxPayment.setSuccessTime(parse.getTime() / 1000);
                 wxPaymentAccess.create(wxPayment);
 
-                Long orderId = Long.valueOf(orderBasicInfo.getId());
-                // 插入 Payment
-                Payment payment = new Payment();
-                payment.setUserId(orderBasicInfo.getCustomerId());
-                payment.setOrderId(orderId);
-                payment.setPaymentType(PaymentTypeEnum.WECHAT_PAY.getValue());
-                payment.setPaymentId(wxPayment.getId());
-                payment.setTotalAmount(wxPayment.getTotal());
-                payment.setReceiptAmount(wxPayment.getPayerTotal());
-                paymentAccess.createNewPayment(payment);
+                newPaymentUtil.newPayment(orderBasicInfo, PaymentTypeEnum.WECHAT_PAY, wxPayment.getId(), wxPayment.getTotal(), wxPayment.getPayerTotal(), null);
 
-                // 更新订单状态
-                orderFeignClient.orderPaid(orderId);
+
+                // 2. 插入 Payment
+//                Payment payment = new Payment();
+//                payment.setUserId(orderBasicInfo.getCustomerId());
+//                payment.setOrderId(orderId);
+//                payment.setPaymentType(PaymentTypeEnum.WECHAT_PAY.getValue());
+//                payment.setPaymentId(wxPayment.getId());
+//                payment.setTotalAmount(wxPayment.getTotal());
+//                payment.setReceiptAmount(wxPayment.getPayerTotal());
+//                paymentAccess.createNewPayment(payment);
+
+                // 3. 更新订单状态
+//                orderFeignClient.orderPaid(orderId);
+
+                // 4. 如果使用了券，把券消费掉
+//                if (new BigDecimal(orderBasicInfo.getDiscountAmount()).compareTo(new BigDecimal("0")) != 0) {
+//                    couponFeignClient.useCoupon(orderId);
+//                }
 
                 // 4.删除定时任务
                 RedisUtil.removeZSet(TaskEnum.WXPAY_CHECK.getKey(), "-" + orderId);
 
                 // 5.发送邮件通知 tutor
-                EmailDTO emailDTO = new EmailDTO();
-                emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfo.getCustomerId(), orderBasicInfo.getTutorId(), orderId, wxPayment.getTotal()));
-                emailFeignClient.sendOrderPaidEmail(emailDTO);
+//                EmailDTO emailDTO = new EmailDTO();
+//                emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfo.getCustomerId(), orderBasicInfo.getTutorId(), orderId, wxPayment.getTotal()));
+//                emailFeignClient.sendOrderPaidEmail(emailDTO);
             } finally {
                 lock.unlock();
             }

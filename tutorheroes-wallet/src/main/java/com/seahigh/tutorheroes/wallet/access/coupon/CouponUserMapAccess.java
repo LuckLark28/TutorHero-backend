@@ -2,11 +2,9 @@ package com.seahigh.tutorheroes.wallet.access.coupon;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.wallet.access.mapper.CouponUserMapMapper;
 import com.seahigh.tutorheroes.wallet.constant.UserCouponStatusEnum;
-import com.seahigh.tutorheroes.wallet.model.coupon.Coupon;
 import com.seahigh.tutorheroes.wallet.model.coupon.CouponUserMap;
 import org.springframework.stereotype.Repository;
 
@@ -30,7 +28,7 @@ public class CouponUserMapAccess {
         return couponUserMap;
     }
 
-    public List<CouponUserMap> retrieveValidCoupons(Long userId, UserCouponStatusEnum userCouponStatusEnum) {
+    public List<CouponUserMap> retrieveCouponsByUserId(Long userId, UserCouponStatusEnum userCouponStatusEnum) {
         QueryWrapper<CouponUserMap> queryWrapper = queryWrapperFactory.getQueryWrapper();
         queryWrapper.eq("user_id", userId);
         queryWrapper.eq(userCouponStatusEnum == UserCouponStatusEnum.NORMAL, "time_used", 0);
@@ -48,5 +46,9 @@ public class CouponUserMapAccess {
         QueryWrapper<CouponUserMap> queryWrapper = queryWrapperFactory.getQueryWrapper();
         queryWrapper.eq("order_id", orderId);
         return couponUserMapMapper.selectOne(queryWrapper);
+    }
+
+    public CouponUserMap retrieveCouponUserMap(Long couponUserMapId) {
+        return couponUserMapMapper.selectById(couponUserMapId);
     }
 }

@@ -36,6 +36,10 @@ public class DiscountCouponAccess {
         return discountCouponMapper.selectBatchIds(ids);
     }
 
+    public DiscountCoupon retrieveDiscountCoupon(Long id) {
+        return discountCouponMapper.selectById(id);
+    }
+
     public Boolean update(DiscountCoupon discountCoupon) {
         return discountCouponMapper.updateById(discountCoupon) > 0;
     }

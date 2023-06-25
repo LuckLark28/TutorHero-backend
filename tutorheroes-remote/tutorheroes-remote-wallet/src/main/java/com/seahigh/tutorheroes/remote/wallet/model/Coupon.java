@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.wallet.model.coupon;
+package com.seahigh.tutorheroes.remote.wallet.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
 

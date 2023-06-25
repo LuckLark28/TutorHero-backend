@@ -36,6 +36,10 @@ public class ExemptCouponAccess {
         return exemptCouponMapper.selectBatchIds(ids);
     }
 
+    public ExemptCoupon retrieveExemptCoupon(Long id) {
+        return exemptCouponMapper.selectById(id);
+    }
+
     public Boolean update(ExemptCoupon toSave) {
         return exemptCouponMapper.updateById(toSave) > 0;
     }

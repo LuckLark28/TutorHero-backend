@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.order.DTO.CreateOrderDTO;
 import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.model.Order;
@@ -28,8 +29,8 @@ public class OrderController {
     private OrderBeanUtil orderBeanUtil;
 
     @PostMapping("/by-offer")
-    public ServerResponseEntity<OrderVO> createOrderByOffer(@RequestParam Long offerId) {
-        return orderService.createOrderByOfferId(offerId);
+    public ServerResponseEntity<OrderVO> createOrderByOffer(@RequestBody CreateOrderDTO createOrderDTO) {
+        return orderService.createOrderByOfferId(createOrderDTO);
     }
 
     @GetMapping("/by-offer")

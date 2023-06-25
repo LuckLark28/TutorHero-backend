@@ -4,24 +4,27 @@ import cn.hutool.core.bean.BeanUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.remote.wallet.DTO.CouponUserMapDTO;
 import com.seahigh.tutorheroes.remote.wallet.DTO.UseCouponDTO;
+import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
+import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
 import com.seahigh.tutorheroes.wallet.DTO.CouponDTO;
-import com.seahigh.tutorheroes.wallet.DTO.CouponUserDTO;
-import com.seahigh.tutorheroes.wallet.VO.CouponUserVO;
 import com.seahigh.tutorheroes.wallet.access.coupon.CouponUserMapAccess;
 import com.seahigh.tutorheroes.wallet.access.coupon.DiscountCouponAccess;
 import com.seahigh.tutorheroes.wallet.access.coupon.ExemptCouponAccess;
 import com.seahigh.tutorheroes.wallet.access.coupon.TutorBonusCouponAccess;
 import com.seahigh.tutorheroes.wallet.constant.CouponTypeEnum;
+import com.seahigh.tutorheroes.wallet.constant.ExemptCouponType;
 import com.seahigh.tutorheroes.wallet.constant.UserCouponStatusEnum;
 import com.seahigh.tutorheroes.wallet.model.coupon.*;
+import com.seahigh.tutorheroes.wallet.util.CouponBeanUtil;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -39,6 +42,8 @@ public class CouponService {
     private TutorBonusCouponAccess tutorBonusCouponAccess;
     @Resource
     private CouponUserMapAccess couponUserMapAccess;
+    @Resource
+    private CouponBeanUtil couponBeanUtil;
 
     public void create(CouponDTO couponDTO) {
         if (CouponTypeEnum.DISCOUNT.getValue().equals(couponDTO.getType())) {
@@ -84,14 +89,14 @@ public class CouponService {
         return updated;
     }
 
-    public String giveCouponToUser(CouponUserDTO couponUserDTO) {
+    public String giveCouponToUser(CouponUserMapDTO couponUserDTO) {
         CouponUserMap couponUserMap = BeanUtil.copyProperties(couponUserDTO, CouponUserMap.class);
         couponUserMapAccess.create(couponUserMap);
         return "OK";
     }
 
     public ServerResponseEntity<List<CouponUserVO>> getCouponsByUser(Long userId, UserCouponStatusEnum userCouponStatusEnum) {
-        List<CouponUserMap> couponUserMaps = couponUserMapAccess.retrieveValidCoupons(userId, userCouponStatusEnum);
+        List<CouponUserMap> couponUserMaps = couponUserMapAccess.retrieveCouponsByUserId(userId, userCouponStatusEnum);
         Map<Integer, List<CouponUserMap>> couponTableIdMap = couponUserMaps.stream().collect(Collectors.groupingBy(CouponUserMap::getCouponType, Collectors.toList()));
         Map<Long, Coupon> couponIdMap = new HashMap<>();
         for (Map.Entry<Integer, List<CouponUserMap>> entry : couponTableIdMap.entrySet()) {
@@ -121,15 +126,20 @@ public class CouponService {
 
     /**
      * 在生成订单时，如果要使用券，则会调用该接口，但是此券的 time_used 仍然为 0
-     * @param useCouponDTO
-     * @return
+     * @param useCouponDTO orderId, userCouponId
+     * @return OK if success
      */
+    @Transactional(rollbackFor = Exception.class)
     public String preUseCoupon(UseCouponDTO useCouponDTO) {
         CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponByOrderId(useCouponDTO.getOrderId());
         // 一个订单只能使用一个券
         if (couponUserMap != null) {
-            couponUserMap.setOrderId(0L);
-            couponUserMapAccess.updateUserCoupn(couponUserMap);
+            if (Objects.equals(couponUserMap.getOrderId(), useCouponDTO.getOrderId())) {
+                return "OK";
+            } else {
+                couponUserMap.setOrderId(0L);
+                couponUserMapAccess.updateUserCoupn(couponUserMap);
+            }
         }
 
         couponUserMap = new CouponUserMap();
@@ -152,5 +162,40 @@ public class CouponService {
             // TODO 报警
             throw new TutorHeroesException("使用失败");
         }
+    }
+
+    public CouponUserVO getCouponUserMap(Long couponUserMapId) {
+        CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponUserMap(couponUserMapId);
+        return couponBeanUtil._mapModelToCouponUserVO(couponUserMap);
+    }
+//
+    public Coupon getCouponByCouponUserMapId(Long couponUserMapId) {
+        CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponUserMap(couponUserMapId);
+        return couponBeanUtil._mapCouponUserMapToCoupon(couponUserMap);
+    }
+
+    //. 只考虑客户订单成交付款时，计算优惠抵扣的金额
+    public BigDecimal getCouponDiscount(BigDecimal price, BigDecimal serviceFee, Long couponUserMapId) {
+        CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponUserMap(couponUserMapId);
+        switch (CouponTypeEnum.getByValue(couponUserMap.getCouponType())) {
+            case DISCOUNT:
+                DiscountCoupon discountCoupon = discountCouponAccess.retrieveDiscountCoupon(couponUserMap.getCouponId());
+                BigDecimal maxDiscountAmount = BigDecimal.valueOf(discountCoupon.getMaximumAmount());
+                BigDecimal radio = BigDecimal.valueOf(discountCoupon.getRate()).divide(BigDecimal.valueOf(100), 2, RoundingMode.UNNECESSARY);
+                if (maxDiscountAmount.compareTo(price) < 0) {
+                    return maxDiscountAmount.multiply(radio);
+                } else {
+                    return price.multiply(radio);
+                }
+            case EXEMPT:
+                ExemptCoupon exemptCoupon = exemptCouponAccess.retrieveExemptCoupon(couponUserMap.getCouponId());
+                if (ExemptCouponType.getByValue(exemptCoupon.getType()) == ExemptCouponType.SERVICE_FEE) {
+                    return serviceFee;
+                }
+                throw new TutorHeroesException("暂不支持该类型的券");
+            case TUTOR_BONUS:
+                throw new TutorHeroesException("暂不支持该类型的券");
+        }
+        return null;
     }
 }

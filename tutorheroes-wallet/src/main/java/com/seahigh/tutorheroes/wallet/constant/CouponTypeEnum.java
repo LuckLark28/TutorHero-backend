@@ -26,4 +26,22 @@ public enum CouponTypeEnum {
     public String getName() {
         return name;
     }
+
+    public static CouponTypeEnum getByValue(Integer value) {
+        for (CouponTypeEnum couponTypeEnum : CouponTypeEnum.values()) {
+            if (couponTypeEnum.getValue().equals(value)) {
+                return couponTypeEnum;
+            }
+        }
+        throw new IllegalArgumentException("No matching constant for [" + value + "]");
+    }
+
+    public static CouponTypeEnum getByName(String name) {
+        for (CouponTypeEnum couponTypeEnum : CouponTypeEnum.values()) {
+            if (couponTypeEnum.getName().equals(name)) {
+                return couponTypeEnum;
+            }
+        }
+        throw new IllegalArgumentException("No matching constant for [" + name + "]");
+    }
 }

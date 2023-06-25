@@ -57,4 +57,9 @@ public class OrderBasicInfoVO extends BaseVO {
      */
     private String serviceFee;
 
+    /**
+     * 使用优惠券以后的优惠价格
+     */
+    private String discountAmount;
+
 }

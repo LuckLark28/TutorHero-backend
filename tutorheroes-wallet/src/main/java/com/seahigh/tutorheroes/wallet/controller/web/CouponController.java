@@ -1,8 +1,8 @@
 package com.seahigh.tutorheroes.wallet.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
-import com.seahigh.tutorheroes.wallet.VO.CouponUserVO;
 import com.seahigh.tutorheroes.wallet.constant.UserCouponStatusEnum;
 import com.seahigh.tutorheroes.wallet.service.coupon.CouponService;
 import org.springframework.web.bind.annotation.GetMapping;

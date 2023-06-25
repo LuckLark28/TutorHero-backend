@@ -12,12 +12,12 @@ import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.access.AlipayAccess;
-import com.seahigh.tutorheroes.payment.access.PaymentAccess;
 import com.seahigh.tutorheroes.payment.config.AlipayClientConfig;
 import com.seahigh.tutorheroes.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.payment.model.AlipayPayment;
-import com.seahigh.tutorheroes.payment.model.Payment;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
+import com.seahigh.tutorheroes.payment.util.NewPaymentUtil;
+import com.seahigh.tutorheroes.payment.util.PriceCalculator;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
@@ -50,7 +50,7 @@ public class AlipayService {
     @Resource
     private AlipayAccess alipayAccess;
     @Resource
-    private PaymentAccess paymentAccess;
+    private NewPaymentUtil newPaymentUtil;
 
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -67,8 +67,7 @@ public class AlipayService {
             // TODO 报警
             throw new TutorHeroesException("订单不存在");
         }
-        BigDecimal price = new BigDecimal(orderBasicInfo.getPrice()).add(new BigDecimal(orderBasicInfo.getServiceFee()));
-        log.info("price: {}", price);
+        BigDecimal price = PriceCalculator.getFinalPriceToPay(orderBasicInfo);
         // 拿到商品信息中的商品标题
         Long serviceGoodsId = orderBasicInfo.getServiceGoodsId();
         ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false);
@@ -89,8 +88,6 @@ public class AlipayService {
         // 订单绝对超时时间, 格式为yyyy-MM-dd HH:mm:ss
         // bizContent.put("time_expire", "");
         request.setBizContent(bizContent.toString());
-
-
 
         request.setBizContent(bizContent.toString());
         try {
@@ -178,7 +175,6 @@ public class AlipayService {
                 }
 
                 Long orderId = Long.valueOf(orderBasicInfoVO.getId());
-                Long customerId = orderBasicInfoVO.getCustomerId();
                 // 1. 插入 AlipayPayment 表
                 AlipayPayment alipayPayment = new AlipayPayment();
                 alipayPayment.setOrderId(orderId);
@@ -198,22 +194,36 @@ public class AlipayService {
                 alipayPayment.setFundBillList(paramsMap.get("fund_bill_list"));
                 alipayAccess.createNewPayment(alipayPayment);
 
+                newPaymentUtil.newPayment(orderBasicInfoVO, PaymentTypeEnum.ALIPAY, alipayPayment.getId(), alipayPayment.getTotalAmount(), alipayPayment.getReceiptAmount(), alipayPayment.getInvoiceAmount());
+
                 // 2， 插入 Payment 表
-                Payment payment = new Payment();
-                payment.setUserId(customerId);
-                payment.setOrderId(orderId);
-                payment.setPaymentType(PaymentTypeEnum.ALIPAY.getValue());
-                payment.setPaymentId(alipayPayment.getId());
-                payment.setTotalAmount(alipayPayment.getTotalAmount());
-                payment.setReceiptAmount(alipayPayment.getReceiptAmount());
-                payment.setInvoiceAmount(alipayPayment.getInvoiceAmount());
-                paymentAccess.createNewPayment(payment);
+//                Payment payment = new Payment();
+//                payment.setUserId(customerId);
+//                payment.setOrderId(orderId);
+//                payment.setPaymentType(PaymentTypeEnum.ALIPAY.getValue());
+//                payment.setPaymentId(alipayPayment.getId());
+//                payment.setTotalAmount(alipayPayment.getTotalAmount());
+//                payment.setReceiptAmount(alipayPayment.getReceiptAmount());
+//                payment.setInvoiceAmount(alipayPayment.getInvoiceAmount());
+//                paymentAccess.createNewPayment(payment);
+//
+//                // 3. 修改订单状态
+//                orderFeignClient.orderPaid(orderId);
 
-                // 3. 修改订单状态
-                orderFeignClient.orderPaid(orderId);
+                // 4. 如果使用了券，把券消费掉
+//                if (new BigDecimal(orderBasicInfoVO.getDiscountAmount()).compareTo(new BigDecimal("0")) != 0) {
+//                    couponFeignClient.useCoupon(orderId);
+//                }
 
-                // 4.删除定时任务
+                // 5.删除定时任务
                 RedisUtil.removeZSet(TaskEnum.ALIPAY_CHECK.getKey(), "-" + orderId);
+
+                // 6.发送通知给 tutor
+//                EmailDTO emailDTO = new EmailDTO();
+//                emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfoVO.getCustomerId(), orderBasicInfoVO.getTutorId(), orderId, alipayPayment.getTotalAmount()));
+//                emailFeignClient.sendOrderPaidEmail(emailDTO);
+
+
 
                 res = "success";
             } finally {

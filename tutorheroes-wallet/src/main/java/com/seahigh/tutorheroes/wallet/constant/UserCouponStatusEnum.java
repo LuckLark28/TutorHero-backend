@@ -24,7 +24,6 @@ public enum UserCouponStatusEnum {
             }
         }
         throw new IllegalArgumentException("No element matches " + status);
-
     }
 
     public String getName() {
