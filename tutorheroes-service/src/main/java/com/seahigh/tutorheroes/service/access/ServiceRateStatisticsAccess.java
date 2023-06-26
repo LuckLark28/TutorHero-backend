@@ -55,6 +55,7 @@ public class ServiceRateStatisticsAccess {
         QueryWrapper<ServiceRateStatistics> queryWrapper = queryWrapperFactory.getQueryWrapper();
         queryWrapper.eq("business_type", businessType);
         queryWrapper.orderByAsc("total_rate_count");
+        queryWrapper.orderByDesc("time_created");
         queryWrapper.last(StrUtil.format("limit {}", limit));
         return serviceRateStatisticsMapper.selectList(queryWrapper);
     }

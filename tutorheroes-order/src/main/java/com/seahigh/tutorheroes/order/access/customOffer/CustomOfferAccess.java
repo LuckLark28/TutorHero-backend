@@ -73,4 +73,8 @@ public class CustomOfferAccess {
         queryWrapper.eq("demand_id", demandId);
         return customOfferMapper.selectList(queryWrapper);
     }
+
+    public Boolean updateCustomOffer(CustomOffer customOffer) {
+        return customOfferMapper.updateById(customOffer) > 0;
+    }
 }

@@ -18,6 +18,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CustomOfferDTO {
+    private Long id;
+
     @NotNull(message = "serviceGoodsId不能为空")
     private Long serviceGoodsId;
 

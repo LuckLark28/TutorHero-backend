@@ -86,7 +86,7 @@ class CustomOfferServiceTest {
 
     @Test
     public void testCreate() {
-        CustomOfferDTO customOfferDTO = new CustomOfferDTO(SERVICE_GOODS_ID, TARGET_USER_ID, TIME_TO_DELIVER, PRICE, DESCRIPTION, "留学申请", BeanUtil.copyToList(customOfferExtraFields, CustomOfferExtraFieldsDTO.class));
+        CustomOfferDTO customOfferDTO = new CustomOfferDTO();
         ServerResponseEntity<CustomOfferVO> customOfferVOServerResponseEntity = customOfferService.create(customOfferDTO);
         assertTrue(customOfferVOServerResponseEntity.isSuccess());
         CustomOfferVO data = customOfferVOServerResponseEntity.getData();

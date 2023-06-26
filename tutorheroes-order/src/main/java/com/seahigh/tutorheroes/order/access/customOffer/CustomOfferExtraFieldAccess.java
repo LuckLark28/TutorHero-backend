@@ -38,4 +38,13 @@ public class CustomOfferExtraFieldAccess {
         queryWrapper.in("custom_offer_id", customOfferIds);
         return customOfferExtraFieldMapper.selectList(queryWrapper);
     }
+
+    public Boolean updateFieldValue(Long customOfferId, String fieldKey, String fieldValue) {
+        QueryWrapper<CustomOfferExtraField> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("custom_offer_id", customOfferId);
+        queryWrapper.eq("field_key", fieldKey);
+        CustomOfferExtraField customOfferExtraField = new CustomOfferExtraField();
+        customOfferExtraField.setFieldValue(fieldValue);
+        return customOfferExtraFieldMapper.update(customOfferExtraField, queryWrapper) > 0;
+    }
 }

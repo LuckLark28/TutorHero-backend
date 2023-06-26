@@ -8,7 +8,6 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.lionsoul.ip2region.xdb.Searcher;
 import org.springframework.stereotype.Service;
@@ -75,10 +74,13 @@ public class RongCloudService {
         return ServerResponseEntity.success(userChatVO);
     }
 
-    @SneakyThrows
     private String _getCountry(String ip) {
-        String region = ip2RegionSearcher.search(ip);
-        log.info(region);
-        return region.split("\\|")[0];
+        try {
+            String region = ip2RegionSearcher.search(ip);
+            log.info(region);
+            return region.split("\\|")[0];
+        } catch (Exception e) {
+            return "未知";
+        }
     }
 }

@@ -90,6 +90,48 @@ public class CustomOfferService {
         return ServerResponseEntity.success(customOfferVO);
     }
 
+    public CustomOfferVO update(CustomOfferDTO customOfferDTO) {
+        log.info("CustomOfferService.update: 入参 {}", customOfferDTO);
+        CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(customOfferDTO.getId());
+        if (customOffer == null) {
+            throw new TutorHeroesException("报价不存在");
+        }
+        if (!customOffer.getTutorId().equals(AuthUserContext.get().getId())) {
+            throw new TutorHeroesException("报价异常");
+        }
+        if (!customOffer.getStatus().equals(CustomOfferStatusEnum.VALID.getValue())) {
+            throw new TutorHeroesException("报价状态不允许修改！");
+        }
+
+        // 更新 CustomerOffer 记录
+        customOffer = BeanUtil.copyProperties(customOfferDTO, CustomOffer.class, "businessType");
+        customOffer.setBusinessType(BusinessTypeConstant.getValueByName(customOfferDTO.getBusinessType()));
+        customOfferAccess.updateCustomOffer(customOffer);
+        Long customOfferId = customOffer.getId();
+
+        // 更新 CustomerOfferExtraFields 记录
+        List<CustomOfferExtraField> savedCustomOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOfferId);
+        Map<String, String> fieldValueMap = savedCustomOfferExtraFields.stream().collect(Collectors.toMap(CustomOfferExtraField::getFieldKey, CustomOfferExtraField::getFieldValue));
+
+        List<CustomOfferExtraFieldsDTO> extraFieldsDTOS = customOfferDTO.getExtraFields();
+        List<CustomOfferExtraField> customOfferExtraFields = BeanUtil.copyToList(extraFieldsDTOS, CustomOfferExtraField.class);
+        for (CustomOfferExtraField customOfferExtraField : customOfferExtraFields) {
+            log.info("修改 CustomOfferService extra fields: {}: {} -> {}", customOfferExtraField.getFieldKey(), fieldValueMap.get(customOfferExtraField.getFieldKey()), customOfferExtraField.getFieldValue());
+
+            String fieldValue = fieldValueMap.get(customOfferExtraField.getFieldKey());
+            if (!Objects.equals(fieldValue, customOfferExtraField.getFieldValue())) {
+                log.info("CustomOfferService.update: 字段 {} 更新", customOfferExtraField.getFieldKey());
+                customOfferExtraFieldAccess.updateFieldValue(customOfferId, customOfferExtraField.getFieldKey(), customOfferExtraField.getFieldValue());
+            }
+        }
+
+        CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);
+        customOfferVO.setBusinessType(BusinessTypeConstant.getNameByValue(customOffer.getBusinessType()));
+        Map<String, String> collect = customOfferExtraFields.stream().collect(Collectors.toMap(CustomOfferExtraField::getFieldKey, CustomOfferExtraField::getFieldValue));
+        customOfferVO.setExtraFields(collect);
+        return customOfferVO;
+    }
+
     public CustomOfferVO getCustomerOffer(Long customOfferId) {
         CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(customOfferId);
         if (customOffer == null) {
