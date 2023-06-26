@@ -1,7 +1,7 @@
 package com.seahigh.tutorheroes.payment.access;
 
 import com.seahigh.tutorheroes.payment.access.mapper.PaymentMapper;
-import com.seahigh.tutorheroes.payment.model.Payment;
+import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
@@ -16,7 +16,7 @@ public class PaymentAccess {
     @Resource
     private PaymentMapper paymentMapper;
 
-    public Payment createNewPayment(Payment payment) {
+    public Payment create(Payment payment) {
         paymentMapper.insert(payment);
         return payment;
     }

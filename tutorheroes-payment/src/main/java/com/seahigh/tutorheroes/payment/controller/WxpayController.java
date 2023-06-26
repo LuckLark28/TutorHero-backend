@@ -22,8 +22,8 @@ public class WxpayController {
     private WxpayService wxpayService;
 
     @GetMapping("/pay-url")
-    public ServerResponseEntity<String> getPayUrl(@RequestParam Long orderId) {
-        return ServerResponseEntity.success(wxpayService.getPayUrl(orderId));
+    public ServerResponseEntity<String> getPayUrl(@RequestParam Long orderId, @RequestParam Boolean balanceFirst) {
+        return ServerResponseEntity.success(wxpayService.getPayUrl(orderId, balanceFirst));
     }
 
     @PostMapping(value="/notify")

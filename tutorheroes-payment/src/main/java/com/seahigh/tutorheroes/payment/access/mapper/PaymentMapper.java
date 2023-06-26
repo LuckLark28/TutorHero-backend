@@ -1,7 +1,7 @@
 package com.seahigh.tutorheroes.payment.access.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.seahigh.tutorheroes.payment.model.Payment;
+import com.seahigh.tutorheroes.remote.payment.model.Payment;
 
 /**
  * @author wangyonggang

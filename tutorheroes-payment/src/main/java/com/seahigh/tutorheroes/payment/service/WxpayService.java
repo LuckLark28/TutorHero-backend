@@ -8,14 +8,13 @@ import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.access.WxPaymentAccess;
 import com.seahigh.tutorheroes.payment.config.WxPayClientConfig;
-import com.seahigh.tutorheroes.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.payment.model.WxPayment;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
-import com.seahigh.tutorheroes.payment.util.NewPaymentUtil;
-import com.seahigh.tutorheroes.payment.util.PriceCalculator;
+import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.wechat.pay.java.core.exception.ServiceException;
@@ -62,11 +61,11 @@ public class WxpayService {
     @Resource
     private WxPaymentAccess wxPaymentAccess;
     @Resource
-    private NewPaymentUtil newPaymentUtil;
+    private PaymentUtil paymentUtil;
 
     private final ReentrantLock lock = new ReentrantLock();
 
-    public String getPayUrl(Long orderId) {
+    public String getPayUrl(Long orderId, Boolean balanceFirst) {
         log.info("orderId: {}", orderId);
         OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
 
@@ -75,7 +74,7 @@ public class WxpayService {
         // request.setXxx(val)设置所需参数，具体参数可见Request定义
         PrepayRequest request = new PrepayRequest();
         Amount amount = new Amount();
-        BigDecimal finalPriceToPay = PriceCalculator.getFinalPriceToPay(orderBasicInfo);
+        BigDecimal finalPriceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, balanceFirst);
         amount.setTotal(finalPriceToPay.multiply(new BigDecimal(100)).intValue()); // 单位是 分
 //        amount.setTotal(1); // 单位是分
         request.setAmount(amount);
@@ -180,7 +179,7 @@ public class WxpayService {
                 wxPayment.setSuccessTime(parse.getTime() / 1000);
                 wxPaymentAccess.create(wxPayment);
 
-                newPaymentUtil.newPayment(orderBasicInfo, PaymentTypeEnum.WECHAT_PAY, wxPayment.getId(), wxPayment.getTotal(), wxPayment.getPayerTotal(), null);
+                paymentUtil.newPayment(orderBasicInfo, PaymentTypeEnum.WECHAT_PAY, wxPayment.getId(), wxPayment.getTotal(), wxPayment.getPayerTotal(), null);
 
 
                 // 2. 插入 Payment

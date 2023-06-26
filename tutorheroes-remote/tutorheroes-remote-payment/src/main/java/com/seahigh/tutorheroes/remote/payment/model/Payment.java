@@ -1,12 +1,11 @@
-package com.seahigh.tutorheroes.payment.model;
+package com.seahigh.tutorheroes.remote.payment.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.io.Serializable;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
-import java.util.Date;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -16,6 +15,7 @@ public class Payment extends BaseModel {
     /**
      * 用户的id
      */
+    @NotNull(message = "用户 id 不能为空")
     private Long userId;
 
     /**
@@ -24,7 +24,8 @@ public class Payment extends BaseModel {
     private Long orderId;
 
     /**
-     * 支付方式的类别, 0 -> 支付宝, 1 -> 微信
+     * 支付方式的类别
+     * @see com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum
      */
     private Integer paymentType;
 
@@ -36,6 +37,7 @@ public class Payment extends BaseModel {
     /**
      * 订单金额
      */
+    @NotNull(message = "订单金额不能为空")
     private BigDecimal totalAmount;
 
     /**

@@ -13,16 +13,16 @@ import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.access.AlipayAccess;
 import com.seahigh.tutorheroes.payment.config.AlipayClientConfig;
-import com.seahigh.tutorheroes.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.payment.model.AlipayPayment;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
-import com.seahigh.tutorheroes.payment.util.NewPaymentUtil;
-import com.seahigh.tutorheroes.payment.util.PriceCalculator;
+import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
+import com.seahigh.tutorheroes.security.AuthUserContext;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -50,11 +50,11 @@ public class AlipayService {
     @Resource
     private AlipayAccess alipayAccess;
     @Resource
-    private NewPaymentUtil newPaymentUtil;
+    private PaymentUtil paymentUtil;
 
     private final ReentrantLock lock = new ReentrantLock();
 
-    public String tradePagePay(Long orderId) {
+    public String tradePagePay(Long orderId, Boolean balanceFirst) {
         AlipayTradePagePayRequest request = new AlipayTradePagePayRequest();
         //异步接收地址，仅支持http/https，公网可访问
         request.setNotifyUrl(alipayClientConfig.getNotify_url());
@@ -66,8 +66,10 @@ public class AlipayService {
         if (orderBasicInfo == null) {
             // TODO 报警
             throw new TutorHeroesException("订单不存在");
+        } else if (!orderBasicInfo.getCustomerId().equals(AuthUserContext.get().getId())) {
+            throw new TutorHeroesException("订单异常！");
         }
-        BigDecimal price = PriceCalculator.getFinalPriceToPay(orderBasicInfo);
+        BigDecimal priceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, balanceFirst);
         // 拿到商品信息中的商品标题
         Long serviceGoodsId = orderBasicInfo.getServiceGoodsId();
         ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false);
@@ -80,7 +82,7 @@ public class AlipayService {
         JSONObject bizContent = new JSONObject();
         bizContent.put("out_trade_no", orderId);
         bizContent.put("product_code", "FAST_INSTANT_TRADE_PAY");
-        bizContent.put("total_amount", price.toString());
+        bizContent.put("total_amount", priceToPay.toString());
         bizContent.put("subject", serviceGoodsName);
         bizContent.put("qr_pay_mode", "4");
         bizContent.put("qrcode_width", "250");
@@ -194,7 +196,7 @@ public class AlipayService {
                 alipayPayment.setFundBillList(paramsMap.get("fund_bill_list"));
                 alipayAccess.createNewPayment(alipayPayment);
 
-                newPaymentUtil.newPayment(orderBasicInfoVO, PaymentTypeEnum.ALIPAY, alipayPayment.getId(), alipayPayment.getTotalAmount(), alipayPayment.getReceiptAmount(), alipayPayment.getInvoiceAmount());
+                paymentUtil.newPayment(orderBasicInfoVO, PaymentTypeEnum.ALIPAY, alipayPayment.getId(), alipayPayment.getTotalAmount(), alipayPayment.getReceiptAmount(), alipayPayment.getInvoiceAmount());
 
                 // 2， 插入 Payment 表
 //                Payment payment = new Payment();

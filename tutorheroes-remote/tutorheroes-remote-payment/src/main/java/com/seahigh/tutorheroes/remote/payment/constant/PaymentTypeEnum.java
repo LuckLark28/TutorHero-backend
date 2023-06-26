@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.payment.constant;
+package com.seahigh.tutorheroes.remote.payment.constant;
 
 /**
  * @author wangyonggang
@@ -9,6 +9,10 @@ public enum PaymentTypeEnum {
     ALIPAY(1, "支付宝"),
     WECHAT_PAY(2, "微信支付"),
     VISA_PAY(3, "VISA支付"),
+    WALLET_PAY(4, "钱包余额支付"),
+    REFUND_TO_WALLET(5, "订单退款"),
+    BILL_TO_WALLET(6, "订单收款"),
+    WITHDRAW(7, "钱包提现"),
     ;
 
     private final Integer value;

@@ -53,7 +53,18 @@
             <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-remote-wallet</artifactId>
             <version>${project.version}</version>
-        </dependency><!--注册中心客户端-->
+        </dependency>
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-remote-payment</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-common-security</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!--注册中心客户端-->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>

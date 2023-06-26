@@ -24,6 +24,7 @@ import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.remote.wallet.DTO.UseCouponDTO;
 import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
 import com.seahigh.tutorheroes.remote.wallet.feign.CouponFeignClient;
+import com.seahigh.tutorheroes.remote.wallet.feign.WalletFeignClient;
 import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +53,8 @@ public class OrderService {
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
     @Resource
     private CouponFeignClient couponFeignClient;
+    @Resource
+    private WalletFeignClient walletFeignClient;
 
     @Transactional(rollbackFor = Exception.class)
     public ServerResponseEntity<OrderVO> createOrderByOfferId(CreateOrderDTO createOrderDTO) {
@@ -172,9 +175,18 @@ public class OrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public ServerResponseEntity<String> confirmDeliveredOrder(Long orderId) {
+        Order order = orderAccess.retrieveOrder(orderId);
+        if (!order.getStatus().equals(OrderStatusEnum.DELIVERED.getValue())) {
+            return ServerResponseEntity.showFailMsg("订单状态异常！");
+        }
+
         if (orderAccess.updateOrderStatus(orderId, OrderStatusEnum.WAIT_RATE.getValue())) {
             // 定时任务，14 天后自动评价
             RedisUtil.addZSet(TaskEnum.AUTO_RATE.getKey(), orderId.toString(), TimeUtils.now() + 86400 * 14);
+
+            // 把款打到 tutor 的余额
+            walletFeignClient.addTutorIncomeToWallet(_calculateTutorIncome(order.getPrice()), order.getTutorId());
+
             return ServerResponseEntity.success("成功关闭订单！");
         } else {
             return ServerResponseEntity.showFailMsg("关闭订单失败！");
@@ -189,13 +201,18 @@ public class OrderService {
         return orderAccess.retrieveOrdersInPage(pageDTO, orderQueryDTO);
     }
 
-    private BigDecimal _calculateServiceFee(BigDecimal price) {
-        // 5% 的服务费
-        return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.CEILING);
-    }
-
     public OrderVO getOrderByOfferId(Long offerId) {
         Order order = orderAccess.retrieveOrderByOfferId(offerId);
         return BeanUtil.copyProperties(order, OrderVO.class);
+    }
+
+    private BigDecimal _calculateServiceFee(BigDecimal price) {
+        // 5% 的服务费
+        return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal _calculateTutorIncome(BigDecimal price) {
+        // 抽取 20% 手续费
+        return price.multiply(new BigDecimal(80)).divide(new BigDecimal(100), RoundingMode.HALF_UP);
     }
 }
