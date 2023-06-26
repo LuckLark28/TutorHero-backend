@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.math.BigDecimal;
 import java.util.*;
 
 @RestController
@@ -93,5 +94,10 @@ public class OrderController {
 
         List<OrderVO> orderVOS = orderBeanUtil._mapModelToOrderVO(orders, false, true);
         return ServerResponseEntity.success(orderVOS);
+    }
+
+    @GetMapping("/progress-order-income")
+    public ServerResponseEntity<BigDecimal> getProgressOrderIncome() {
+        return ServerResponseEntity.success(orderService.getProgressOrderIncome(AuthUserContext.get().getId()));
     }
 }

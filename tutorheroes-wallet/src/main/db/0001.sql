@@ -59,3 +59,16 @@ create table tutorheroes_wallet.coupon_user_map (
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
 create index coupon_user_user_id on tutorheroes_wallet.coupon_user_map (user_id, time_deleted);
+
+create table tutorheroes_wallet.wallet_account (
+    id bigint unsigned not null comment '主键',
+    time_created bigint unsigned not null comment '创建时间',
+    time_updated bigint unsigned not null default 0  comment '更新时间',
+    time_deleted bigint unsigned not null default 0 comment '删除时间',
+
+    balance decimal(10, 2) unsigned not null default 0 comment '余额',
+    deposit decimal(8, 2) unsigned not null default 0 comment '押金',
+    cooling_off decimal(10, 2) unsigned not null default 0 comment '冷静期金额',
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;

@@ -34,8 +34,8 @@ public class WalletAccount extends BaseModel {
     private BigDecimal deposit;
 
     /**
-     * 冻结金额
+     * 冷静期金额
      */
-    private BigDecimal frozen;
+    private BigDecimal coolingOff;
 
 }

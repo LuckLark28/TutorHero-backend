@@ -1,6 +1,10 @@
 package com.seahigh.tutorheroes.payment.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
+import com.seahigh.tutorheroes.payment.DTO.PaymentQueryDTO;
 import com.seahigh.tutorheroes.payment.access.PaymentAccess;
 import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
@@ -68,5 +72,14 @@ public class PaymentService {
         }
         BigDecimal priceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, false);
         return walletFeignClient.subtractSpendOnOrder(priceToPay, AuthUserContext.get().getId());
+    }
+
+    public PageVO<Payment> getBillList(PageDTO pageDTO, PaymentQueryDTO paymentQueryDTO) {
+        Page<Payment> page = paymentAccess.retrievePaymentPage(pageDTO, paymentQueryDTO);
+        PageVO<Payment> pageVO = new PageVO<>();
+        pageVO.setCurrent(page.getCurrent());
+        pageVO.setTotal(page.getTotal());
+        pageVO.setList(page.getRecords());
+        return pageVO;
     }
 }

@@ -206,6 +206,15 @@ public class OrderService {
         return BeanUtil.copyProperties(order, OrderVO.class);
     }
 
+    public BigDecimal getProgressOrderIncome(Long tutorId) {
+        List<Order> orders = orderAccess.retrieveProgressOrdersByTutorId(tutorId);
+        BigDecimal totalIncome = new BigDecimal(0);
+        for (Order order : orders) {
+            totalIncome = totalIncome.add(_calculateTutorIncome(order.getPrice()));
+        }
+        return totalIncome;
+    }
+
     private BigDecimal _calculateServiceFee(BigDecimal price) {
         // 5% 的服务费
         return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.HALF_UP);

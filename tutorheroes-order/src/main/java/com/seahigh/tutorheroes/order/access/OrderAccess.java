@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -136,5 +137,12 @@ public class OrderAccess {
         order.setTimeDeleted(TimeUtils.now());
         order.setId(id);
         orderMapper.updateById(order);
+    }
+
+    public List<Order> retrieveProgressOrdersByTutorId(Long tutorId) {
+        QueryWrapper<Order> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("tutor_id", tutorId);
+        queryWrapper.in("status", List.of(OrderStatusEnum.IN_PROGRESS.getValue(), OrderStatusEnum.DELIVERED.getValue()));
+        return orderMapper.selectList(queryWrapper);
     }
 }
