@@ -20,4 +20,6 @@ public class DemandQueryDTO {
     private BigDecimal budgetFrom;
 
     private BigDecimal budgetTo;
+
+    private Integer status;
 }

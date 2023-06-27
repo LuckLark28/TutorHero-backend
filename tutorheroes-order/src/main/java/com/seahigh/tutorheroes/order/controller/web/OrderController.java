@@ -34,6 +34,8 @@ public class OrderController {
         return orderService.createOrderByOfferId(createOrderDTO);
     }
 
+    @PostMapping("/")
+
     @GetMapping("/by-offer")
     public ServerResponseEntity<OrderVO> getOrderByOffer(@RequestParam Long offerId) {
         return ServerResponseEntity.success(orderService.getOrderByOfferId(offerId));

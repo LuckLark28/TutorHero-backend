@@ -32,7 +32,7 @@ public class OrderVO extends BaseVO {
     /**
      * 报价的标题, 从 offer 里面获取
      */
-    private String offerMessage;
+    private CustomOfferVO customOffer;
 
     /**
      * 需求的标题, 从 demand 或 offer 里面获取

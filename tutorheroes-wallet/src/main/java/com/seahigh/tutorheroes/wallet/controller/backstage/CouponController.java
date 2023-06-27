@@ -2,12 +2,16 @@ package com.seahigh.tutorheroes.wallet.controller.backstage;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.wallet.DTO.CouponUserMapDTO;
+import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
+import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.wallet.DTO.CouponDTO;
+import com.seahigh.tutorheroes.wallet.constant.UserCouponStatusEnum;
 import com.seahigh.tutorheroes.wallet.service.coupon.CouponService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -15,7 +19,7 @@ import javax.validation.Valid;
  * @description
  */
 @RestController("BackstageCouponController")
-@RequestMapping("/coupon")
+@RequestMapping("/backstage/coupon")
 public class CouponController {
     @Resource
     private CouponService couponService;
@@ -41,6 +45,11 @@ public class CouponController {
     @PostMapping("give-to-user")
     public ServerResponseEntity<String> giveCouponToUser(@Valid @RequestBody CouponUserMapDTO couponUserDTO) {
         return ServerResponseEntity.success(couponService.giveCouponToUser(couponUserDTO));
+    }
+
+    @GetMapping("/by-user")
+    public ServerResponseEntity<List<CouponUserVO>> getSelfCoupons(@RequestParam Long userId, @RequestParam String status) {
+        return couponService.getCouponsByUser(userId, UserCouponStatusEnum.getByName(status));
     }
 
 }

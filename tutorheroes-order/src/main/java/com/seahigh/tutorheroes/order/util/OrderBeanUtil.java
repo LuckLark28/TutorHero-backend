@@ -36,19 +36,15 @@ public class OrderBeanUtil {
         Long serviceGoodsId = null;
         Long customerId = null;
         // 拿到 customOffer 信息
-        if (order.getOfferId() != null) {
-            CustomOfferVO customerOffer = customOfferService.getCustomerOffer(order.getOfferId());
-            orderVO.setOfferMessage(customerOffer.getDescription());
-            serviceGoodsId = Long.valueOf(customerOffer.getServiceGoodsId());
-            customerId = Long.valueOf(customerOffer.getTargetUserId());
-        } else if (orderVO.getDemandId() != null) {
-            throw new TutorHeroesException("not implemented yet");
-        }
+        CustomOfferVO customerOffer = customOfferService.getCustomerOffer(order.getOfferId());
+        orderVO.setCustomOffer(customerOffer);
+        serviceGoodsId = Long.valueOf(customerOffer.getServiceGoodsId());
+        customerId = Long.valueOf(customerOffer.getTargetUserId());
+
         // 拿到 service Goods 信息
-        if (serviceGoodsId != null) {
-            ServiceGoodsBasicInfoVO serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false);
-            orderVO.setServiceGoods(serviceGoodsBasicInfo);
-        }
+        ServiceGoodsBasicInfoVO serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false);
+        orderVO.setServiceGoods(serviceGoodsBasicInfo);
+
         // 获得 tutor 信息
         UserPublicVO tutorBasicInfo = userFeignClient.getUserPublicInfoByUserId(order.getTutorId());
         orderVO.setTutorInfo(tutorBasicInfo);
@@ -69,7 +65,6 @@ public class OrderBeanUtil {
         }
         List<Long> serviceGoodsIds = new ArrayList<>();
         List<Long> customOfferIds = new ArrayList<>();
-        List<Long> bidIds = new ArrayList<>();
         List<Long> customerIds = new ArrayList<>();
         List<Long> tutorIds = new ArrayList<>();
         for (Order record : orders) {
@@ -78,8 +73,6 @@ public class OrderBeanUtil {
             tutorIds.add(record.getTutorId());
             if (record.getOfferId() != null) {
                 customOfferIds.add(record.getOfferId());
-            } else if (record.getBidId() != null) {
-                bidIds.add(record.getBidId());
             }
         }
 
@@ -93,8 +86,6 @@ public class OrderBeanUtil {
         // 获取 customOffer 信息
         List<CustomOfferVO> customOfferList = customOfferService.getCustomOfferList(customOfferIds, false);
         Map<Long, CustomOfferVO> customOfferIdMap = customOfferList.stream().collect(Collectors.toMap(e -> Long.valueOf(e.getId()), customOfferVO -> customOfferVO));
-
-        // TODO 获取 bid 信息
 
         Map<Long, UserPublicVO> customerIdMap = new HashMap<>();
         Map<Long, UserPublicVO> tutorIdMap = new HashMap<>();
@@ -123,12 +114,8 @@ public class OrderBeanUtil {
             if (includeTutor) {
                 orderVO.setTutorInfo(tutorIdMap.get(record.getTutorId()));
             }
-            if (record.getOfferId() != null) {
-                CustomOfferVO customOfferVO = customOfferIdMap.get(record.getOfferId());
-                orderVO.setOfferMessage(customOfferVO.getDescription());
-            } else if (record.getBidId() != null) {
-                // TODO
-            }
+            CustomOfferVO customOfferVO = customOfferIdMap.get(record.getOfferId());
+            orderVO.setCustomOffer(customOfferVO);
             orderVOList.add(orderVO);
         }
 

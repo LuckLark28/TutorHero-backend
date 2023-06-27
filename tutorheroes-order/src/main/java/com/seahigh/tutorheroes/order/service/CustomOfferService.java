@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.order.service;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
+import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
@@ -150,7 +151,7 @@ public class CustomOfferService {
 
     public List<CustomOfferVO> getCustomOfferByDemand(Long demandId) {
         Demand demand = demandAccess.retrieveDemandById(demandId);
-        if (!Objects.equals(demand.getUserId(), AuthUserContext.get().getId())) {
+        if (!AuthUserContext.get().getSysType().equals(SystemTypeEnum.PLATFORM.value()) && !Objects.equals(demand.getUserId(), AuthUserContext.get().getId())) {
             throw new TutorHeroesException("无权查看该需求的报价");
         }
 
