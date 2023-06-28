@@ -13,6 +13,7 @@ public enum PaymentTypeEnum {
     REFUND_TO_WALLET(5, "订单退款"),
     BILL_TO_WALLET(6, "订单收款"),
     WITHDRAW(7, "钱包提现"),
+    TOP_UP(8, "钱包充值")
     ;
 
     private final Integer value;
@@ -21,6 +22,15 @@ public enum PaymentTypeEnum {
     PaymentTypeEnum(Integer value, String name) {
         this.value = value;
         this.name = name;
+    }
+
+    public static PaymentTypeEnum getByValue(Integer paymentType) {
+        for (PaymentTypeEnum paymentTypeEnum : PaymentTypeEnum.values()) {
+            if (paymentTypeEnum.getValue().equals(paymentType)) {
+                return paymentTypeEnum;
+            }
+        }
+        throw new IllegalArgumentException("No element matches " + paymentType);
     }
 
     public Integer getValue() {

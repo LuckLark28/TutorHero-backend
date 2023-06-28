@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.util.Map;
 
 /**
  * @author wangyonggang
@@ -40,7 +41,7 @@ public class PaymentUtil {
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
-    public void newPayment(OrderBasicInfoVO orderBasicInfo, PaymentTypeEnum paymentTypeEnum, Long correspondingPaymentId, BigDecimal totalAmount, BigDecimal receiptAmount, BigDecimal invoiceAmount) {
+    public void newOrderPayment(OrderBasicInfoVO orderBasicInfo, PaymentTypeEnum paymentTypeEnum, Long correspondingPaymentId, BigDecimal totalAmount, BigDecimal receiptAmount, BigDecimal invoiceAmount) {
 
         // 订单上应付金额 如果大于 支付宝/微信的收入金额，则说明有余额参与支付
         BigDecimal orderShouldPay = new BigDecimal(orderBasicInfo.getPrice()).add(new BigDecimal(orderBasicInfo.getServiceFee())).subtract(new BigDecimal(orderBasicInfo.getDiscountAmount()));
@@ -72,6 +73,18 @@ public class PaymentUtil {
         EmailDTO emailDTO = new EmailDTO();
         emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfo.getCustomerId(), orderBasicInfo.getTutorId(), orderId, receiptAmount));
         emailFeignClient.sendOrderPaidEmail(emailDTO);
+    }
+
+    @GlobalTransactional
+    @Transactional(rollbackFor = Exception.class)
+    public void newTopUpPayment(Payment payment) {
+        // 2. 修改 Payment 表
+        if (!paymentAccess.updateTopUpPayment(payment)) {
+            throw new TutorHeroesException("更新 TopUpPayment 表失败");
+        }
+
+        // 3. 修改 wallet 余额
+        walletFeignClient.addTopUp(payment.getTotalAmount(), payment.getUserId());
     }
 
     public BigDecimal getFinalPriceToPay(OrderBasicInfoVO orderBasicInfo, Boolean balanceFirst) {

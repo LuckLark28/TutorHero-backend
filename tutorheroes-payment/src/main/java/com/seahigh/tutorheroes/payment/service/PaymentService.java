@@ -1,10 +1,12 @@
 package com.seahigh.tutorheroes.payment.service;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.payment.DTO.PaymentQueryDTO;
+import com.seahigh.tutorheroes.payment.VO.PaymentVO;
 import com.seahigh.tutorheroes.payment.access.PaymentAccess;
 import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
@@ -13,11 +15,14 @@ import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import com.seahigh.tutorheroes.remote.wallet.feign.WalletFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -74,12 +79,37 @@ public class PaymentService {
         return walletFeignClient.subtractSpendOnOrder(priceToPay, AuthUserContext.get().getId());
     }
 
-    public PageVO<Payment> getBillList(PageDTO pageDTO, PaymentQueryDTO paymentQueryDTO) {
+    public PageVO<PaymentVO> getBillList(PageDTO pageDTO, PaymentQueryDTO paymentQueryDTO) {
         Page<Payment> page = paymentAccess.retrievePaymentPage(pageDTO, paymentQueryDTO);
-        PageVO<Payment> pageVO = new PageVO<>();
+        PageVO<PaymentVO> pageVO = new PageVO<>();
         pageVO.setCurrent(page.getCurrent());
         pageVO.setTotal(page.getTotal());
-        pageVO.setList(page.getRecords());
+        List<PaymentVO> paymentVOList = new ArrayList<>();
+        for (Payment record : page.getRecords()) {
+            PaymentVO paymentVO = BeanUtil.copyProperties(record, PaymentVO.class);
+            paymentVO.setPaymentType(PaymentTypeEnum.getByValue(record.getPaymentType()).getName());
+            paymentVOList.add(paymentVO);
+        }
+        pageVO.setList(paymentVOList);
+
         return pageVO;
+    }
+
+    public String walletTopUp(BigDecimal amount, Long userId) {
+        Payment payment = new Payment();
+        payment.setTotalAmount(amount);
+        payment.setReceiptAmount(amount);
+        payment.setUserId(userId);
+        payment.setPaymentType(PaymentTypeEnum.TOP_UP.getValue());
+        paymentAccess.create(payment);
+
+        return payment.getId().toString();
+    }
+
+    public String cancelPopUp(Long paymentId) {
+        if(!paymentAccess.deletePayment(paymentId)) {
+            throw new TutorHeroesException("取消失败");
+        }
+        return "OK";
     }
 }

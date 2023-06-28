@@ -1,6 +1,8 @@
 package com.seahigh.tutorheroes.wallet.access.coupon;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.wallet.access.mapper.ExemptCouponMapper;
 import com.seahigh.tutorheroes.wallet.model.coupon.ExemptCoupon;
@@ -42,5 +44,11 @@ public class ExemptCouponAccess {
 
     public Boolean update(ExemptCoupon toSave) {
         return exemptCouponMapper.updateById(toSave) > 0;
+    }
+
+    public Page<ExemptCoupon> retrieveExemptCouponPage(PageDTO pageDTO) {
+        Page<ExemptCoupon> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
+        QueryWrapper<ExemptCoupon> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        return exemptCouponMapper.selectPage(page, queryWrapper);
     }
 }

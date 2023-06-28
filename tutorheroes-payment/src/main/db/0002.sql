@@ -1,0 +1,2 @@
+alter table tutorheroes_payment.payment modify column order_id bigint unsigned not null default 0 comment '订单id';
+alter table tutorheroes_payment.payment modify column payment_id bigint unsigned not null default 0 comment '对应支付表的对应支付id';

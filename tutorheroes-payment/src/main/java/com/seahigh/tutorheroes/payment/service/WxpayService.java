@@ -6,6 +6,7 @@ import com.alibaba.cloud.commons.io.IOUtils;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.payment.access.PaymentAccess;
 import com.seahigh.tutorheroes.payment.access.WxPaymentAccess;
 import com.seahigh.tutorheroes.payment.config.WxPayClientConfig;
 import com.seahigh.tutorheroes.payment.model.WxPayment;
@@ -15,6 +16,7 @@ import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
+import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.wechat.pay.java.core.exception.ServiceException;
@@ -62,6 +64,8 @@ public class WxpayService {
     private WxPaymentAccess wxPaymentAccess;
     @Resource
     private PaymentUtil paymentUtil;
+    @Resource
+    private PaymentAccess paymentAccess;
 
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -72,42 +76,34 @@ public class WxpayService {
         ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(orderBasicInfo.getServiceGoodsId(), false, false, false);
 
         // request.setXxx(val)设置所需参数，具体参数可见Request定义
-        PrepayRequest request = new PrepayRequest();
-        Amount amount = new Amount();
         BigDecimal finalPriceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, balanceFirst);
-        amount.setTotal(finalPriceToPay.multiply(new BigDecimal(100)).intValue()); // 单位是 分
-//        amount.setTotal(1); // 单位是分
-        request.setAmount(amount);
-        request.setAppid(wxPayClientConfig.getAppId());
-        request.setMchid(wxPayClientConfig.getMerchantId());
-        request.setNotifyUrl(wxPayClientConfig.getNotifyUrl());
-        request.setOutTradeNo(String.valueOf(orderId));
-        request.setDescription(serviceBasicInfo.getTitle());
-        // 调用下单方法，得到应答
-        try {
-            PrepayResponse response = wxpayClient.prepay(request);
-            // 开启定时任务，监听 支付状态，避免因为微信的回调失败, value 为 5-订单号，5 表示重试次数
-            RedisUtil.addZSet(TaskEnum.WXPAY_CHECK.getKey(), "6-" + orderId.toString(), TimeUtils.now() + 10);
+        return _getWechatPayUrl(finalPriceToPay, String.valueOf(orderId), serviceBasicInfo.getTitle());
+    }
 
-            // 使用微信扫描 code_url 对应的二维码，即可体验Native支付
-            return response.getCodeUrl();
-        } catch (Exception e) {
-            throw new TutorHeroesException("订单异常");
-        }
+    public String topUpWallet(Long paymentId) {
+        Payment payment = paymentAccess.retrieveById(paymentId);
+
+        return _getWechatPayUrl(payment.getTotalAmount(), "top_" + payment.getId(), "TutorHero 钱包充值");
     }
 
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
-    public Transaction queryOrder(Long orderId) {
+    public Transaction queryOrder(String outTradeNo) {
         QueryOrderByOutTradeNoRequest queryRequest = new QueryOrderByOutTradeNoRequest();
         queryRequest.setMchid(wxPayClientConfig.getMerchantId());
-        queryRequest.setOutTradeNo(String.valueOf(orderId));
+        queryRequest.setOutTradeNo(outTradeNo);
 
         try {
             Transaction transaction = wxpayClient.queryOrderByOutTradeNo(queryRequest);
             if (transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS)) {
-                OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(transaction.getOutTradeNo()));
-                _newPayment(orderBasicInfo, transaction);
+                if (outTradeNo.startsWith("top_")) {
+                    long paymentId = Long.parseLong(outTradeNo.replace("top_", ""));
+                    Payment payment = paymentAccess.retrieveById(paymentId);
+                    _newTopUpPayment(payment, transaction);
+                } else {
+                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(transaction.getOutTradeNo()));
+                    _newPayment(orderBasicInfo, transaction);
+                }
             }
             return transaction;
         } catch (ServiceException e) {
@@ -142,8 +138,16 @@ public class WxpayService {
         // 以支付通知回调为例，验签、解密并转换成 Transaction
         Transaction transaction = parser.parse(requestParam, Transaction.class);
         if (transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS)) {
-            OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(transaction.getOutTradeNo()));
-            _newPayment(orderBasicInfo, transaction);
+            String outTradeNo = transaction.getOutTradeNo();
+            if (outTradeNo.startsWith("top_")) {
+                Long topUpPaymentId = Long.valueOf(outTradeNo.replace("top_", ""));
+                Payment payment = paymentAccess.retrieveById(topUpPaymentId);
+                _newTopUpPayment(payment, transaction);
+
+            } else {
+                OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(outTradeNo));
+                _newPayment(orderBasicInfo, transaction);
+            }
         }
         return "Ok";
     }
@@ -153,6 +157,23 @@ public class WxpayService {
             return IOUtils.toString(request.getInputStream(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    private void _newTopUpPayment(Payment payment, Transaction transaction) {
+        if (payment.getPaymentId() != null) {
+            return;
+        }
+        if (lock.tryLock()) {
+            try {
+                log.info("new top up payment: {}", transaction);
+                // 1. 插入 WxPayment
+                WxPayment wxPayment = _insertWxPayment(payment.getId(), transaction);
+                // 2. 修改 TopUpPayment 状态
+                paymentUtil.newTopUpPayment(payment);
+            } finally {
+                lock.unlock();
+            }
         }
     }
 
@@ -168,48 +189,53 @@ public class WxpayService {
                 Long orderId = Long.valueOf(orderBasicInfo.getId());
 
                 // 1. 插入 WxPayment
-                WxPayment wxPayment = new WxPayment();
-                wxPayment.setOrderId(orderId);
-                wxPayment.setTransactionId(transaction.getTransactionId());
-                wxPayment.setBankType(transaction.getBankType());
-                wxPayment.setOpenId(transaction.getPayer().getOpenid());
-                wxPayment.setTotal(BigDecimal.valueOf(transaction.getAmount().getTotal()).divide(new BigDecimal(100), 2, RoundingMode.UNNECESSARY));
-                wxPayment.setPayerTotal(BigDecimal.valueOf(transaction.getAmount().getPayerTotal()).divide(new BigDecimal(100), 2, RoundingMode.HALF_UP));
-                DateTime parse = DateUtil.parse(transaction.getSuccessTime());
-                wxPayment.setSuccessTime(parse.getTime() / 1000);
-                wxPaymentAccess.create(wxPayment);
+                WxPayment wxPayment = _insertWxPayment(orderId, transaction);
 
-                paymentUtil.newPayment(orderBasicInfo, PaymentTypeEnum.WECHAT_PAY, wxPayment.getId(), wxPayment.getTotal(), wxPayment.getPayerTotal(), null);
-
-
-                // 2. 插入 Payment
-//                Payment payment = new Payment();
-//                payment.setUserId(orderBasicInfo.getCustomerId());
-//                payment.setOrderId(orderId);
-//                payment.setPaymentType(PaymentTypeEnum.WECHAT_PAY.getValue());
-//                payment.setPaymentId(wxPayment.getId());
-//                payment.setTotalAmount(wxPayment.getTotal());
-//                payment.setReceiptAmount(wxPayment.getPayerTotal());
-//                paymentAccess.createNewPayment(payment);
-
-                // 3. 更新订单状态
-//                orderFeignClient.orderPaid(orderId);
-
-                // 4. 如果使用了券，把券消费掉
-//                if (new BigDecimal(orderBasicInfo.getDiscountAmount()).compareTo(new BigDecimal("0")) != 0) {
-//                    couponFeignClient.useCoupon(orderId);
-//                }
+                paymentUtil.newOrderPayment(orderBasicInfo, PaymentTypeEnum.WECHAT_PAY, wxPayment.getId(), wxPayment.getTotal(), wxPayment.getPayerTotal(), null);
 
                 // 4.删除定时任务
                 RedisUtil.removeZSet(TaskEnum.WXPAY_CHECK.getKey(), "-" + orderId);
 
-                // 5.发送邮件通知 tutor
-//                EmailDTO emailDTO = new EmailDTO();
-//                emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfo.getCustomerId(), orderBasicInfo.getTutorId(), orderId, wxPayment.getTotal()));
-//                emailFeignClient.sendOrderPaidEmail(emailDTO);
             } finally {
                 lock.unlock();
             }
+        }
+    }
+
+    private WxPayment _insertWxPayment(Long orderId, Transaction transaction) {
+        WxPayment wxPayment = new WxPayment();
+        wxPayment.setOrderId(orderId);
+        wxPayment.setTransactionId(transaction.getTransactionId());
+        wxPayment.setBankType(transaction.getBankType());
+        wxPayment.setOpenId(transaction.getPayer().getOpenid());
+        wxPayment.setTotal(BigDecimal.valueOf(transaction.getAmount().getTotal()).divide(new BigDecimal(100), 2, RoundingMode.UNNECESSARY));
+        wxPayment.setPayerTotal(BigDecimal.valueOf(transaction.getAmount().getPayerTotal()).divide(new BigDecimal(100), 2, RoundingMode.HALF_UP));
+        DateTime parse = DateUtil.parse(transaction.getSuccessTime());
+        wxPayment.setSuccessTime(parse.getTime() / 1000);
+        wxPaymentAccess.create(wxPayment);
+        return wxPayment;
+    }
+
+    private String _getWechatPayUrl(BigDecimal finalPriceToPay, String orderId, String description) {
+        PrepayRequest request = new PrepayRequest();
+        Amount amount = new Amount();
+        amount.setTotal(finalPriceToPay.multiply(new BigDecimal(100)).intValue()); // 单位是 分
+        request.setAmount(amount);
+        request.setAppid(wxPayClientConfig.getAppId());
+        request.setMchid(wxPayClientConfig.getMerchantId());
+        request.setNotifyUrl(wxPayClientConfig.getNotifyUrl());
+        request.setOutTradeNo(orderId);
+        request.setDescription(description);
+        // 调用下单方法，得到应答
+        try {
+            PrepayResponse response = wxpayClient.prepay(request);
+            // 开启定时任务，监听 支付状态，避免因为微信的回调失败, value 为 5-订单号，5 表示重试次数
+            RedisUtil.addZSet(TaskEnum.WXPAY_CHECK.getKey(), "6-" + orderId.toString(), TimeUtils.now() + 10);
+
+            // 使用微信扫描 code_url 对应的二维码，即可体验Native支付
+            return response.getCodeUrl();
+        } catch (Exception e) {
+            throw new TutorHeroesException("订单异常");
         }
     }
 }

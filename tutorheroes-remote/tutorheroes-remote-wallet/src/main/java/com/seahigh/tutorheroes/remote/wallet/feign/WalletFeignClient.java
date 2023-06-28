@@ -26,5 +26,8 @@ public interface WalletFeignClient {
     String addOrderRefund(@RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);
 
     @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/balance")
-    BigDecimal getWalletBalance(Long userId);
+    BigDecimal getWalletBalance(@RequestParam("userId") Long userId);
+
+    @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/top-up")
+    String addTopUp(@RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);
 }

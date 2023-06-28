@@ -1,6 +1,10 @@
 package com.seahigh.tutorheroes.wallet.service.coupon;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.nacos.common.utils.UuidUtils;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
@@ -8,7 +12,9 @@ import com.seahigh.tutorheroes.remote.wallet.DTO.CouponUserMapDTO;
 import com.seahigh.tutorheroes.remote.wallet.DTO.UseCouponDTO;
 import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
 import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
+import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.wallet.DTO.CouponDTO;
+import com.seahigh.tutorheroes.wallet.DTO.CouponQueryDTO;
 import com.seahigh.tutorheroes.wallet.access.coupon.CouponUserMapAccess;
 import com.seahigh.tutorheroes.wallet.access.coupon.DiscountCouponAccess;
 import com.seahigh.tutorheroes.wallet.access.coupon.ExemptCouponAccess;
@@ -18,6 +24,7 @@ import com.seahigh.tutorheroes.wallet.constant.ExemptCouponType;
 import com.seahigh.tutorheroes.wallet.constant.UserCouponStatusEnum;
 import com.seahigh.tutorheroes.wallet.model.coupon.*;
 import com.seahigh.tutorheroes.wallet.util.CouponBeanUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +40,7 @@ import java.util.stream.Collectors;
  * @description
  */
 @Service
+@Slf4j
 public class CouponService {
     @Resource
     private DiscountCouponAccess discountCouponAccess;
@@ -46,21 +54,24 @@ public class CouponService {
     private CouponBeanUtil couponBeanUtil;
 
     public void create(CouponDTO couponDTO) {
-        if (CouponTypeEnum.DISCOUNT.getValue().equals(couponDTO.getType())) {
+        log.info(couponDTO.toString());
+        if (CouponTypeEnum.DISCOUNT.getValue().equals(couponDTO.getCouponType())) {
             DiscountCoupon discountCoupon1 = discountCouponAccess.retrieveDiscountCoupon(couponDTO.getRate(), couponDTO.getMaximumAmount());
             if (discountCoupon1 != null) {
                 throw new TutorHeroesException("已有相同效力的券存在！");
             }
             DiscountCoupon discountCoupon = BeanUtil.copyProperties(couponDTO, DiscountCoupon.class);
+            log.info(discountCoupon.toString());
             discountCouponAccess.createNew(discountCoupon);
-        } else if (CouponTypeEnum.EXEMPT.getValue().equals(couponDTO.getType())) {
+        } else if (CouponTypeEnum.EXEMPT.getValue().equals(couponDTO.getCouponType())) {
             ExemptCoupon exemptCoupon = exemptCouponAccess.retrieveExemptCoupon(couponDTO.getExemptType());
             if (exemptCoupon != null) {
                 throw new TutorHeroesException("已有相同效力的券存在！");
             }
             ExemptCoupon toSave = BeanUtil.copyProperties(couponDTO, ExemptCoupon.class);
+            toSave.setExemptType(couponDTO.getExemptType());
             exemptCouponAccess.createNew(toSave);
-        } else if (CouponTypeEnum.TUTOR_BONUS.getValue().equals(couponDTO.getType())) {
+        } else if (CouponTypeEnum.TUTOR_BONUS.getValue().equals(couponDTO.getCouponType())) {
             TutorBonusCoupon tutorBonusCoupon = tutorBonusCouponAccess.retrieveTutorBonusCoupon(couponDTO.getRate(), couponDTO.getMaximumAmount());
             if (tutorBonusCoupon != null) {
                 throw new TutorHeroesException("已有相同效力的券存在！");
@@ -74,13 +85,13 @@ public class CouponService {
 
     public Boolean updateCoupon(CouponDTO couponDTO) {
         Boolean updated = false;
-        if (CouponTypeEnum.DISCOUNT.getValue().equals(couponDTO.getType())) {
+        if (CouponTypeEnum.DISCOUNT.getValue().equals(couponDTO.getCouponType())) {
             DiscountCoupon discountCoupon = BeanUtil.copyProperties(couponDTO, DiscountCoupon.class);
             updated = discountCouponAccess.update(discountCoupon);
-        } else if (CouponTypeEnum.EXEMPT.getValue().equals(couponDTO.getType())) {
+        } else if (CouponTypeEnum.EXEMPT.getValue().equals(couponDTO.getCouponType())) {
             ExemptCoupon toSave = BeanUtil.copyProperties(couponDTO, ExemptCoupon.class);
             updated = exemptCouponAccess.update(toSave);
-        } else if (CouponTypeEnum.TUTOR_BONUS.getValue().equals(couponDTO.getType())) {
+        } else if (CouponTypeEnum.TUTOR_BONUS.getValue().equals(couponDTO.getCouponType())) {
             TutorBonusCoupon toSave = BeanUtil.copyProperties(couponDTO, TutorBonusCoupon.class);
             updated = tutorBonusCouponAccess.update(toSave);
         } else {
@@ -95,8 +106,11 @@ public class CouponService {
         return "OK";
     }
 
-    public ServerResponseEntity<List<CouponUserVO>> getCouponsByUser(Long userId, UserCouponStatusEnum userCouponStatusEnum) {
-        List<CouponUserMap> couponUserMaps = couponUserMapAccess.retrieveCouponsByUserId(userId, userCouponStatusEnum);
+    public List<CouponUserVO> getCouponsByUser(Long userId, UserCouponStatusEnum userCouponStatusEnum, List<Integer> couponType) {
+        List<CouponUserMap> couponUserMaps = couponUserMapAccess.retrieveCouponsByUserId(userId, userCouponStatusEnum, couponType);
+        if (couponUserMaps.size() == 0) {
+            return Collections.emptyList();
+        }
         Map<Integer, List<CouponUserMap>> couponTableIdMap = couponUserMaps.stream().collect(Collectors.groupingBy(CouponUserMap::getCouponType, Collectors.toList()));
         Map<Long, Coupon> couponIdMap = new HashMap<>();
         for (Map.Entry<Integer, List<CouponUserMap>> entry : couponTableIdMap.entrySet()) {
@@ -120,7 +134,7 @@ public class CouponService {
             couponUserVO.setCoupon(couponIdMap.get(couponUserMap.getCouponId()));
             couponUserVOList.add(couponUserVO);
         }
-        return ServerResponseEntity.success(couponUserVOList);
+        return couponUserVOList;
 
     }
 
@@ -182,14 +196,15 @@ public class CouponService {
                 DiscountCoupon discountCoupon = discountCouponAccess.retrieveDiscountCoupon(couponUserMap.getCouponId());
                 BigDecimal maxDiscountAmount = BigDecimal.valueOf(discountCoupon.getMaximumAmount());
                 BigDecimal radio = BigDecimal.valueOf(discountCoupon.getRate()).divide(BigDecimal.valueOf(100), 2, RoundingMode.UNNECESSARY);
-                if (maxDiscountAmount.compareTo(price) < 0) {
-                    return maxDiscountAmount.multiply(radio);
+                BigDecimal tmpDiscount = price.subtract(price.multiply(radio));
+                if (maxDiscountAmount.compareTo(tmpDiscount) < 0) {
+                    return maxDiscountAmount;
                 } else {
-                    return price.multiply(radio);
+                    return tmpDiscount;
                 }
             case EXEMPT:
                 ExemptCoupon exemptCoupon = exemptCouponAccess.retrieveExemptCoupon(couponUserMap.getCouponId());
-                if (ExemptCouponType.getByValue(exemptCoupon.getType()) == ExemptCouponType.SERVICE_FEE) {
+                if (ExemptCouponType.getByValue(exemptCoupon.getExemptType()) == ExemptCouponType.SERVICE_FEE) {
                     return serviceFee;
                 }
                 throw new TutorHeroesException("暂不支持该类型的券");
@@ -197,5 +212,64 @@ public class CouponService {
                 throw new TutorHeroesException("暂不支持该类型的券");
         }
         return null;
+    }
+
+    public PageVO<Coupon> getCouponPage(PageDTO pageDTO, CouponQueryDTO couponQueryDTO) {
+        PageVO<Coupon> pageVO = new PageVO<>();
+        Page<? extends Coupon> page;
+        switch (CouponTypeEnum.getByValue(couponQueryDTO.getCouponType())) {
+            case DISCOUNT:
+                page = discountCouponAccess.retrieveDiscountCouponPage(pageDTO);
+                break;
+            case EXEMPT:
+                page = exemptCouponAccess.retrieveExemptCouponPage(pageDTO);
+                break;
+            case TUTOR_BONUS:
+                page = tutorBonusCouponAccess.retrieveTutorBonusCouponPage(pageDTO);
+                break;
+            default:
+                throw new TutorHeroesException("暂不支持该类型的券");
+        }
+        pageVO.setTotal(page.getTotal());
+        pageVO.setCurrent(page.getCurrent());
+        List<Coupon> collect = page.getRecords().stream().map(e -> (Coupon) e).collect(Collectors.toList());
+        pageVO.setList(collect);
+        return pageVO;
+    }
+
+    public String generateCouponHash(CouponUserMapDTO couponUserMapDTO) {
+        Coupon coupon;
+        switch (CouponTypeEnum.getByValue(couponUserMapDTO.getCouponType())) {
+            case DISCOUNT:
+                coupon = discountCouponAccess.retrieveDiscountCoupon(couponUserMapDTO.getCouponId());
+                break;
+            case EXEMPT:
+                coupon = exemptCouponAccess.retrieveExemptCoupon(couponUserMapDTO.getCouponId());
+                break;
+            case TUTOR_BONUS:
+                coupon = tutorBonusCouponAccess.retrieveTutorBonusCoupon(couponUserMapDTO.getCouponId());
+                break;
+            default:
+                throw new TutorHeroesException("暂不支持该类型的券");
+        }
+        if (coupon == null)
+            throw new TutorHeroesException("券不存在");
+
+        CouponUserMap couponUserMap = BeanUtil.copyProperties(couponUserMapDTO, CouponUserMap.class);
+        couponUserMapAccess.create(couponUserMap);
+
+        return Long.toString(couponUserMap.getId(), 36);
+    }
+
+    public String exchangeCouponUserMap(long couponUserMapId, Long userId) {
+        CouponUserMap couponUserMap = new CouponUserMap();
+        couponUserMap.setId(couponUserMapId);
+        couponUserMap.setUserId(userId);
+        couponUserMap.setTimeExpired(TimeUtils.now() + 86400 * 30);
+        if (couponUserMapAccess.updateUserCoupn(couponUserMap)) {
+            return "OK";
+        } else {
+            throw new TutorHeroesException("兑换失败");
+        }
     }
 }

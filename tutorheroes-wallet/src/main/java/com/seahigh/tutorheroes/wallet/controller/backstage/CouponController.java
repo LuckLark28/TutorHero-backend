@@ -1,10 +1,13 @@
 package com.seahigh.tutorheroes.wallet.controller.backstage;
 
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.wallet.DTO.CouponUserMapDTO;
 import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
-import com.seahigh.tutorheroes.security.AuthUserContext;
+import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
 import com.seahigh.tutorheroes.wallet.DTO.CouponDTO;
+import com.seahigh.tutorheroes.wallet.DTO.CouponQueryDTO;
 import com.seahigh.tutorheroes.wallet.constant.UserCouponStatusEnum;
 import com.seahigh.tutorheroes.wallet.service.coupon.CouponService;
 import org.springframework.web.bind.annotation.*;
@@ -42,6 +45,16 @@ public class CouponController {
         }
     }
 
+    @GetMapping
+    public ServerResponseEntity<PageVO<Coupon>> getCouponPage(@Valid PageDTO pageDTO, CouponQueryDTO couponQueryDTO) {
+        return ServerResponseEntity.success(couponService.getCouponPage(pageDTO, couponQueryDTO));
+    }
+
+    @PostMapping("coupon-hash")
+    public ServerResponseEntity<String> generateCouponHash(@Valid @RequestBody CouponUserMapDTO couponDTO) {
+        return ServerResponseEntity.success(couponService.generateCouponHash(couponDTO));
+    }
+
     @PostMapping("give-to-user")
     public ServerResponseEntity<String> giveCouponToUser(@Valid @RequestBody CouponUserMapDTO couponUserDTO) {
         return ServerResponseEntity.success(couponService.giveCouponToUser(couponUserDTO));
@@ -49,7 +62,7 @@ public class CouponController {
 
     @GetMapping("/by-user")
     public ServerResponseEntity<List<CouponUserVO>> getSelfCoupons(@RequestParam Long userId, @RequestParam String status) {
-        return couponService.getCouponsByUser(userId, UserCouponStatusEnum.getByName(status));
+        return ServerResponseEntity.success(couponService.getCouponsByUser(userId, UserCouponStatusEnum.getByName(status), null));
     }
 
 }

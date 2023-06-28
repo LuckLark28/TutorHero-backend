@@ -16,7 +16,7 @@ public class ExemptCoupon extends Coupon {
      * 减免的类型
      * @see com.seahigh.tutorheroes.wallet.constant.ExemptCouponType
      */
-    private Integer type;
+    private Integer exemptType;
 
 
 }

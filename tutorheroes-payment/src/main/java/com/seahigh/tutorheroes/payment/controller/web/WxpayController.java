@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.payment.controller;
+package com.seahigh.tutorheroes.payment.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.payment.service.WxpayService;
@@ -26,6 +26,11 @@ public class WxpayController {
         return ServerResponseEntity.success(wxpayService.getPayUrl(orderId, balanceFirst));
     }
 
+    @GetMapping("/top-up")
+    public ServerResponseEntity<String> topUp(@RequestParam Long paymentId) {
+        return ServerResponseEntity.success(wxpayService.topUpWallet(paymentId));
+    }
+
     @PostMapping(value="/notify")
     public String tradeNotify(HttpServletRequest request) {
         return wxpayService.tradeNotify(request);
@@ -33,6 +38,6 @@ public class WxpayController {
 
     @GetMapping("/queryOrder")
     public ServerResponseEntity<Transaction> queryOrder(@RequestParam Long orderId) {
-        return ServerResponseEntity.success(wxpayService.queryOrder(orderId));
+        return ServerResponseEntity.success(wxpayService.queryOrder(String.valueOf(orderId)));
     }
 }

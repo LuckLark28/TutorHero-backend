@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.DTO.PaymentQueryDTO;
 import com.seahigh.tutorheroes.payment.access.mapper.PaymentMapper;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
@@ -33,5 +34,20 @@ public class PaymentAccess {
         Page<Payment> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
         paymentQueryWrapper.orderByDesc("time_created");
         return paymentMapper.selectPage(page, paymentQueryWrapper);
+    }
+
+    public Payment retrieveById(Long paymentId) {
+        return paymentMapper.selectById(paymentId);
+    }
+
+    public boolean updateTopUpPayment(Payment payment) {
+        return paymentMapper.updateById(payment) > 0;
+    }
+
+    public boolean deletePayment(Long paymentId) {
+        Payment payment = new Payment();
+        payment.setId(paymentId);
+        payment.setTimeDeleted(TimeUtils.now());
+        return paymentMapper.updateById(payment) > 0;
     }
 }

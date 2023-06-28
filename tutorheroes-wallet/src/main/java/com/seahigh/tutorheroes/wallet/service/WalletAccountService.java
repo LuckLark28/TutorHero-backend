@@ -114,4 +114,12 @@ public class WalletAccountService {
         return walletAccountAccess.updateWalletAccount(walletAccount);
 
     }
+
+    public String addTopUp(BigDecimal amount, Long userId) {
+        if (!_updateBalance(amount, userId, BalanceOperationEnum.ADD)) {
+            // TODO 报警
+            throw new RuntimeException("更新余额失败");
+        }
+        return "OK";
+    }
 }

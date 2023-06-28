@@ -15,7 +15,7 @@ public class CouponDTO {
     private Long id;
 
     @NotNull(message = "券的类型不能为空")
-    private Integer type;
+    private Integer couponType;
 
     @NotNull(message = "券的名称不能为空")
     private String name;

@@ -1,7 +1,10 @@
 package com.seahigh.tutorheroes.wallet.access.coupon;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
+import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
 import com.seahigh.tutorheroes.wallet.access.mapper.DiscountCouponMapper;
 import com.seahigh.tutorheroes.wallet.model.coupon.DiscountCoupon;
 import org.springframework.stereotype.Repository;
@@ -42,5 +45,11 @@ public class DiscountCouponAccess {
 
     public Boolean update(DiscountCoupon discountCoupon) {
         return discountCouponMapper.updateById(discountCoupon) > 0;
+    }
+
+    public Page<DiscountCoupon> retrieveDiscountCouponPage(PageDTO pageDTO) {
+        Page<DiscountCoupon> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
+        QueryWrapper<DiscountCoupon> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        return discountCouponMapper.selectPage(page, queryWrapper);
     }
 }

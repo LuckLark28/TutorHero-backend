@@ -66,7 +66,7 @@ public class ServiceGoodsService {
 
     private final String[] serviceGoodsModifiableFields = {"title", "description", "courseCategoryId", "images", "searchTags"};
 
-    private final String[] servicePricePackageModifiableFields = {"name", "detail", "deliveryTime", "price"};
+    private final String[] servicePricePackageModifiableFields = {"detail", "deliveryTime", "price"};
 
     private final String[] applicationServicePriceExtraFields = {"personalStatementCount", "resumeCount", "recommendLetterCount", "researchProposalCount", "includingDraft", "revisionTimes", "country", "degree"};
 

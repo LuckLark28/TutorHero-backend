@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.payment.controller;
+package com.seahigh.tutorheroes.payment.controller.web;
 
 import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
@@ -30,14 +30,24 @@ public class AlipayController {
         return ServerResponseEntity.success(formStr);
     }
 
+    @GetMapping(value="/top-up")
+    public ServerResponseEntity<String> topUp(@RequestParam Long paymentId) {
+        log.info("topUp payment: {}", paymentId);
+        return ServerResponseEntity.success(alipayService.topUpWallet(paymentId));
+    }
+
     @PostMapping(value="/notify")
     public String tradeNotify(@RequestParam Map<String, String> paramsMap) {
         log.info("notifyData: {}", paramsMap);
-        return alipayService.tradeNotify(paramsMap);
+        if (paramsMap.get("out_trade_no").startsWith("top_")) {
+            return alipayService.topUpNotify(paramsMap);
+        } else {
+            return alipayService.tradeNotify(paramsMap);
+        }
     }
 
     @GetMapping(value="queryOrder")
     public AlipayTradeQueryResponse queryOrder(@RequestParam Long orderId) {
-        return alipayService.queryOrder(orderId);
+        return alipayService.queryOrder(String.valueOf(orderId));
     }
 }

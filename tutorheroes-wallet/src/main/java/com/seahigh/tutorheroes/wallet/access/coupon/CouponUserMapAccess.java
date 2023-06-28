@@ -28,9 +28,10 @@ public class CouponUserMapAccess {
         return couponUserMap;
     }
 
-    public List<CouponUserMap> retrieveCouponsByUserId(Long userId, UserCouponStatusEnum userCouponStatusEnum) {
+    public List<CouponUserMap> retrieveCouponsByUserId(Long userId, UserCouponStatusEnum userCouponStatusEnum, List<Integer> couponType) {
         QueryWrapper<CouponUserMap> queryWrapper = queryWrapperFactory.getQueryWrapper();
         queryWrapper.eq("user_id", userId);
+        queryWrapper.in(couponType != null && couponType.size() != 0, "coupon_type", couponType);
         queryWrapper.eq(userCouponStatusEnum == UserCouponStatusEnum.NORMAL, "time_used", 0);
         queryWrapper.gt(userCouponStatusEnum == UserCouponStatusEnum.NORMAL, "time_expired", TimeUtils.now());
         queryWrapper.ne(userCouponStatusEnum == UserCouponStatusEnum.USED, "time_used", 0);

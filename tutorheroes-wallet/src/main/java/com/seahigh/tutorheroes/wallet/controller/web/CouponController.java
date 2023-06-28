@@ -5,10 +5,7 @@ import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.wallet.constant.UserCouponStatusEnum;
 import com.seahigh.tutorheroes.wallet.service.coupon.CouponService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -25,7 +22,13 @@ public class CouponController {
     private CouponService couponService;
 
     @GetMapping("/self")
-    public ServerResponseEntity<List<CouponUserVO>> getSelfCoupons(@RequestParam String status) {
-        return couponService.getCouponsByUser(AuthUserContext.get().getId(), UserCouponStatusEnum.getByName(status));
+    public ServerResponseEntity<List<CouponUserVO>> getSelfCoupons(@RequestParam String status, @RequestParam(required = false) List<Integer> couponType) {
+        return ServerResponseEntity.success(couponService.getCouponsByUser(AuthUserContext.get().getId(), UserCouponStatusEnum.getByName(status), couponType));
+    }
+
+    @PostMapping("/coupon-code")
+    public ServerResponseEntity<String> generateCouponCode(@RequestParam String couponCode) {
+        long couponUserMapId = Long.parseLong(couponCode, 0, couponCode.length(), 36);
+        return ServerResponseEntity.success(couponService.exchangeCouponUserMap(couponUserMapId, AuthUserContext.get().getId()));
     }
 }

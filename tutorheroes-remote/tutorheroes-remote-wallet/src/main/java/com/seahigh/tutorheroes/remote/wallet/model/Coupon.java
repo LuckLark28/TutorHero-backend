@@ -1,12 +1,16 @@
 package com.seahigh.tutorheroes.remote.wallet.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * @author wangyonggang
  * @date 2023/6/21
  * @description
  */
+@EqualsAndHashCode(callSuper = true)
+@Data
 public abstract class Coupon extends BaseModel {
     /**
      * 券的名称
