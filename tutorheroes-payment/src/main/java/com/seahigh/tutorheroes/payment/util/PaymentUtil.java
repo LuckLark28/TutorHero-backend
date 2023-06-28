@@ -1,15 +1,16 @@
 package com.seahigh.tutorheroes.payment.util;
 
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.payment.access.PaymentAccess;
+import com.seahigh.tutorheroes.payment.VO.wallet.WalletAccountVO;
+import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
+import com.seahigh.tutorheroes.payment.service.coupon.CouponService;
+import com.seahigh.tutorheroes.payment.service.wallet.WalletAccountService;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
 import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
-import com.seahigh.tutorheroes.remote.wallet.feign.CouponFeignClient;
-import com.seahigh.tutorheroes.remote.wallet.feign.WalletFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.util.Map;
 
 /**
  * @author wangyonggang
@@ -33,11 +33,11 @@ public class PaymentUtil {
     @Resource
     private OrderFeignClient orderFeignClient;
     @Resource
-    private CouponFeignClient couponFeignClient;
-    @Resource
     private EmailFeignClient emailFeignClient;
     @Resource
-    private WalletFeignClient walletFeignClient;
+    private WalletAccountService walletAccountService;
+    @Resource
+    private CouponService couponService;
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
@@ -46,7 +46,7 @@ public class PaymentUtil {
         // 订单上应付金额 如果大于 支付宝/微信的收入金额，则说明有余额参与支付
         BigDecimal orderShouldPay = new BigDecimal(orderBasicInfo.getPrice()).add(new BigDecimal(orderBasicInfo.getServiceFee())).subtract(new BigDecimal(orderBasicInfo.getDiscountAmount()));
         if (orderShouldPay.compareTo(totalAmount) > 0) {
-            walletFeignClient.subtractSpendOnOrder(orderShouldPay.subtract(totalAmount), orderBasicInfo.getCustomerId());
+            walletAccountService.spendOnOrder(Long.valueOf(orderBasicInfo.getId()), orderShouldPay.subtract(totalAmount), orderBasicInfo.getCustomerId());
         }
 
         Long orderId = Long.valueOf(orderBasicInfo.getId());
@@ -65,8 +65,8 @@ public class PaymentUtil {
         orderFeignClient.orderPaid(orderId);
 
         // 4. 如果使用了券，把券消费掉
-        if (new BigDecimal(orderBasicInfo.getDiscountAmount()).compareTo(new BigDecimal("0")) != 0) {
-            couponFeignClient.useCoupon(orderId);
+        if (new BigDecimal(orderBasicInfo.getDiscountAmount()).compareTo(BigDecimal.ZERO) != 0) {
+            couponService.useCoupon(orderId);
         }
 
         // 5.发送通知给 tutor
@@ -84,7 +84,7 @@ public class PaymentUtil {
         }
 
         // 3. 修改 wallet 余额
-        walletFeignClient.addTopUp(payment.getTotalAmount(), payment.getUserId());
+        walletAccountService.addTopUp(payment.getTotalAmount(), payment.getUserId());
     }
 
     public BigDecimal getFinalPriceToPay(OrderBasicInfoVO orderBasicInfo, Boolean balanceFirst) {
@@ -95,11 +95,13 @@ public class PaymentUtil {
 
         if (balanceFirst) {
             // 获取账户余额
-            BigDecimal walletBalance = walletFeignClient.getWalletBalance(AuthUserContext.get().getId());
-            if (walletBalance.compareTo(finalPrice) > 0) {
+            WalletAccountVO walletBalance = walletAccountService.getBalance(AuthUserContext.get().getId());
+            if (walletBalance == null) throw new TutorHeroesException("钱包账户异常！");
+
+            if (walletBalance.getBalance().compareTo(finalPrice) > 0) {
                 throw new TutorHeroesException("余额大于订单支付金额！");
             }
-            finalPrice = finalPrice.subtract(walletBalance);
+            finalPrice = finalPrice.subtract(walletBalance.getBalance());
             log.info("真实支付价格计算公式 {}(订单金额) + {}(服务费) - {}(优惠金额) - {}(钱包余额) = {}", price, serviceFee, discountAmount, walletBalance, finalPrice);
         } else {
             log.info("真实支付价格计算公式 {}(订单金额) + {}(服务费) - {}(优惠金额) = {}", price, serviceFee, discountAmount, finalPrice);

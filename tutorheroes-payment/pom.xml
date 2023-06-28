@@ -51,11 +51,6 @@
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
-            <artifactId>tutorheroes-remote-wallet</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-remote-payment</artifactId>
             <version>${project.version}</version>
         </dependency>

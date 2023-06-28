@@ -14,7 +14,6 @@
         <module>tutorheroes-service</module>
         <module>tutorheroes-order</module>
         <module>tutorheroes-activity</module>
-        <module>tutorheroes-wallet</module>
         <module>tutorheroes-university</module>
         <module>tutorheroes-gateway</module>
         <module>tutorheroes-remote</module>

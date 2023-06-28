@@ -61,7 +61,7 @@
         </dependency>
         <dependency>
             <groupId>com.seahigh.tutorheroes</groupId>
-            <artifactId>tutorheroes-remote-wallet</artifactId>
+            <artifactId>tutorheroes-remote-payment</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!--注册中心客户端-->

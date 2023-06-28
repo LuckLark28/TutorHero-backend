@@ -19,14 +19,13 @@ import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.payment.DTO.coupon.UseCouponDTO;
+import com.seahigh.tutorheroes.remote.payment.feign.CouponFeignClient;
+import com.seahigh.tutorheroes.remote.payment.feign.WalletFeignClient;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
-import com.seahigh.tutorheroes.remote.wallet.DTO.UseCouponDTO;
-import com.seahigh.tutorheroes.remote.wallet.VO.CouponUserVO;
-import com.seahigh.tutorheroes.remote.wallet.feign.CouponFeignClient;
-import com.seahigh.tutorheroes.remote.wallet.feign.WalletFeignClient;
-import com.seahigh.tutorheroes.remote.wallet.model.Coupon;
 import com.seahigh.tutorheroes.security.AuthUserContext;
+import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,6 +56,7 @@ public class OrderService {
     private WalletFeignClient walletFeignClient;
 
     @Transactional(rollbackFor = Exception.class)
+    @GlobalTransactional
     public ServerResponseEntity<OrderVO> createOrderByOfferId(CreateOrderDTO createOrderDTO) {
         Order order = orderAccess.retrieveValidOrder(createOrderDTO.getOfferId(), OrderSourceEnum.OFFER);
         if (order != null) {
@@ -77,7 +77,7 @@ public class OrderService {
         // 这个是服务费
         BigDecimal serviceFee = _calculateServiceFee(customOffer.getPrice());
         orderToSave.setServiceFee(serviceFee);
-        // 这个价格是使用券以后优惠的价格
+        // 这个价格是使用券产生优惠的价格
         if (createOrderDTO.getCouponUserMapId() != null) {
             BigDecimal discount = couponFeignClient.getDiscountAmount(customOffer.getPrice(), serviceFee, createOrderDTO.getCouponUserMapId());
             orderToSave.setDiscountAmount(discount);
@@ -147,9 +147,8 @@ public class OrderService {
         return orderAccess.updateOrderStatus(orderId, OrderStatusEnum.DELIVERED.getValue());
     }
 
-    public String updateOrderTimeout(Long orderId) {
+    public void updateOrderTimeout(Long orderId) {
         orderAccess.updateOrderStatus(orderId, OrderStatusEnum.TIMEOUT.getValue());
-        return "update order timeout success";
     }
 
     public Boolean getOrderPaidStatus(Long orderId) {
@@ -185,7 +184,7 @@ public class OrderService {
             RedisUtil.addZSet(TaskEnum.AUTO_RATE.getKey(), orderId.toString(), TimeUtils.now() + 86400 * 14);
 
             // 把款打到 tutor 的余额
-            walletFeignClient.addTutorIncomeToWallet(_calculateTutorIncome(order.getPrice()), order.getTutorId());
+            walletFeignClient.addTutorIncomeToWallet(orderId, _calculateTutorIncome(order.getPrice()), order.getTutorId());
 
             return ServerResponseEntity.success("成功关闭订单！");
         } else {

@@ -1,7 +1,7 @@
 package com.seahigh.tutorheroes.payment.controller.feign;
 
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.payment.service.PaymentService;
+import com.seahigh.tutorheroes.payment.service.payment.PaymentService;
 import com.seahigh.tutorheroes.remote.payment.feign.PaymentFeignClient;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import org.springframework.transaction.annotation.Transactional;
