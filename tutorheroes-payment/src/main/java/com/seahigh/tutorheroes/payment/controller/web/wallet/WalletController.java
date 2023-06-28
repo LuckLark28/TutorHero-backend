@@ -31,8 +31,8 @@ public class WalletController {
     }
 
     @PostMapping("/withdraw")
-    public String withdrawBalance(@RequestBody BigDecimal amount) {
-        return walletAccountService.withdrawBalance(amount, AuthUserContext.get().getId());
+    public ServerResponseEntity<String> withdrawBalance(@RequestParam BigDecimal amount) {
+        return ServerResponseEntity.success(walletAccountService.withdrawBalance(amount, AuthUserContext.get().getId()));
     }
 
 }

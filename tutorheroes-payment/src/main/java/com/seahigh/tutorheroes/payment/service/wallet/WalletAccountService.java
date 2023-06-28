@@ -7,7 +7,6 @@ import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
 import com.seahigh.tutorheroes.payment.access.wallet.WalletAccountAccess;
 import com.seahigh.tutorheroes.payment.constant.wallet.BalanceOperationEnum;
 import com.seahigh.tutorheroes.payment.model.wallet.WalletAccount;
-import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
@@ -35,8 +34,6 @@ public class WalletAccountService {
     @Resource
     private OrderFeignClient orderFeignClient;
     @Resource
-    private PaymentUtil paymentUtil;
-    @Resource
     private PaymentAccess paymentAccess;
 
     private final ReentrantLock lock = new ReentrantLock();
@@ -52,7 +49,12 @@ public class WalletAccountService {
             } else if (!orderBasicInfo.getCustomerId().equals(AuthUserContext.get().getId())) {
                 throw new TutorHeroesException("订单异常！");
             }
-            BigDecimal priceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, false);
+
+            BigDecimal price = new BigDecimal(orderBasicInfo.getPrice());
+            BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
+            BigDecimal discountAmount = new BigDecimal(orderBasicInfo.getDiscountAmount());
+            BigDecimal priceToPay = price.add(serviceFee).subtract(discountAmount);
+
             WalletAccount walletAccount = walletAccountAccess.retrieveWalletAccount(AuthUserContext.get().getId());
             if (walletAccount == null) {
                 throw new TutorHeroesException("钱包账户异常！");
@@ -197,7 +199,6 @@ public class WalletAccountService {
         payment.setTotalAmount(priceToPay);
         payment.setUserId(userId);
         payment.setPaymentType(paymentTypeEnum.getValue());
-        payment.setReceiptAmount(priceToPay);
         paymentAccess.create(payment);
     }
 

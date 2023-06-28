@@ -100,4 +100,16 @@ public class PaymentService {
         }
         return "OK";
     }
+
+    public String confirmWithdrawPaid(Long paymentId) {
+        Payment payment = paymentAccess.retrieveById(paymentId);
+        if (payment == null) {
+            throw new TutorHeroesException("账单不存在");
+        } else if (!payment.getPaymentType().equals(PaymentTypeEnum.WITHDRAW.getValue())) {
+            throw new TutorHeroesException("账单类型不正确");
+        }
+        payment.setReceiptAmount(payment.getTotalAmount());
+        paymentAccess.updateTopUpPayment(payment);
+        return "OK";
+    }
 }

@@ -41,8 +41,8 @@ public class PaymentAccess {
         return paymentMapper.selectPage(page, paymentQueryWrapper);
     }
 
-    public Payment retrieveById(Long paymentId) {
-        return paymentMapper.selectById(paymentId);
+    public Payment retrieveById(Long id) {
+        return paymentMapper.selectById(id);
     }
 
     public List<Payment> retrievePayment(Long orderId, PaymentTypeEnum paymentTypeEnum) {

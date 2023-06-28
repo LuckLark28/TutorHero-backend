@@ -28,6 +28,7 @@ public class WalletPayController {
 
     @GetMapping("/bill-list")
     public ServerResponseEntity<PageVO<PaymentVO>> getBillList(@Valid PageDTO pageDTO, PaymentQueryDTO paymentQueryDTO) {
+        paymentQueryDTO.setUserId(AuthUserContext.get().getId());
         return ServerResponseEntity.success(paymentService.getBillList(pageDTO, paymentQueryDTO));
     }
 
