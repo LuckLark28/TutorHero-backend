@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.service.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -270,11 +271,11 @@ public class ServiceGoodsService {
         log.info("查询首页推荐商品, businessType: {}", businessType);
         List<ServiceGoods> bestServiceGoods = serviceGoodsAccess.retrieveServiceGoodsByStatisticsDesc(businessType, 6);
         List<Long> bestServiceGoodsIds = bestServiceGoods.stream().map(ServiceGoods::getId).collect(Collectors.toList());
-        List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveZeroServiceGoodsStatistics(businessType, 2);
+        List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveZeroServiceGoodsStatistics(businessType, 100);
         if (serviceRateStatistics.size() > 0) {
             List<Long> zeroServiceGoodsIds = serviceRateStatistics.stream().map(ServiceRateStatistics::getId).filter(id -> !bestServiceGoodsIds.contains(id)).collect(Collectors.toList());
             if (zeroServiceGoodsIds.size() > 0) {
-                bestServiceGoods.addAll(serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(zeroServiceGoodsIds));
+                bestServiceGoods.addAll(serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(List.of(RandomUtil.randomEle(zeroServiceGoodsIds), RandomUtil.randomEle(zeroServiceGoodsIds))));
             }
         }
 

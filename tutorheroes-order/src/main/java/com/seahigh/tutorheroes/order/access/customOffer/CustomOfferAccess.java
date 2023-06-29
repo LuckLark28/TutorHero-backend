@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.order.access.mapper.CustomOfferMapper;
+import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import org.springframework.stereotype.Repository;
 
@@ -76,5 +77,12 @@ public class CustomOfferAccess {
 
     public Boolean updateCustomOffer(CustomOffer customOffer) {
         return customOfferMapper.updateById(customOffer) > 0;
+    }
+
+    public CustomOffer retrieveAcceptedCustomOffer(Long demandId) {
+        QueryWrapper<CustomOffer> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("demand_id", demandId);
+        queryWrapper.eq("status", CustomOfferStatusEnum.ACCEPTED.getValue());
+        return customOfferMapper.selectOne(queryWrapper);
     }
 }

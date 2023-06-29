@@ -54,7 +54,7 @@ public class Handler {
                 if (outTradeNo.startsWith("top_")) {
                     Long paymentId = Long.parseLong(outTradeNo.replace("top_", ""));
                     Payment payment = paymentAccess.retrieveById(paymentId);
-                    if (payment.getPaymentId() == null) {
+                    if (payment.getPaymentId() == 0) {
                         alipayService.queryOrder(outTradeNo);
                         // 如果查询不到，继续放入队列
                         RedisUtil.addZSet(TaskEnum.ALIPAY_CHECK.getKey(), (retry - 1) + "-" + outTradeNo, TimeUtils.now() + 10);
@@ -86,7 +86,7 @@ public class Handler {
                 if (outTradeNo.startsWith("top_")) {
                     Long paymentId = Long.parseLong(outTradeNo.replace("top_", ""));
                     Payment payment = paymentAccess.retrieveById(paymentId);
-                    if (payment.getPaymentId() == null) {
+                    if (payment.getPaymentId() == 0) {
                         transaction = wxpayService.queryOrder(outTradeNo);
                     }
                 } else {

@@ -13,10 +13,13 @@ import com.seahigh.tutorheroes.order.DTO.OrderQueryDTO;
 import com.seahigh.tutorheroes.order.VO.OrderVO;
 import com.seahigh.tutorheroes.order.access.customOffer.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.OrderAccess;
+import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.constant.OrderSourceEnum;
+import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.Order;
+import com.seahigh.tutorheroes.order.model.demand.Demand;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.payment.DTO.coupon.UseCouponDTO;
@@ -54,6 +57,8 @@ public class OrderService {
     private CouponFeignClient couponFeignClient;
     @Resource
     private WalletFeignClient walletFeignClient;
+    @Resource
+    private DemandAccess demandAccess;
 
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
@@ -114,7 +119,7 @@ public class OrderService {
         }
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public String updateOrderPaid(Long orderId) {
         Order order = orderAccess.retrieveOrder(orderId);
         if (order == null) {
@@ -134,11 +139,19 @@ public class OrderService {
                 List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferByDemandId(customOffer.getDemandId());
                 if (customOffers.size() > 0) {
                     List<Long> offerIdsToBeDeclined = customOffers.stream().map(CustomOffer::getId).filter(id -> !Objects.equals(id, order.getOfferId())).collect(Collectors.toList());
-                    customOfferAccess.updateCustomOfferStatus(offerIdsToBeDeclined, CustomOfferStatusEnum.DECLINED.getValue());
+                    if (!offerIdsToBeDeclined.isEmpty()) {
+                        customOfferAccess.updateCustomOfferStatus(offerIdsToBeDeclined, CustomOfferStatusEnum.DECLINED.getValue());
+                    }
                 }
+                // 修改 demand 的情况
+                Demand demand = new Demand();
+                demand.setId(customOffer.getDemandId());
+                demand.setStatus(DemandStatusEnum.BID_ACCEPTED.getValue());
+                demandAccess.updateDemandById(demand);
             }
             customOfferAccess.updateCustomOfferStatus(order.getOfferId(), CustomOfferStatusEnum.ACCEPTED.getValue());
             RedisUtil.removeZSet(TaskEnum.OFFER_TIMEOUT.getKey(), order.getOfferId().toString());
+
         }
         return "update order paid success";
     }

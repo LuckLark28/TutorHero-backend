@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.payment.controller.web.payment;
 
+import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
@@ -41,5 +42,10 @@ public class WalletPayController {
     public ServerResponseEntity<String> cancelPopUp(@RequestParam Long paymentId) {
         log.info("cancelPopUp: paymentId={}", paymentId);
         return ServerResponseEntity.success(paymentService.cancelPopUp(paymentId));
+    }
+
+    @GetMapping(value="top-up-status")
+    public ServerResponseEntity<Boolean> queryTopUp(@RequestParam Long paymentId) {
+        return ServerResponseEntity.success(paymentService.getPayment(paymentId).getPaymentId() != 0);
     }
 }

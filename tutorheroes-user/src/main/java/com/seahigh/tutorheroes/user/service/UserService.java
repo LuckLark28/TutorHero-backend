@@ -242,4 +242,8 @@ public class UserService {
 
         return ServerResponseEntity.success("OK");
     }
+
+    public Integer getInviteCount(Long userId) {
+        return userInvitationLogAccess.countInviteeByInviterId(userId);
+    }
 }

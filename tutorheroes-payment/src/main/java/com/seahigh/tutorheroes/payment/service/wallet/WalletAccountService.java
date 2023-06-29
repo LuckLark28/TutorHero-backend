@@ -7,12 +7,17 @@ import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
 import com.seahigh.tutorheroes.payment.access.wallet.WalletAccountAccess;
 import com.seahigh.tutorheroes.payment.constant.wallet.BalanceOperationEnum;
 import com.seahigh.tutorheroes.payment.model.wallet.WalletAccount;
+import com.seahigh.tutorheroes.payment.service.coupon.CouponService;
+import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import com.seahigh.tutorheroes.security.AuthUserContext;
+import io.seata.spring.annotation.GlobalTransactional;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +33,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * @description
  */
 @Service
+@Slf4j
 public class WalletAccountService {
     @Resource
     private WalletAccountAccess walletAccountAccess;
@@ -35,11 +41,16 @@ public class WalletAccountService {
     private OrderFeignClient orderFeignClient;
     @Resource
     private PaymentAccess paymentAccess;
+    @Resource
+    private CouponService couponService;
+    @Resource
+    private EmailFeignClient emailFeignClient;
 
     private final ReentrantLock lock = new ReentrantLock();
 
     @SneakyThrows
     @Transactional(rollbackFor = Exception.class)
+    @GlobalTransactional
     public String balancePay(Long orderId) {
         if (lock.tryLock(500, TimeUnit.MILLISECONDS)) {
             // 拿到订单信息
@@ -62,12 +73,24 @@ public class WalletAccountService {
                 throw new TutorHeroesException("余额不足！");
             }
             try {
+                // 1. 修改钱包余额
                 if (!_updateBalance(priceToPay, AuthUserContext.get().getId(), BalanceOperationEnum.SUBTRACT)) {
                     // TODO 报警
                     throw new RuntimeException("更新余额失败");
                 }
-                // 新增账单记录
+                // 2. 新增账单记录
                 _newPaymentBill(orderId, priceToPay, PaymentTypeEnum.WALLET_PAY, AuthUserContext.get().getId());
+                // 3. 修改订单状态
+                orderFeignClient.orderPaid(orderId);
+                // 4. 如果使用了券，把券消费掉
+                if (new BigDecimal(orderBasicInfo.getDiscountAmount()).compareTo(BigDecimal.ZERO) != 0) {
+                    couponService.useCoupon(orderId);
+                }
+
+                // 5.发送通知给 tutor
+                EmailDTO emailDTO = new EmailDTO();
+                emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfo.getCustomerId(), orderBasicInfo.getTutorId(), orderId, orderBasicInfo.getPrice()));
+                emailFeignClient.sendOrderPaidEmail(emailDTO);
 
                 return "OK";
             } finally {
@@ -171,11 +194,12 @@ public class WalletAccountService {
 
     private Boolean _updateBalance(BigDecimal amount, Long userId, BalanceOperationEnum operation) {
         WalletAccount walletAccount = walletAccountAccess.retrieveWalletAccount(userId);
-        if (walletAccount.getBalance().compareTo(amount) < 0) {
+        if (operation == BalanceOperationEnum.SUBTRACT && walletAccount.getBalance().compareTo(amount) < 0) {
             throw new RuntimeException("余额不足");
         }
         switch (operation) {
             case ADD:
+                log.info("add amount: {}", amount);
                 walletAccount.setBalance(walletAccount.getBalance().add(amount));
                 break;
             case SUBTRACT:

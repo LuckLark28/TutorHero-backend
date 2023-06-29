@@ -46,6 +46,11 @@ public class CustomOfferController {
         return ServerResponseEntity.success(customOfferService.getCustomOfferByDemand(demandId));
     }
 
+    @GetMapping("/accepted-by-demand")
+    public ServerResponseEntity<CustomOfferVO> getAcceptedCustomOfferByDemand(@RequestParam Long demandId) {
+        return ServerResponseEntity.success(customOfferService.getAcceptedCustomOfferByDemand(demandId));
+    }
+
     @GetMapping("/self-by-demand")
     public ServerResponseEntity<CustomOfferVO> getSelfCustomOfferByDemand(@RequestParam Long demandId) {
         return ServerResponseEntity.success(customOfferService.getCustomOfferByDemandAndTutor(demandId, AuthUserContext.get().getId()));

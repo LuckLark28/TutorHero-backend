@@ -163,6 +163,7 @@ public class AlipayService {
         bizContent.put("query_options", new String[] {"trade_settle_info", "fund_bill_list"});
         request.setBizContent(bizContent.toString());
         AlipayTradeQueryResponse response = alipayClient.certificateExecute(request);
+        log.info("支付宝订单查询结果: {}", response.getBody());
         if (response.isSuccess()) {
             String tradeStatus = response.getTradeStatus();
             if ("TRADE_SUCCESS".equals(tradeStatus)) {
@@ -178,7 +179,7 @@ public class AlipayService {
                 if (outTradeNo.startsWith("top_")) {
                     Long paymentId = Long.valueOf(outTradeNo.replace("top_", ""));
                     Payment payment = paymentAccess.retrieveById(paymentId);
-                    if (payment.getPaymentId() == null) {
+                    if (payment.getPaymentId() == 0) {
                         _newTopUpPayment(payment, hashMap);
                     }
                 } else {
@@ -248,12 +249,13 @@ public class AlipayService {
 
     private String _newTopUpPayment(Payment payment, Map<String, String> paramsMap) {
         String res = "failure";
+        log.info("支付宝充值成功");
 
         // 处理逻辑幂等，即使支付宝重复通知，也不会重复处理
         // 同时加锁, 处理并发的问题
         if (lock.tryLock()) {
             try {
-                if (payment.getPaymentId() != null) {
+                if (payment.getPaymentId() != 0) {
                     return res;
                 }
 

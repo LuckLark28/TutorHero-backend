@@ -50,4 +50,17 @@ public enum PaymentTypeEnum {
         return null;
     }
 
+    public static Boolean isIncome(Integer value) {
+        switch (value) {
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 7:
+                return false;
+            default:
+                return true;
+        }
+    }
+
 }

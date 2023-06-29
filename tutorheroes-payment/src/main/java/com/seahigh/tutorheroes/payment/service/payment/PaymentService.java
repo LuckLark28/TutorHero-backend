@@ -1,10 +1,16 @@
 package com.seahigh.tutorheroes.payment.service.payment;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.nacos.common.utils.UuidUtils;
+import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.cache.constant.CacheNames;
+import com.seahigh.tutorheroes.common.cache.constant.PaymentCacheNames;
+import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
+import com.seahigh.tutorheroes.common.utils.IUUIDUtil;
 import com.seahigh.tutorheroes.payment.DTO.PaymentQueryDTO;
 import com.seahigh.tutorheroes.payment.VO.PaymentVO;
 import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
@@ -76,6 +82,11 @@ public class PaymentService {
         for (Payment record : page.getRecords()) {
             PaymentVO paymentVO = BeanUtil.copyProperties(record, PaymentVO.class);
             paymentVO.setPaymentType(PaymentTypeEnum.getByValue(record.getPaymentType()).getName());
+            if (PaymentTypeEnum.isIncome(record.getPaymentType())) {
+                paymentVO.setTotalAmount("+" + record.getTotalAmount());
+            } else {
+                paymentVO.setTotalAmount("-" + record.getTotalAmount());
+            }
             paymentVOList.add(paymentVO);
         }
         pageVO.setList(paymentVOList);
@@ -84,6 +95,9 @@ public class PaymentService {
     }
 
     public String walletTopUp(BigDecimal amount, Long userId) {
+        // 10 分钟支付有效期, 如果有重复调用，则会被覆盖
+//        RedisUtil.set(PaymentCacheNames.TOP_UP.getName() + CacheNames.UNION + userId + CacheNames.UNION_KEY + IUUIDUtil.generateUUID(), amount.toString(), 60 * 10);
+
         Payment payment = new Payment();
         payment.setTotalAmount(amount);
         payment.setReceiptAmount(amount);
@@ -112,4 +126,12 @@ public class PaymentService {
         paymentAccess.updateTopUpPayment(payment);
         return "OK";
     }
+
+    public PaymentVO getPayment(Long paymentId) {
+        Payment payment = paymentAccess.retrieveById(paymentId);
+        PaymentVO paymentVO = BeanUtil.copyProperties(payment, PaymentVO.class);
+        paymentVO.setPaymentType(PaymentTypeEnum.getByValue(payment.getPaymentType()).getName());
+        return paymentVO;
+    }
+
 }

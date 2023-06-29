@@ -71,7 +71,7 @@ public class PaymentUtil {
 
         // 5.发送通知给 tutor
         EmailDTO emailDTO = new EmailDTO();
-        emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfo.getCustomerId(), orderBasicInfo.getTutorId(), orderId, receiptAmount));
+        emailDTO.setContent(String.format("%s-%s-%s-%s", orderBasicInfo.getCustomerId(), orderBasicInfo.getTutorId(), orderId, orderBasicInfo.getPrice()));
         emailFeignClient.sendOrderPaidEmail(emailDTO);
     }
 

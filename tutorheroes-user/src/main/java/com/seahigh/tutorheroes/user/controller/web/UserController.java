@@ -108,4 +108,10 @@ public class UserController {
     public ServerResponseEntity<String> invite(@RequestParam String invitationCode) {
         return userService.userInvited(invitationCode);
     }
+
+    @GetMapping("/invite-count")
+    public ServerResponseEntity<Integer> getInviteCount() {
+        return ServerResponseEntity.success(userService.getInviteCount(AuthUserContext.get().getId()));
+    }
+
 }

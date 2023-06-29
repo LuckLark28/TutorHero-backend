@@ -213,4 +213,14 @@ public class CustomOfferService {
         pageVO.setList(customOfferVOList);
         return pageVO;
     }
+
+    public CustomOfferVO getAcceptedCustomOfferByDemand(Long demandId) {
+        CustomOffer customOffer = customOfferAccess.retrieveAcceptedCustomOffer(demandId);
+        if (customOffer == null) {
+            return null;
+        }
+        List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOffer.getId());
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, true, true);
+        return customOfferBeanUtil.mapModelToCustomOfferVO(customOffer, customOfferExtraFields, serviceBasicInfo);
+    }
 }

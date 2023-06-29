@@ -39,15 +39,15 @@ public class PaymentVO extends BaseVO {
     /**
      * 订单金额
      */
-    private BigDecimal totalAmount;
+    private String totalAmount;
 
     /**
      * 实收金额
      */
-    private BigDecimal receiptAmount;
+    private String receiptAmount;
 
     /**
      * 开票金额
      */
-    private BigDecimal invoiceAmount;
+    private String invoiceAmount;
 }
