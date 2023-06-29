@@ -8,13 +8,17 @@ import com.alipay.api.request.AlipayTradePagePayRequest;
 import com.alipay.api.request.AlipayTradeQueryRequest;
 import com.alipay.api.response.AlipayTradePagePayResponse;
 import com.alipay.api.response.AlipayTradeQueryResponse;
+import com.seahigh.tutorheroes.common.cache.constant.CacheNames;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.access.payment.AlipayAccess;
 import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
+import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
 import com.seahigh.tutorheroes.payment.config.AlipayClientConfig;
+import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
 import com.seahigh.tutorheroes.payment.model.payment.AlipayPayment;
+import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
 import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
@@ -54,7 +58,7 @@ public class AlipayService {
     @Resource
     private PaymentUtil paymentUtil;
     @Resource
-    private PaymentAccess paymentAccess;
+    private TopUpOrderAccess topUpOrderAccess;
 
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -78,6 +82,17 @@ public class AlipayService {
 
         return _alipayTradePagePay(orderId.toString(), priceToPay, serviceGoodsName);
 
+    }
+
+    public String topUpWallet(Long topUpOrderId) {
+        TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
+        if (topUpOrder == null) {
+            throw new TutorHeroesException("充值订单不存在");
+        } else if (!TopUpOrderStatusEnum.WAIT_PAY.getValue().equals(topUpOrder.getStatus())) {
+            throw new TutorHeroesException("订单状态异常");
+        }
+
+        return _alipayTradePagePay("top_" + topUpOrderId, topUpOrder.getAmount(), "TutorHero 钱包充值");
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -130,27 +145,29 @@ public class AlipayService {
             return res;
         }
 
-        // 1. 验证该通知数据中的 out_trade_no 是否为商家系统中创建的订单号, 这里即为 TopUpPaymentId
-        Long topUpPaymentId = Long.valueOf(paramsMap.get("out_trade_no").replace("top_", ""));
-        Payment payment = paymentAccess.retrieveById(topUpPaymentId);
-        if (payment == null) {
-            log.error("支付宝支付回调验签失败, topUpPaymentId: {} 不存在", topUpPaymentId);
+        // 1. 验证该通知数据中的 out_trade_no 是否为商家系统中创建的订单号, 这里即为 topUpUuid
+        String outTradeNo = paramsMap.get("out_trade_no");
+        Long topUpOrderId = Long.valueOf(outTradeNo.replace("top_", ""));
+
+        TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
+
+        if (topUpOrder == null) {
+            log.error("充值订单不存在");
+            return res;
+        } else if (topUpOrder.getStatus().equals(TopUpOrderStatusEnum.PAY_SUCCESS.getValue())) {
+            log.error("充值订单已经支付过了");
             return res;
         }
 
         // 2. 验证该通知数据中的 total_amount 是否确实为该订单的实际金额（即商户订单创建时的金额）
         BigDecimal totalAmount = new BigDecimal(paramsMap.get("total_amount"));
-        BigDecimal receiptAmount = new BigDecimal(paramsMap.get("receipt_amount"));
-        if (payment.getTotalAmount().compareTo(totalAmount) != 0) {
-            log.error("支付宝支付成功异步回调验签失败, total amount 回调传进来的: {}, 数据库里的是: {}", totalAmount, payment.getTotalAmount());
-            return res;
-        } else if (payment.getReceiptAmount().compareTo(receiptAmount) != 0) {
-            log.error("支付宝支付成功异步回调验签失败, receipt amount 回调传进来的: {}, 数据库里的是: {}", receiptAmount, payment.getReceiptAmount());
+        if (topUpOrder.getAmount().compareTo(totalAmount) != 0) {
+            log.error("支付宝支付成功异步回调验签失败, total amount 回调传进来的: {}, 数据库里的是: {}", totalAmount, topUpOrder.getAmount());
             return res;
         }
 
         // 6. 处理成功的逻辑
-        return _newTopUpPayment(payment, paramsMap);
+        return _newTopUpPayment(topUpOrderId, paramsMap);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -177,11 +194,8 @@ public class AlipayService {
                 hashMap.put("trade_no", response.getTradeNo());
                 hashMap.put("buyer_user_id", response.getBuyerUserId());
                 if (outTradeNo.startsWith("top_")) {
-                    Long paymentId = Long.valueOf(outTradeNo.replace("top_", ""));
-                    Payment payment = paymentAccess.retrieveById(paymentId);
-                    if (payment.getPaymentId() == 0) {
-                        _newTopUpPayment(payment, hashMap);
-                    }
+                    Long topUpOrderId = Long.valueOf(outTradeNo.replace("top_", ""));
+                    _newTopUpPayment(topUpOrderId, hashMap);
                 } else {
                     Long orderId = Long.valueOf(outTradeNo);
                     OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
@@ -202,11 +216,6 @@ public class AlipayService {
             // TODO 报警 查单失败
         }
         return response;
-    }
-
-    public String topUpWallet(Long popUpPaymentId) {
-        Payment payment = paymentAccess.retrieveById(popUpPaymentId);
-        return _alipayTradePagePay("top_" + payment.getId(), payment.getTotalAmount(), "TutorHero 钱包充值");
     }
 
     private String _alipayTradePagePay(String orderId, BigDecimal priceToPay, String subject) {
@@ -247,23 +256,30 @@ public class AlipayService {
         }
     }
 
-    private String _newTopUpPayment(Payment payment, Map<String, String> paramsMap) {
+    private String _newTopUpPayment(Long topUpOrderId, Map<String, String> paramsMap) {
         String res = "failure";
-        log.info("支付宝充值成功");
 
         // 处理逻辑幂等，即使支付宝重复通知，也不会重复处理
         // 同时加锁, 处理并发的问题
         if (lock.tryLock()) {
             try {
-                if (payment.getPaymentId() != 0) {
+                TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
+                if (topUpOrder == null) {
+                    log.info("充值订单不存在, topUpOrderId: {}", topUpOrderId);
+                    return res;
+                } else if (!TopUpOrderStatusEnum.WAIT_PAY.getValue().equals(topUpOrder.getStatus())) {
+                    log.info("充值订单状态异常, topUpOrderId: {}", topUpOrderId);
                     return res;
                 }
 
                 // 1. 插入 AlipayPayment 表
-                AlipayPayment alipayPayment = _insertAlipayPayment(payment.getId(), paramsMap);
+                AlipayPayment alipayPayment = _insertAlipayPayment(topUpOrderId, paramsMap);
 
-                payment.setPaymentId(alipayPayment.getId());
-                paymentUtil.newTopUpPayment(payment);
+                // 2. 插入 payment 表
+                paymentUtil.newTopUpPayment(topUpOrder, alipayPayment.getId());
+
+                // 3. 删除 redis 记录
+                RedisUtil.removeZSet(TaskEnum.TOP_UP_CHECK.getKey(), String.valueOf(topUpOrder.getId()));
 
             } finally {
                 lock.unlock();
@@ -293,7 +309,7 @@ public class AlipayService {
                 paymentUtil.newOrderPayment(orderBasicInfoVO, PaymentTypeEnum.ALIPAY, alipayPayment.getId(), alipayPayment.getTotalAmount(), alipayPayment.getReceiptAmount(), alipayPayment.getInvoiceAmount());
 
                 // 5.删除定时任务
-                RedisUtil.removeZSet(TaskEnum.ALIPAY_CHECK.getKey(), "-" + orderId);
+                RedisUtil.removeZSet(TaskEnum.ALIPAY_CHECK.getKey(), "*-" + orderId);
 
                 res = "success";
             } finally {
@@ -308,7 +324,7 @@ public class AlipayService {
     @SneakyThrows
     private AlipayPayment _insertAlipayPayment(Long orderId, Map<String, String> paramsMap) {
         AlipayPayment alipayPayment = new AlipayPayment();
-        alipayPayment.setOrderId(orderId);
+        alipayPayment.setOutTradeNo(String.valueOf(orderId));
         alipayPayment.setTradeNo(paramsMap.get("trade_no"));
         if (paramsMap.get("buyer_id") != null) {
             alipayPayment.setBuyerId(paramsMap.get("buyer_id"));

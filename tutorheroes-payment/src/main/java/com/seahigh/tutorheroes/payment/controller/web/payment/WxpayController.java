@@ -27,8 +27,8 @@ public class WxpayController {
     }
 
     @GetMapping("/top-up")
-    public ServerResponseEntity<String> topUp(@RequestParam Long paymentId) {
-        return ServerResponseEntity.success(wxpayService.topUpWallet(paymentId));
+    public ServerResponseEntity<String> topUp(@RequestParam Long topUpOrderId) {
+        return ServerResponseEntity.success(wxpayService.topUpWallet(topUpOrderId));
     }
 
     @PostMapping(value="/notify")

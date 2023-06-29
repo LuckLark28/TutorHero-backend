@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class AlipayPayment extends BaseModel {
-    private Long orderId;
+    private String outTradeNo;
 
     /**
      * 支付宝的交易号，支付宝交易凭证

@@ -31,9 +31,9 @@ public class AlipayController {
     }
 
     @GetMapping(value="/top-up")
-    public ServerResponseEntity<String> topUp(@RequestParam Long paymentId) {
-        log.info("topUp payment: {}", paymentId);
-        return ServerResponseEntity.success(alipayService.topUpWallet(paymentId));
+    public ServerResponseEntity<String> topUp(@RequestParam Long topUpOrderId) {
+        log.info("topUpOrderId: {}", topUpOrderId);
+        return ServerResponseEntity.success(alipayService.topUpWallet(topUpOrderId));
     }
 
     @PostMapping(value="/notify")

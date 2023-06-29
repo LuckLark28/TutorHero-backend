@@ -6,17 +6,18 @@ import com.alibaba.cloud.commons.io.IOUtils;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
-import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
 import com.seahigh.tutorheroes.payment.access.payment.WxPaymentAccess;
+import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
 import com.seahigh.tutorheroes.payment.config.WxPayClientConfig;
+import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
 import com.seahigh.tutorheroes.payment.model.payment.WxPayment;
+import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
 import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
-import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.wechat.pay.java.core.exception.ServiceException;
@@ -65,7 +66,7 @@ public class WxpayService {
     @Resource
     private PaymentUtil paymentUtil;
     @Resource
-    private PaymentAccess paymentAccess;
+    private TopUpOrderAccess topUpOrderAccess;
 
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -80,10 +81,15 @@ public class WxpayService {
         return _getWechatPayUrl(finalPriceToPay, String.valueOf(orderId), serviceBasicInfo.getTitle());
     }
 
-    public String topUpWallet(Long paymentId) {
-        Payment payment = paymentAccess.retrieveById(paymentId);
+    public String topUpWallet(Long topUpOrderId) {
+        TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
+        if (topUpOrder == null) {
+            throw new TutorHeroesException("充值订单不存在");
+        } else if (!topUpOrder.getStatus().equals(TopUpOrderStatusEnum.WAIT_PAY.getValue())) {
+            throw new TutorHeroesException("订单状态异常");
+        }
 
-        return _getWechatPayUrl(payment.getTotalAmount(), "top_" + payment.getId(), "TutorHero 钱包充值");
+        return _getWechatPayUrl(topUpOrder.getAmount(), "top_" + topUpOrderId, "TutorHero 钱包充值");
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -97,9 +103,8 @@ public class WxpayService {
             Transaction transaction = wxpayClient.queryOrderByOutTradeNo(queryRequest);
             if (transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS)) {
                 if (outTradeNo.startsWith("top_")) {
-                    long paymentId = Long.parseLong(outTradeNo.replace("top_", ""));
-                    Payment payment = paymentAccess.retrieveById(paymentId);
-                    _newTopUpPayment(payment, transaction);
+                    long topUpOrderId = Long.parseLong(outTradeNo.replace("top_", ""));
+                    _newTopUpPayment(topUpOrderId, transaction);
                 } else {
                     OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(transaction.getOutTradeNo()));
                     _newPayment(orderBasicInfo, transaction);
@@ -141,8 +146,7 @@ public class WxpayService {
             String outTradeNo = transaction.getOutTradeNo();
             if (outTradeNo.startsWith("top_")) {
                 Long topUpPaymentId = Long.valueOf(outTradeNo.replace("top_", ""));
-                Payment payment = paymentAccess.retrieveById(topUpPaymentId);
-                _newTopUpPayment(payment, transaction);
+                _newTopUpPayment(topUpPaymentId, transaction);
 
             } else {
                 OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(outTradeNo));
@@ -160,17 +164,20 @@ public class WxpayService {
         }
     }
 
-    private void _newTopUpPayment(Payment payment, Transaction transaction) {
-        if (payment.getPaymentId() != null) {
-            return;
-        }
+    private void _newTopUpPayment(Long topUpOrderId, Transaction transaction) {
         if (lock.tryLock()) {
             try {
+                TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
+                if (topUpOrder == null) {
+                    throw new TutorHeroesException("充值订单不存在");
+                } else if (!topUpOrder.getStatus().equals(TopUpOrderStatusEnum.WAIT_PAY.getValue())) {
+                    throw new TutorHeroesException("订单状态异常");
+                }
                 log.info("new top up payment: {}", transaction);
                 // 1. 插入 WxPayment
-                _insertWxPayment(payment.getId(), transaction);
+                WxPayment wxPayment = _insertWxPayment(topUpOrderId, transaction);
                 // 2. 修改 TopUpPayment 状态
-                paymentUtil.newTopUpPayment(payment);
+                paymentUtil.newTopUpPayment(topUpOrder, wxPayment.getId());
             } finally {
                 lock.unlock();
             }
@@ -194,7 +201,7 @@ public class WxpayService {
                 paymentUtil.newOrderPayment(orderBasicInfo, PaymentTypeEnum.WECHAT_PAY, wxPayment.getId(), wxPayment.getTotal(), wxPayment.getPayerTotal(), null);
 
                 // 4.删除定时任务
-                RedisUtil.removeZSet(TaskEnum.WXPAY_CHECK.getKey(), "-" + orderId);
+                RedisUtil.removeZSet(TaskEnum.WXPAY_CHECK.getKey(), "*-" + orderId);
 
             } finally {
                 lock.unlock();

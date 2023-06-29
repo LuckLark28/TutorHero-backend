@@ -7,7 +7,9 @@ package com.seahigh.tutorheroes.payment.task;
  */
 public enum TaskEnum {
     ALIPAY_CHECK("alipay-check"),
-    WXPAY_CHECK("wxpay-check");
+    WXPAY_CHECK("wxpay-check"),
+    TOP_UP_CHECK("top-up-check"),
+    ;
 
     private final String key;
 

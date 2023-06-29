@@ -1,26 +1,21 @@
 package com.seahigh.tutorheroes.payment.service.payment;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.alibaba.nacos.common.utils.UuidUtils;
-import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seahigh.tutorheroes.common.cache.constant.CacheNames;
-import com.seahigh.tutorheroes.common.cache.constant.PaymentCacheNames;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.common.utils.IUUIDUtil;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.DTO.PaymentQueryDTO;
 import com.seahigh.tutorheroes.payment.VO.PaymentVO;
 import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
-import com.seahigh.tutorheroes.payment.service.wallet.WalletAccountService;
-import com.seahigh.tutorheroes.payment.util.PaymentUtil;
-import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
-import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
+import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
+import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
+import com.seahigh.tutorheroes.payment.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
-import com.seahigh.tutorheroes.security.AuthUserContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,13 +34,7 @@ public class PaymentService {
     @Resource
     private PaymentAccess paymentAccess;
     @Resource
-    private OrderFeignClient orderFeignClient;
-    @Resource
-    private PaymentUtil paymentUtil;
-    @Resource
-    private WalletAccountService walletAccountService;
-//    @Resource
-//    private WalletFeignClient walletFeignClient;
+    private TopUpOrderAccess topUpOrderAccess;
 
     @Transactional
     public String addTutorIncome(Payment payment) {
@@ -94,25 +83,34 @@ public class PaymentService {
         return pageVO;
     }
 
-    public String walletTopUp(BigDecimal amount, Long userId) {
-        // 10 分钟支付有效期, 如果有重复调用，则会被覆盖
-//        RedisUtil.set(PaymentCacheNames.TOP_UP.getName() + CacheNames.UNION + userId + CacheNames.UNION_KEY + IUUIDUtil.generateUUID(), amount.toString(), 60 * 10);
+    public Long walletTopUp(BigDecimal amount, Long userId) {
+        TopUpOrder topUpOrder = new TopUpOrder();
+        topUpOrder.setUserId(userId);
+        topUpOrder.setAmount(amount);
+        topUpOrderAccess.create(topUpOrder);
 
-        Payment payment = new Payment();
-        payment.setTotalAmount(amount);
-        payment.setReceiptAmount(amount);
-        payment.setUserId(userId);
-        payment.setPaymentType(PaymentTypeEnum.TOP_UP.getValue());
-        paymentAccess.create(payment);
-
-        return payment.getId().toString();
+        // 10 分钟后失效
+        RedisUtil.addZSet(TaskEnum.TOP_UP_CHECK.getKey(), String.valueOf(topUpOrder.getId()), TimeUtils.now() + 10 * 60);
+        return topUpOrder.getId();
     }
 
-    public String cancelPopUp(Long paymentId) {
-        if(!paymentAccess.deletePayment(paymentId)) {
-            throw new TutorHeroesException("取消失败");
+    public String cancelPopUp(Long topUpOrderId) {
+        TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
+        if (topUpOrder == null) {
+            throw new TutorHeroesException("充值订单不存在");
+        } else if (!topUpOrder.getStatus().equals(TopUpOrderStatusEnum.WAIT_PAY.getValue())) {
+            throw new TutorHeroesException("充值订单已支付，不可取消");
+        }
+        topUpOrder.setStatus(TopUpOrderStatusEnum.PAY_SUCCESS.getValue());
+        if (!topUpOrderAccess.updateTopUpOrderStatus(topUpOrderId, TopUpOrderStatusEnum.PAY_SUCCESS)) {
+            throw new TutorHeroesException("取消充值订单失败");
         }
         return "OK";
+    }
+
+    public Boolean queryTopUpStatus(Long topUpOrderId) {
+        TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
+        return topUpOrder.getStatus().equals(TopUpOrderStatusEnum.PAY_SUCCESS.getValue());
     }
 
     public String confirmWithdrawPaid(Long paymentId) {

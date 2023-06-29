@@ -3,6 +3,9 @@ package com.seahigh.tutorheroes.payment.util;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.payment.VO.wallet.WalletAccountVO;
 import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
+import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
+import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
+import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.service.coupon.CouponService;
 import com.seahigh.tutorheroes.payment.service.wallet.WalletAccountService;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
@@ -38,6 +41,8 @@ public class PaymentUtil {
     private WalletAccountService walletAccountService;
     @Resource
     private CouponService couponService;
+    @Resource
+    private TopUpOrderAccess topUpOrderAccess;
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
@@ -77,11 +82,18 @@ public class PaymentUtil {
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
-    public void newTopUpPayment(Payment payment) {
-        // 2. 修改 Payment 表
-        if (!paymentAccess.updateTopUpPayment(payment)) {
-            throw new TutorHeroesException("更新 TopUpPayment 表失败");
-        }
+    public void newTopUpPayment(TopUpOrder topUpOrder, Long paymentId) {
+        // 2. 插入 Payment 表
+        Payment payment = new Payment();
+        payment.setUserId(topUpOrder.getUserId());
+        payment.setPaymentType(PaymentTypeEnum.TOP_UP.getValue());
+        payment.setPaymentId(paymentId);
+        payment.setTotalAmount(topUpOrder.getAmount());
+        payment.setReceiptAmount(topUpOrder.getAmount());
+        paymentAccess.create(payment);
+
+        // 3. 修改 TopUpOrder
+        topUpOrderAccess.updateTopUpOrderStatus(topUpOrder.getId(), TopUpOrderStatusEnum.PAY_SUCCESS);
 
         // 3. 修改 wallet 余额
         walletAccountService.addTopUp(payment.getTotalAmount(), payment.getUserId());

@@ -1,6 +1,8 @@
 alter table tutorheroes_payment.payment modify column order_id bigint unsigned not null default 0 comment '订单id';
 alter table tutorheroes_payment.payment modify column payment_id bigint unsigned not null default 0 comment '对应支付表的对应支付id';
 alter table tutorheroes_payment.payment modify column receipt_amount decimal(10,2) unsigned not null default 0 comment '实收金额';
+alter table tutorheroes_payment.alipay_payment rename column order_id to out_trade_no;
+alter table tutorheroes_payment.alipay_payment modify column out_trade_no varchar(64) not null comment 'trade_no';
 
 create table tutorheroes_payment.discount_coupon (
     id bigint unsigned not null comment '主键',
@@ -70,6 +72,19 @@ create table tutorheroes_payment.wallet_account (
     balance decimal(10, 2) unsigned not null default 0 comment '余额',
     deposit decimal(8, 2) unsigned not null default 0 comment '押金',
     cooling_off decimal(10, 2) unsigned not null default 0 comment '冷静期金额',
+
+    primary key (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table tutorheroes_payment.top_up_order (
+    id bigint unsigned not null comment '主键',
+    time_created bigint unsigned not null comment '创建时间',
+    time_updated bigint unsigned not null default 0  comment '更新时间',
+    time_deleted bigint unsigned not null default 0 comment '删除时间',
+
+    user_id bigint unsigned not null default 0 comment '用户 id',
+    amount decimal(10, 2) unsigned not null default 0 comment '充值金额',
+    status tinyint unsigned not null default 0 comment '订单状态',
 
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
