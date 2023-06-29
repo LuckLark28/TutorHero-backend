@@ -5,7 +5,6 @@ import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.payment.access.coupon.DiscountCouponAccess;
 import com.seahigh.tutorheroes.payment.access.coupon.ExemptCouponAccess;
 import com.seahigh.tutorheroes.payment.access.coupon.TutorBonusCouponAccess;
-import com.seahigh.tutorheroes.payment.constant.coupon.CouponTypeEnum;
 import com.seahigh.tutorheroes.payment.model.coupon.CouponUserMap;
 import com.seahigh.tutorheroes.remote.payment.VO.CouponUserVO;
 import com.seahigh.tutorheroes.remote.payment.model.Coupon;

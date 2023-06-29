@@ -88,3 +88,5 @@ create table tutorheroes_payment.top_up_order (
 
     primary key (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+INSERT INTO tutorheroes_payment.discount_coupon (id, time_created, time_updated, time_deleted, name, description, rate, maximum_amount) VALUES (1673652814233530370, 1687864900, 1687875633, 0, '9 折优惠券', '在支付订单时，可以对于订单金额（不包括服务费）的部分打九折优惠。优惠方式不可叠加。', 90, 1000);

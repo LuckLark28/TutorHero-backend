@@ -53,6 +53,11 @@
             <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-remote-business</artifactId>
             <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.seahigh.tutorheroes</groupId>
+            <artifactId>tutorheroes-remote-payment</artifactId>
+            <version>0.8.0</version>
         </dependency><!--注册中心客户端-->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

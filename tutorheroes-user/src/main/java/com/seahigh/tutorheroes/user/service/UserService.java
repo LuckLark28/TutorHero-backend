@@ -10,6 +10,7 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.remote.payment.feign.CouponFeignClient;
 import com.seahigh.tutorheroes.remote.user.DTO.UserQueryDTO;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
@@ -47,6 +48,8 @@ public class UserService {
     private UserBeanUtil userBeanUtil;
     @Resource
     private UserInvitationLogAccess userInvitationLogAccess;
+    @Resource
+    private CouponFeignClient couponFeignClient;
 
     public User getUserByUserId(Long userId) {
         return userAccess.retrieveUserById(userId);
@@ -235,10 +238,8 @@ public class UserService {
         userInvitationLog.setInviterId(inviterId);
         userInvitationLogAccess.create(userInvitationLog);
 
-        User user = new User();
-        user.setId(AuthUserContext.get().getId());
-        user.setSourceFrom("好友邀请");
-        userAccess.updateUserById(user);
+        couponFeignClient.giveInviteCouponToUser(inviterId);
+        couponFeignClient.giveInviteCouponToUser(inviteeId);
 
         return ServerResponseEntity.success("OK");
     }

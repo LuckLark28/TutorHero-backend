@@ -12,7 +12,6 @@ import com.seahigh.tutorheroes.payment.access.coupon.CouponUserMapAccess;
 import com.seahigh.tutorheroes.payment.access.coupon.DiscountCouponAccess;
 import com.seahigh.tutorheroes.payment.access.coupon.ExemptCouponAccess;
 import com.seahigh.tutorheroes.payment.access.coupon.TutorBonusCouponAccess;
-import com.seahigh.tutorheroes.payment.constant.coupon.CouponTypeEnum;
 import com.seahigh.tutorheroes.payment.constant.coupon.ExemptCouponType;
 import com.seahigh.tutorheroes.payment.constant.coupon.UserCouponStatusEnum;
 import com.seahigh.tutorheroes.payment.model.coupon.CouponUserMap;
