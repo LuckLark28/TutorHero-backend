@@ -72,7 +72,9 @@ public class ActivityService {
         List<ActivityVO> activityVOS = new ArrayList<>();
         for (Activity activity : activities) {
             ActivityVO activityVO = BeanUtil.copyProperties(activity, ActivityVO.class);
-            activityVO.setAttachments(List.of(activity.getAttachments().split(",")));
+            if (!activity.getAttachments().isEmpty()) {
+                activityVO.setAttachments(List.of(activity.getAttachments().split(",")));
+            }
             activityVOS.add(activityVO);
         }
         return ServerResponseEntity.success(activityVOS);

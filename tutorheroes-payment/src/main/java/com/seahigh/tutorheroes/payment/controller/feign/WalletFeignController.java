@@ -16,8 +16,8 @@ public class WalletFeignController implements WalletFeignClient {
     private WalletAccountService walletAccountService;
 
     @Override
-    public String addTutorIncomeToWallet(Long orderId, BigDecimal amount, Long userId) {
-        return walletAccountService.addTutorIncomeToWallet(orderId, amount, userId);
+    public String addTutorIncomeToWalletCoolingOff(Long orderId, BigDecimal amount, Long userId) {
+        return walletAccountService.addTutorIncomeToWalletCoolingOff(orderId, amount, userId);
     }
 
     @Override

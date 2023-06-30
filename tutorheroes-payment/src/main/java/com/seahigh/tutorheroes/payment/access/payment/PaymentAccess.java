@@ -53,7 +53,7 @@ public class PaymentAccess {
         return paymentMapper.selectList(queryWrapper);
     }
 
-    public boolean updateTopUpPayment(Payment payment) {
+    public boolean updatePayment(Payment payment) {
         return paymentMapper.updateById(payment) > 0;
     }
 

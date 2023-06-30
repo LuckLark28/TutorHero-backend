@@ -42,6 +42,8 @@ public class Payment extends BaseModel {
 
     /**
      * 实收金额
+     * 在订单结束，给 tutor 结款时，会有冷静期，冷静期结束以后，才会设置这个值
+     * 在提款时，目前的提款是手动的，需要后台人员去人工转账，当转账以后会设置这个值
      */
     private BigDecimal receiptAmount;
 

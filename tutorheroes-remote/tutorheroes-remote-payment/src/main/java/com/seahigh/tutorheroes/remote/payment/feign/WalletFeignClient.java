@@ -17,7 +17,7 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 @FeignClient(value = "tutorheroes-payment",contextId = "wallet")
 public interface WalletFeignClient {
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/add-tutor-income")
-    String addTutorIncomeToWallet(@RequestParam("orderId") Long orderId, @RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);
+    String addTutorIncomeToWalletCoolingOff(@RequestParam("orderId") Long orderId, @RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);
 
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/add-order-refund")
     String addOrderRefund(@RequestParam("orderId") Long orderId, @RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);

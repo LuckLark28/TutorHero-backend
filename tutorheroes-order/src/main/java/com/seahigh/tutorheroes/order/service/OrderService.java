@@ -196,8 +196,8 @@ public class OrderService {
             // 定时任务，14 天后自动评价
             RedisUtil.addZSet(TaskEnum.AUTO_RATE.getKey(), orderId.toString(), TimeUtils.now() + 86400 * 14);
 
-            // 把款打到 tutor 的余额
-            walletFeignClient.addTutorIncomeToWallet(orderId, _calculateTutorIncome(order.getPrice()), order.getTutorId());
+            // 把款打到 tutor 的冷静期余额
+            walletFeignClient.addTutorIncomeToWalletCoolingOff(orderId, _calculateTutorIncome(order.getPrice()), order.getTutorId());
 
             return ServerResponseEntity.success("成功关闭订单！");
         } else {

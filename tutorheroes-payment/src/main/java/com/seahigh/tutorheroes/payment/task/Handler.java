@@ -8,6 +8,7 @@ import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
 import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.service.payment.AlipayService;
 import com.seahigh.tutorheroes.payment.service.payment.WxpayService;
+import com.seahigh.tutorheroes.payment.service.wallet.WalletAccountService;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
@@ -35,6 +36,8 @@ public class Handler {
     private OrderFeignClient orderFeignClient;
     @Resource
     private TopUpOrderAccess topUpOrderAccess;
+    @Resource
+    private WalletAccountService walletAccountService;
 
     // 写一个 crontab 表达式 每 30 秒执行一次
     @Scheduled(cron = "0/5 * * * * ?")
@@ -48,6 +51,12 @@ public class Handler {
     @Scheduled(cron = "0  */10 * * * ?")
     public void Task2Handler() {
         topUpOrderCheck();
+    }
+
+    // 写一个 crontab，每 12 小时执行一次
+    @Scheduled(cron = "0  0 0/12 * * ?")
+    public void Task3Handler() {
+        afterCoolingOff();
     }
 
     private void aliPayCheck() {
@@ -128,5 +137,14 @@ public class Handler {
         }
     }
 
-
+    private void afterCoolingOff() {
+        Set<Object> zSet = RedisUtil.popZSet(TaskEnum.AFTER_COOLING.getKey(), 0L, TimeUtils.now());
+        log.info("afterCoolingOff zSet: {}", zSet);
+        if (!zSet.isEmpty()) {
+            for (Object object : zSet) {
+                Long paymentId = Long.parseLong((String) object);
+                walletAccountService.addBalanceAfterCooling(paymentId);
+            }
+        }
+    }
 }

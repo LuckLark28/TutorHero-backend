@@ -121,7 +121,7 @@ public class PaymentService {
             throw new TutorHeroesException("账单类型不正确");
         }
         payment.setReceiptAmount(payment.getTotalAmount());
-        paymentAccess.updateTopUpPayment(payment);
+        paymentAccess.updatePayment(payment);
         return "OK";
     }
 

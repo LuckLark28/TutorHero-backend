@@ -12,10 +12,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class OrderBasicInfoVO extends BaseVO {
-    /**
-     * 需求投标的 id
-     */
-    private Long bidId;
 
     /**
      * 定制化报价的 id

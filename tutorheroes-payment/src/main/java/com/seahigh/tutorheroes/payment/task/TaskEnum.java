@@ -9,6 +9,7 @@ public enum TaskEnum {
     ALIPAY_CHECK("alipay-check"),
     WXPAY_CHECK("wxpay-check"),
     TOP_UP_CHECK("top-up-check"),
+    AFTER_COOLING("after-cooling"),
     ;
 
     private final String key;
