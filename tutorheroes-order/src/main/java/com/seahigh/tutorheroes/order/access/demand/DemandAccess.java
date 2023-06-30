@@ -8,6 +8,7 @@ import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandQueryDTO;
 import com.seahigh.tutorheroes.order.access.mapper.demand.DemandMapper;
+import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
 import com.seahigh.tutorheroes.order.model.demand.Demand;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -63,5 +64,12 @@ public class DemandAccess {
         queryWrapper.eq("user_id", userId);
         queryWrapper.eq(status != -1, "status", status);
         return demandMapper.selectPage(page, queryWrapper);
+    }
+
+    public Boolean updateDemandStatus(Long demandId, DemandStatusEnum demandStatus) {
+        Demand demand = new Demand();
+        demand.setId(demandId);
+        demand.setStatus(demandStatus.getValue());
+        return demandMapper.updateById(demand) > 0;
     }
 }

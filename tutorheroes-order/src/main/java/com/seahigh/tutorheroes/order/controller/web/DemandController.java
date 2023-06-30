@@ -35,7 +35,7 @@ public class DemandController {
 
     @GetMapping
     public ServerResponseEntity<DemandVO> getDemand(@RequestParam Long demandId) {
-        return demandService.getDemand(demandId);
+        return ServerResponseEntity.success(demandService.getDemand(demandId));
     }
 
     /**

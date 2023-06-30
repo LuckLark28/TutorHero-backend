@@ -79,6 +79,17 @@ public class OrderAccess {
         return orderMapper.updateById(order) == 1;
     }
 
+    public boolean updateOrderStatus(List<Long> orderIds, Integer status) {
+        Order order = new Order();
+        order.setStatus(status);
+        if (OrderStatusEnum.WAIT_RATE.getValue().equals(status)) {
+            order.setTimeClosed(TimeUtils.now());
+        }
+        QueryWrapper<Order> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("id", orderIds);
+        return orderMapper.update(order, queryWrapper) > 0;
+    }
+
     public void updateOrderVoidStatus(List<Long> orderIds) {
         Order order = new Order();
         order.setStatus(OrderStatusEnum.TIMEOUT.getValue());
@@ -91,6 +102,12 @@ public class OrderAccess {
         QueryWrapper<Order> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.eq("offer_id", offerId);
         return orderMapper.selectOne(queryWrapper);
+    }
+
+    public List<Order> retrieveOrderByOfferId(List<Long> offerIds) {
+        QueryWrapper<Order> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.in("offer_id", offerIds);
+        return orderMapper.selectList(queryWrapper);
     }
 
     public Page<Order> retrieveOrdersInPageByCustomerId(Long userId, PageDTO pageDTO, OrderQueryDTO orderQueryDTO) {

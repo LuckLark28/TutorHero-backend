@@ -2,22 +2,35 @@ package com.seahigh.tutorheroes.order.service.demand;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandDTO;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandQueryDTO;
 import com.seahigh.tutorheroes.order.VO.demand.DemandVO;
+import com.seahigh.tutorheroes.order.access.OrderAccess;
+import com.seahigh.tutorheroes.order.access.customOffer.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
+import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
+import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
+import com.seahigh.tutorheroes.order.model.Order;
+import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.demand.Demand;
+import com.seahigh.tutorheroes.order.service.CustomOfferService;
+import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.order.util.DemandBeanUtil;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -26,6 +39,10 @@ public class DemandService {
     private DemandAccess demandAccess;
     @Resource
     private DemandBeanUtil demandBeanUtil;
+    @Resource
+    private CustomOfferAccess customOfferAccess;
+    @Resource
+    private OrderAccess orderAccess;
 
     public ServerResponseEntity<String> createDemand(DemandDTO demandDTO) {
         // TODO redis 存储每日发布需求次数，最多两次
@@ -35,16 +52,17 @@ public class DemandService {
         demand.setUserId(AuthUserContext.get().getId());
         demandAccess.insertDemand(demand);
 
-        // TODO 需求的失效时间为 3 天
+        // 需求的失效时间为 7 天
+        RedisUtil.addZSet(TaskEnum.DEMAND_TIMEOUT.getKey(), demand.getId().toString(), TimeUtils.now() + 86400 * 7);
         return ServerResponseEntity.success(demand.getId().toString());
     }
 
-    public ServerResponseEntity<DemandVO> getDemand(Long demandId) {
+    public DemandVO getDemand(Long demandId) {
         Demand demand = demandAccess.retrieveDemandById(demandId);
         if (demand == null) {
-            return ServerResponseEntity.showFailMsg("需求不存在");
+            throw new TutorHeroesException("需求不存在");
         }
-        return ServerResponseEntity.success(demandBeanUtil._mapModelToDemandVO(demand));
+        return demandBeanUtil._mapModelToDemandVO(demand);
     }
 
     public ServerResponseEntity<PageVO<DemandVO>> getDemandsInPage(PageDTO pageDTO, DemandQueryDTO demandQueryDTO, Integer status) {
@@ -73,4 +91,18 @@ public class DemandService {
         return ServerResponseEntity.success(pageVO);
     }
 
+    @Transactional
+    public void demandTimeout(Long demandId) {
+        demandAccess.updateDemandStatus(demandId, DemandStatusEnum.TIME_OUT);
+        // 需求所有的报价失效
+        List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferByDemandId(demandId);
+        List<Long> offerIds = customOffers.stream().map(CustomOffer::getId).collect(Collectors.toList());
+        customOfferAccess.updateCustomOfferStatus(offerIds, CustomOfferStatusEnum.TIMEOUT.getValue());
+        // 所有报价产生的订单失效
+        List<Order> orders = orderAccess.retrieveOrderByOfferId(offerIds);
+        if (!orders.isEmpty()) {
+            List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
+            orderAccess.updateOrderStatus(orderIds, CustomOfferStatusEnum.TIMEOUT.getValue());
+        }
+    }
 }

@@ -1,14 +1,17 @@
 package com.seahigh.tutorheroes.order.task;
 
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.OrderRateDTO;
 import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
+import com.seahigh.tutorheroes.order.VO.demand.DemandVO;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.CustomOfferService;
 import com.seahigh.tutorheroes.order.service.OrderRateService;
 import com.seahigh.tutorheroes.order.service.OrderService;
+import com.seahigh.tutorheroes.order.service.demand.DemandService;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -34,6 +37,8 @@ public class CrontabTask {
     private OrderRateService orderRateService;
     @Resource
     private OrderService orderService;
+    @Resource
+    private DemandService demandService;
 
     @Scheduled(cron = "0 0/10 * * * ?")
     public void task() {
@@ -78,6 +83,21 @@ public class CrontabTask {
                     orderRateDTO.setServiceGoodsId(order.getServiceGoodsId());
                     orderRateDTO.setImages(Collections.emptyList());
                     orderRateService.createOrderRate(orderRateDTO, true);
+                }
+            }
+        }
+    }
+
+    private void demandTimeout() {
+        // 获取截止目前的所有超时的需求
+        Set<Object> zSet = RedisUtil.popZSet(TaskEnum.DEMAND_TIMEOUT.getKey(), 0L, TimeUtils.now());
+        log.info("demandTimeout zSet: {}", zSet);
+        if (!zSet.isEmpty()) {
+            for (Object object : zSet) {
+                Long demandId = Long.valueOf((String) object);
+                DemandVO demand = demandService.getDemand(demandId);
+                if (Objects.equals(demand.getStatus(), OrderStatusEnum.PENDING_PAYMENT.getName())) {
+                    demandService.demandTimeout(demandId);
                 }
             }
         }

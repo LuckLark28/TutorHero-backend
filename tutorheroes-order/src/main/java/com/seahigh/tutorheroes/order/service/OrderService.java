@@ -65,7 +65,7 @@ public class OrderService {
     public ServerResponseEntity<OrderVO> createOrderByOfferId(CreateOrderDTO createOrderDTO) {
         Order order = orderAccess.retrieveValidOrder(createOrderDTO.getOfferId(), OrderSourceEnum.OFFER);
         if (order != null) {
-            // 让原来的订单失效，原因：用户可能使用了不同的优惠券，导致价格变化，进而会导致微信或支付宝支付错误，所以需要重新生成订单
+            // 让原来的订单删掉，原因：用户可能使用了不同的优惠券，导致价格变化，进而会导致微信或支付宝支付错误，所以需要重新生成订单
             orderAccess.deleteOrder(order.getId());
         }
 
@@ -137,12 +137,18 @@ public class OrderService {
             if (customOffer.getDemandId() != null) {
                 // 修改这个需求的所有其他报价为已拒绝
                 List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferByDemandId(customOffer.getDemandId());
-                if (customOffers.size() > 0) {
-                    List<Long> offerIdsToBeDeclined = customOffers.stream().map(CustomOffer::getId).filter(id -> !Objects.equals(id, order.getOfferId())).collect(Collectors.toList());
-                    if (!offerIdsToBeDeclined.isEmpty()) {
-                        customOfferAccess.updateCustomOfferStatus(offerIdsToBeDeclined, CustomOfferStatusEnum.DECLINED.getValue());
+                List<Long> offerIdsToBeDeclined = customOffers.stream().map(CustomOffer::getId).filter(id -> !Objects.equals(id, order.getOfferId())).collect(Collectors.toList());
+                if (!offerIdsToBeDeclined.isEmpty()) {
+                    // 修改这个需求的所有其他报价为已拒绝
+                    customOfferAccess.updateCustomOfferStatus(offerIdsToBeDeclined, CustomOfferStatusEnum.DECLINED.getValue());
+                    // 修改这些报价的订单(如果有)为超时失败
+                    List<Order> orders = orderAccess.retrieveOrderByOfferId(offerIdsToBeDeclined);
+                    if (!orders.isEmpty()) {
+                        List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
+                        orderAccess.updateOrderStatus(orderIds, OrderStatusEnum.TIMEOUT.getValue());
                     }
                 }
+
                 // 修改 demand 的情况
                 Demand demand = new Demand();
                 demand.setId(customOffer.getDemandId());

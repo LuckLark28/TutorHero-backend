@@ -6,6 +6,8 @@ package com.seahigh.tutorheroes.order.task;
  * @description
  */
 public enum TaskEnum {
+    DEMAND_TIMEOUT("demand:timeout"),
+
     OFFER_TIMEOUT("offer:timeout"),
 
     AUTO_RATE("rate:auto"),
