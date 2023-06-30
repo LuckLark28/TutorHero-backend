@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.business.controller;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Snowflake;
 import cn.hutool.core.lang.generator.SnowflakeGenerator;
+import com.alibaba.nacos.common.utils.UuidUtils;
 import com.qiniu.common.QiniuException;
 import com.qiniu.storage.BucketManager;
 import com.qiniu.storage.Configuration;
@@ -11,6 +12,7 @@ import com.qiniu.util.Auth;
 import com.qiniu.util.StringMap;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.business.config.OSSConfig;
+import com.seahigh.tutorheroes.common.utils.IUUIDUtil;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -39,9 +41,12 @@ public class OssController {
         final String bucket = ossConfig.getBucket();
 
         log.info(fileName);
-        String[] split = fileName.replace(" ", "_").split("\\.");
-        fileName = split[0] + "_" + UUID.randomUUID().toString().replace("-", "") + "." + split[1];
-        fileName = String.format("%s/%s/%s/%s", DateUtil.date().year(), DateUtil.date().month(), DateUtil.date().dayOfMonth(), fileName);
+        // 文件名不能有空格，不能有逗号
+        fileName = fileName.replace(" ", "_").replace(",", "-");
+        String[] split = fileName.split("\\.");
+        String fileExtension = split[split.length-1];
+        String toSaveFileName = fileName.replace("." + fileExtension, "");
+        fileName = String.format("%s/%s/%s/%s", DateUtil.date().year(), DateUtil.date().month(), DateUtil.date().dayOfMonth(), toSaveFileName + "_" + IUUIDUtil.generateUUID() + "." + fileExtension);
 
         StringMap putPolicy = new StringMap();
         putPolicy.put("returnBody", String.format("{\"hash\":\"$(etag)\",\"bucket\":\"$(bucket)\",\"fsize\":$(fsize),\"fname\":\"$(fname)\",\"mimeType\":\"$(mimeType)\",\"key\": \"%s\"}", fileName));
