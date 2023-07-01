@@ -25,3 +25,17 @@ alter table tutorheroes_order.`order` add column discount_amount decimal(8,2) un
 
 alter table tutorheroes_order.custom_offer add column demand_id bigint unsigned not null default 0 comment '需求id';
 alter table tutorheroes_order.custom_offer add column tutor_Id bigint unsigned not null comment 'tutor id';
+
+DROP TABLE IF EXISTS tutorheroes_order.`undo_log`;
+CREATE TABLE tutorheroes_order.`undo_log` (
+                            `id` bigint NOT NULL AUTO_INCREMENT,
+                            `branch_id` bigint NOT NULL,
+                            `xid` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+                            `context` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+                            `rollback_info` longblob NOT NULL,
+                            `log_status` int NOT NULL,
+                            `log_created` datetime NOT NULL,
+                            `log_modified` datetime NOT NULL,
+                            PRIMARY KEY (`id`) USING BTREE,
+                            UNIQUE KEY `ux_undo_log` (`xid`,`branch_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=397 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

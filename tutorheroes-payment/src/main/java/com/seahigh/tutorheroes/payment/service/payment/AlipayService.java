@@ -38,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -388,7 +389,11 @@ public class AlipayService {
         alipayPayment.setReceiptAmount(new BigDecimal(paramsMap.get("receipt_amount")));
         alipayPayment.setInvoiceAmount(new BigDecimal(paramsMap.get("invoice_amount")));
         alipayPayment.setBuyerPayAmount(new BigDecimal(paramsMap.get("buyer_pay_amount")));
-        alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment"), "", null));
+        try {
+            alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment"), "EEE MMM dd HH:mm:ss zzz yyyy", java.util.Locale.US));
+        } catch (ParseException e) {
+            alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment"), "", null));
+        }
         alipayPayment.setFundBillList(paramsMap.get("fund_bill_list"));
         alipayAccess.createNewPayment(alipayPayment);
         return alipayPayment;

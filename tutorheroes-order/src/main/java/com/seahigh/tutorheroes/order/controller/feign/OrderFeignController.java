@@ -6,6 +6,8 @@ import com.seahigh.tutorheroes.order.service.OrderService;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
+import io.seata.core.context.RootContext;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -16,6 +18,7 @@ import javax.annotation.Resource;
  * @description
  */
 @RestController
+@Slf4j
 public class OrderFeignController implements OrderFeignClient {
     @Resource
     private OrderService orderService;

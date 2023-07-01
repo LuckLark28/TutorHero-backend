@@ -90,3 +90,18 @@ create table tutorheroes_payment.top_up_order (
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
 INSERT INTO tutorheroes_payment.discount_coupon (id, time_created, time_updated, time_deleted, name, description, rate, maximum_amount) VALUES (1673652814233530370, 1687864900, 1687875633, 0, '9 折优惠券', '在支付订单时，可以对于订单金额（不包括服务费）的部分打九折优惠。优惠方式不可叠加。', 90, 1000);
+
+DROP TABLE IF EXISTS tutorheroes_payment.`undo_log`;
+
+CREATE TABLE tutorheroes_payment.`undo_log` (
+                            `id` bigint NOT NULL AUTO_INCREMENT,
+                            `branch_id` bigint NOT NULL,
+                            `xid` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+                            `context` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+                            `rollback_info` longblob NOT NULL,
+                            `log_status` int NOT NULL,
+                            `log_created` datetime NOT NULL,
+                            `log_modified` datetime NOT NULL,
+                            PRIMARY KEY (`id`) USING BTREE,
+                            UNIQUE KEY `ux_undo_log` (`xid`,`branch_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=397 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
