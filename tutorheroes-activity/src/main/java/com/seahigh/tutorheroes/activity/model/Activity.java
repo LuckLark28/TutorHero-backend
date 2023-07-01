@@ -32,8 +32,7 @@ public class Activity extends BaseModel {
     private String attachments;
 
     /**
-     * TODO 重新再看
-     * 日志类型, 1: 订单创建, 2: 订单支付, 3: 交付记录, 4: 视频会议, 5: 订单退款, 6: revision
+     * @see com.seahigh.tutorheroes.activity.constant.ActivityTypeEnum
      */
     private Integer type;
 

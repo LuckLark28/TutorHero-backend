@@ -34,4 +34,14 @@ public class ActivityController {
     public ServerResponseEntity<String> deleteDelivery(@RequestParam Long deliveryId) {
         return deliveryService.deleteDelivery(deliveryId);
     }
+
+    @PutMapping("/extend-confirm")
+    public ServerResponseEntity<String> extendConfirm(@RequestParam Long deliveryId) {
+        return ServerResponseEntity.success(deliveryService.extendConfirm(deliveryId));
+    }
+
+    @GetMapping("/auto-confirm-time")
+    public ServerResponseEntity<Long> getAutoConfirmTime(@RequestParam Long deliveryId) {
+        return ServerResponseEntity.success(deliveryService.getAutoConfirmTime(deliveryId));
+    }
 }

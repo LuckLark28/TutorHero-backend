@@ -36,6 +36,23 @@ public class ActivityAccess {
         return deliveryMapper.selectList(queryWrapper);
     }
 
+    public List<Activity> retrieveDeliveryList(Long orderId) {
+        QueryWrapper<Activity> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("order_id", orderId);
+        queryWrapper.eq("type", ActivityTypeEnum.DELIVERY.getValue());
+        queryWrapper.orderByDesc("time_created");
+        return deliveryMapper.selectList(queryWrapper);
+    }
+
+    public Activity retrieveLastDelivery(Long orderId) {
+        QueryWrapper<Activity> queryWrapper = queryWrapperFactory.getQueryWrapper();
+        queryWrapper.eq("order_id", orderId);
+        queryWrapper.eq("type", ActivityTypeEnum.DELIVERY.getValue());
+        queryWrapper.orderByDesc("time_created");
+        queryWrapper.last("limit 1");
+        return deliveryMapper.selectOne(queryWrapper);
+    }
+
     public Boolean updateDeliveryConfirmed(Long id) {
         Activity activity = new Activity();
         activity.setId(id);

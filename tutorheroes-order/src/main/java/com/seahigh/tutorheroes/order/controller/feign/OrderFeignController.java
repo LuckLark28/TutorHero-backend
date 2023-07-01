@@ -38,4 +38,9 @@ public class OrderFeignController implements OrderFeignClient {
     public Boolean orderDelivered(Long orderId) {
         return orderService.updateOrderDelivered(orderId);
     }
+
+    @Override
+    public Boolean orderConfirmDelivered(Long orderId) {
+        return orderService.confirmDeliveredOrder(orderId).isSuccess();
+    }
 }

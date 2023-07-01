@@ -274,6 +274,11 @@ public class RedisUtil {
         return zSet.rangeByScore(key, min, max);
     }
 
+    public static Double getScoreByKeyAndValue(String key, Object value) {
+        ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
+        return zSet.score(key, value);
+    }
+
     public static Set<Object> popZSet(String key, Long min, Long max) {
         ZSetOperations<String, Object> zSet = REDIS_TEMPLATE.opsForZSet();
         Set<Object> result = zSet.rangeByScore(key, min, max);
