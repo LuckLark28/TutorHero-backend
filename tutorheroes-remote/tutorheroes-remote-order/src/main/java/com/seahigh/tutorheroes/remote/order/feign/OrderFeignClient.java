@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.remote.order.feign;
 
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.model.Demand;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;

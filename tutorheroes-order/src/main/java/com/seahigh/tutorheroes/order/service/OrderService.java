@@ -16,12 +16,12 @@ import com.seahigh.tutorheroes.order.access.OrderAccess;
 import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.constant.OrderSourceEnum;
-import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.Order;
-import com.seahigh.tutorheroes.order.model.demand.Demand;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
+import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.seahigh.tutorheroes.remote.payment.DTO.coupon.UseCouponDTO;
 import com.seahigh.tutorheroes.remote.payment.feign.CouponFeignClient;
 import com.seahigh.tutorheroes.remote.payment.feign.WalletFeignClient;
@@ -108,15 +108,13 @@ public class OrderService {
     }
 
     public Page<Order> getOrderPageByUserId(PageDTO pageDTO, OrderQueryDTO orderQueryDTO, Boolean isTutor) {
+        Page<Order> orderPage = orderAccess.retrieveOrdersInPage(AuthUserContext.get().getId(), pageDTO, orderQueryDTO, isTutor);
         if (isTutor) {
-            Page<Order> orderPage = orderAccess.retrieveOrdersInPageByTutorId(AuthUserContext.get().getId(), pageDTO, orderQueryDTO);
             for (Order record : orderPage.getRecords()) {
                 record.setServiceFee(null);
             }
-            return orderPage;
-        } else {
-            return orderAccess.retrieveOrdersInPageByCustomerId(AuthUserContext.get().getId(), pageDTO, orderQueryDTO);
         }
+        return orderPage;
     }
 
     @Transactional(rollbackFor = Exception.class)

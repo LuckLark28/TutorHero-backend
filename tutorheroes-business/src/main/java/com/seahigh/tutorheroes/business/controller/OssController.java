@@ -1,9 +1,6 @@
 package com.seahigh.tutorheroes.business.controller;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.lang.Snowflake;
-import cn.hutool.core.lang.generator.SnowflakeGenerator;
-import com.alibaba.nacos.common.utils.UuidUtils;
 import com.qiniu.common.QiniuException;
 import com.qiniu.storage.BucketManager;
 import com.qiniu.storage.Configuration;
@@ -13,7 +10,6 @@ import com.qiniu.util.StringMap;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.business.config.OSSConfig;
 import com.seahigh.tutorheroes.common.utils.IUUIDUtil;
-import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +17,6 @@ import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * @author wangyonggang

@@ -1,7 +1,10 @@
 package com.seahigh.tutorheroes.order.service.demand;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.seahigh.tutorheroes.common.cache.constant.CacheNames;
+import com.seahigh.tutorheroes.common.cache.constant.order.DemandCacheNames;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
@@ -15,13 +18,12 @@ import com.seahigh.tutorheroes.order.access.OrderAccess;
 import com.seahigh.tutorheroes.order.access.customOffer.CustomOfferAccess;
 import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
-import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
-import com.seahigh.tutorheroes.order.model.demand.Demand;
-import com.seahigh.tutorheroes.order.service.CustomOfferService;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.order.util.DemandBeanUtil;
+import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
+import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
@@ -45,16 +47,53 @@ public class DemandService {
     private OrderAccess orderAccess;
 
     public ServerResponseEntity<String> createDemand(DemandDTO demandDTO) {
-        // TODO redis 存储每日发布需求次数，最多两次
+        // 每天最多发布两次需求，否则需要额外收费
+        String cacheKey = DemandCacheNames.DEMAND_LIMIT + CacheNames.UNION + AuthUserContext.get().getId();
+        Integer demandLimit = RedisUtil.get(cacheKey);
+        if (demandLimit == null) {
+            demandLimit = 2;
+        }
+
         Demand demand = BeanUtil.copyProperties(demandDTO, Demand.class, "businessType");
         demand.setFileUrl(String.join(",", demandDTO.getFileUrl()));
         demand.setBusinessType(BusinessTypeConstant.getValueByName(demandDTO.getBusinessType()));
         demand.setUserId(AuthUserContext.get().getId());
+        if (demandLimit <= 0) {
+            demand.setStatus(DemandStatusEnum.WAIT_PAY.getValue());
+        }
         demandAccess.insertDemand(demand);
 
         // 需求的失效时间为 7 天
-        RedisUtil.addZSet(TaskEnum.DEMAND_TIMEOUT.getKey(), demand.getId().toString(), TimeUtils.now() + 86400 * 7);
-        return ServerResponseEntity.success(demand.getId().toString());
+        if (demand.getStatus().equals(DemandStatusEnum.WAIT_BIDDING.getValue())) {
+            RedisUtil.addZSet(TaskEnum.DEMAND_TIMEOUT.getKey(), demand.getId().toString(), TimeUtils.now() + 86400 * 7);
+            // 减少一次发布的机会
+            RedisUtil.set(cacheKey, demandLimit - 1, DateUtil.endOfDay(new Date()).getTime());
+            return ServerResponseEntity.success(demand.getId().toString());
+        } else {
+            return ServerResponseEntity.showFailMsg(demand.getId().toString());
+        }
+    }
+
+    public Boolean publishDemand(Long demandId) {
+        String cacheKey = DemandCacheNames.DEMAND_LIMIT + CacheNames.UNION + AuthUserContext.get().getId();
+        Integer demandLimit = RedisUtil.get(cacheKey);
+        if (demandLimit == null) {
+            demandLimit = 2;
+        }
+        if (demandLimit <= 0) {
+            return false;
+        }
+        Demand demand = demandAccess.retrieveDemandById(demandId);
+        if (demand == null) {
+            throw new TutorHeroesException("需求不存在");
+        } else if (!demand.getStatus().equals(DemandStatusEnum.WAIT_PAY.getValue())) {
+            throw new TutorHeroesException("需求状态异常！");
+        }
+
+        demandAccess.updateDemandStatus(demandId, DemandStatusEnum.WAIT_BIDDING);
+        // 需求的失效时间为 7 天
+        RedisUtil.addZSet(TaskEnum.DEMAND_TIMEOUT.getKey(), String.valueOf(demandId), TimeUtils.now() + 86400 * 7);
+        return true;
     }
 
     public DemandVO getDemand(Long demandId) {
@@ -104,5 +143,20 @@ public class DemandService {
             List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
             orderAccess.updateOrderStatus(orderIds, CustomOfferStatusEnum.TIMEOUT.getValue());
         }
+    }
+
+    public static void main(String[] args) {
+        System.out.println();
+    }
+
+    public Demand getDemandModel(Long demandId) {
+        return demandAccess.retrieveDemandById(demandId);
+    }
+
+    public void updateDemandPaid(Long demandId) {
+        Demand demand = new Demand();
+        demand.setId(demandId);
+        demand.setStatus(DemandStatusEnum.WAIT_BIDDING.getValue());
+        demandAccess.updateDemandById(demand);
     }
 }

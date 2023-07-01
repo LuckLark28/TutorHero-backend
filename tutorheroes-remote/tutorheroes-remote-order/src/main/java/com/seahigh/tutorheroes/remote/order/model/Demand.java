@@ -1,7 +1,6 @@
-package com.seahigh.tutorheroes.order.model.demand;
+package com.seahigh.tutorheroes.remote.order.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
-import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

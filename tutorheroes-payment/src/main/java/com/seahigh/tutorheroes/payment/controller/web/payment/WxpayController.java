@@ -31,7 +31,12 @@ public class WxpayController {
         return ServerResponseEntity.success(wxpayService.topUpWallet(topUpOrderId));
     }
 
-    @PostMapping(value="/notify")
+    @GetMapping(value="/add-demand")
+    public ServerResponseEntity<String> moreDemand(@RequestParam Long demandId) {
+        return ServerResponseEntity.success(wxpayService.moreDemandPayment(demandId));
+    }
+
+    @PostMapping(value="/ua/notify")
     public String tradeNotify(HttpServletRequest request) {
         return wxpayService.tradeNotify(request);
     }

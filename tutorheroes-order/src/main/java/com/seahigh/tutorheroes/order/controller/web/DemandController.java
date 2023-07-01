@@ -6,8 +6,8 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandDTO;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandQueryDTO;
 import com.seahigh.tutorheroes.order.VO.demand.DemandVO;
-import com.seahigh.tutorheroes.order.constant.demand.DemandStatusEnum;
 import com.seahigh.tutorheroes.order.service.demand.DemandService;
+import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
@@ -69,6 +69,11 @@ public class DemandController {
     @GetMapping("/user-page")
     public ServerResponseEntity<PageVO<DemandVO>> getSelfPublishedDemand(@Valid PageDTO pageDTO, Integer status) {
         return demandService.getSelfPublishedDemandInPage(pageDTO, AuthUserContext.get().getId(), status);
+    }
+
+    @PutMapping("/publish")
+    public ServerResponseEntity<Boolean> publishDemand(@RequestParam Long demandId) {
+        return ServerResponseEntity.success(demandService.publishDemand(demandId));
     }
 
 //    @GetMapping("/public-demand")

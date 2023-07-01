@@ -110,19 +110,13 @@ public class OrderAccess {
         return orderMapper.selectList(queryWrapper);
     }
 
-    public Page<Order> retrieveOrdersInPageByCustomerId(Long userId, PageDTO pageDTO, OrderQueryDTO orderQueryDTO) {
+    public Page<Order> retrieveOrdersInPage(Long userId, PageDTO pageDTO, OrderQueryDTO orderQueryDTO, Boolean isTutor) {
         Page<Order> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
         QueryWrapper<Order> queryWrapper = pageUtil.retrievePage(pageDTO, orderQueryDTO);
         queryWrapper.orderByAsc("time_to_deliver");
-        queryWrapper.eq("customer_id", userId);
-        return orderMapper.selectPage(page, queryWrapper);
-    }
-
-    public Page<Order> retrieveOrdersInPageByTutorId(Long userId, PageDTO pageDTO, OrderQueryDTO orderQueryDTO) {
-        Page<Order> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
-        QueryWrapper<Order> queryWrapper = pageUtil.retrievePage(pageDTO, orderQueryDTO);
-        queryWrapper.orderByAsc("time_to_deliver");
-        queryWrapper.eq("tutor_id", userId);
+        queryWrapper.eq(isTutor, "tutor_id", userId);
+        queryWrapper.eq(!isTutor, "customer_id", userId);
+        queryWrapper.orderByDesc("time_created");
         return orderMapper.selectPage(page, queryWrapper);
     }
 

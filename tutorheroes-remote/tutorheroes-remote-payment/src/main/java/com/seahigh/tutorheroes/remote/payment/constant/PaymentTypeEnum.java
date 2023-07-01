@@ -13,7 +13,8 @@ public enum PaymentTypeEnum {
     REFUND_TO_WALLET(5, "订单退款"),
     BILL_TO_WALLET(6, "订单收款"),
     WITHDRAW(7, "钱包提现"),
-    TOP_UP(8, "钱包充值")
+    TOP_UP(8, "钱包充值"),
+    NEW_DEMAND(9, "发布需求")
     ;
 
     private final Integer value;
@@ -57,6 +58,7 @@ public enum PaymentTypeEnum {
             case 3:
             case 4:
             case 7:
+            case 9:
                 return false;
             default:
                 return true;

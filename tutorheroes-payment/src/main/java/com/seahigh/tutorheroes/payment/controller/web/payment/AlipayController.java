@@ -2,7 +2,9 @@ package com.seahigh.tutorheroes.payment.controller.web.payment;
 
 import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.payment.constant.wallet.MagicValue;
 import com.seahigh.tutorheroes.payment.service.payment.AlipayService;
+import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,11 +38,19 @@ public class AlipayController {
         return ServerResponseEntity.success(alipayService.topUpWallet(topUpOrderId));
     }
 
-    @PostMapping(value="/notify")
+    @GetMapping(value="/add-demand")
+    public ServerResponseEntity<String> moreDemand(@RequestParam Long demandId) {
+        return ServerResponseEntity.success(alipayService.moreDemandPayment(demandId));
+    }
+
+    @PostMapping(value="/ua/notify")
     public String tradeNotify(@RequestParam Map<String, String> paramsMap) {
         log.info("notifyData: {}", paramsMap);
-        if (paramsMap.get("out_trade_no").startsWith("top_")) {
+        String outTradeNo = paramsMap.get("out_trade_no");
+        if (outTradeNo.startsWith(MagicValue.TOP_UP_ORDER_PREFIX)) {
             return alipayService.topUpNotify(paramsMap);
+        } else if (outTradeNo.startsWith(MagicValue.ADD_DEMAND_ORDER_PREFIX)) {
+            return alipayService.addDemandOrderNotify(paramsMap);
         } else {
             return alipayService.tradeNotify(paramsMap);
         }

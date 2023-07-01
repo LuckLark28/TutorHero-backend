@@ -8,24 +8,25 @@ import com.alipay.api.request.AlipayTradePagePayRequest;
 import com.alipay.api.request.AlipayTradeQueryRequest;
 import com.alipay.api.response.AlipayTradePagePayResponse;
 import com.alipay.api.response.AlipayTradeQueryResponse;
-import com.seahigh.tutorheroes.common.cache.constant.CacheNames;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.access.payment.AlipayAccess;
-import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
 import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
 import com.seahigh.tutorheroes.payment.config.AlipayClientConfig;
+import com.seahigh.tutorheroes.payment.constant.wallet.MagicValue;
 import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
 import com.seahigh.tutorheroes.payment.model.payment.AlipayPayment;
 import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
 import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.order.feign.DemandFeignClient;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
-import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -59,6 +60,8 @@ public class AlipayService {
     private PaymentUtil paymentUtil;
     @Resource
     private TopUpOrderAccess topUpOrderAccess;
+    @Resource
+    private DemandFeignClient demandFeignClient;
 
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -92,17 +95,21 @@ public class AlipayService {
             throw new TutorHeroesException("订单状态异常");
         }
 
-        return _alipayTradePagePay("top_" + topUpOrderId, topUpOrder.getAmount(), "TutorHero 钱包充值");
+        return _alipayTradePagePay(MagicValue.TOP_UP_ORDER_PREFIX + topUpOrderId, topUpOrder.getAmount(), "TutorHero 钱包充值");
+    }
+
+    public String moreDemandPayment(Long demandId) {
+//        AddDemandOrder addDemandOrder = new AddDemandOrder();
+//        addDemandOrder.setUserId(userId);
+//        addDemandOrderAccess.create(addDemandOrder);
+
+        return _alipayTradePagePay(MagicValue.ADD_DEMAND_ORDER_PREFIX + demandId, MagicValue.MORE_DEMAND_PRICE, "需求发布次数 x 1");
     }
 
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
     public String tradeNotify(Map<String, String> paramsMap) {
         String res = "failure";
-        // 验签
-        // 3. 验证该通知数据中的 seller_id（或者seller_email) 是否为out_trade_no这笔单据的对应的操作方
-        // 4. 验证该通知数据中的 app_id 是否为该商户本身
-        // 5. 判断 Trade success
         try {
             _checkAlipaySignature(paramsMap);
         } catch (TutorHeroesException e) {
@@ -134,10 +141,6 @@ public class AlipayService {
     @GlobalTransactional
     public String topUpNotify(Map<String, String> paramsMap) {
         String res = "failure";
-        // 验签
-        // 3. 验证该通知数据中的 seller_id（或者seller_email) 是否为out_trade_no这笔单据的对应的操作方
-        // 4. 验证该通知数据中的 app_id 是否为该商户本身
-        // 5. 判断 Trade success
         try {
             _checkAlipaySignature(paramsMap);
         } catch (TutorHeroesException e) {
@@ -145,17 +148,14 @@ public class AlipayService {
             return res;
         }
 
-        // 1. 验证该通知数据中的 out_trade_no 是否为商家系统中创建的订单号, 这里即为 topUpUuid
+        // 1. 验证该通知数据中的 out_trade_no 是否为商家系统中创建的订单号, 这里即为 TopUpOrderId
         String outTradeNo = paramsMap.get("out_trade_no");
-        Long topUpOrderId = Long.valueOf(outTradeNo.replace("top_", ""));
+        Long topUpOrderId = Long.valueOf(outTradeNo.replace(MagicValue.TOP_UP_ORDER_PREFIX, ""));
 
         TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
 
         if (topUpOrder == null) {
             log.error("充值订单不存在");
-            return res;
-        } else if (topUpOrder.getStatus().equals(TopUpOrderStatusEnum.PAY_SUCCESS.getValue())) {
-            log.error("充值订单已经支付过了");
             return res;
         }
 
@@ -168,6 +168,36 @@ public class AlipayService {
 
         // 6. 处理成功的逻辑
         return _newTopUpPayment(topUpOrderId, paramsMap);
+    }
+
+    public String addDemandOrderNotify(Map<String, String> paramsMap) {
+        String res = "failure";
+        try {
+            _checkAlipaySignature(paramsMap);
+        } catch (TutorHeroesException e) {
+            log.error("支付宝支付成功异步回调验签失败");
+            return res;
+        }
+
+        // 1. 验证该通知数据中的 out_trade_no 是否为商家系统中创建的订单号, 这里即为 addDemandOrderId
+        String outTradeNo = paramsMap.get("out_trade_no");
+        Long demandId = Long.valueOf(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
+
+        Demand demand = demandFeignClient.getDemand(demandId);
+
+        if (demand == null) {
+            throw new TutorHeroesException("支付订单不存在！");
+        }
+
+        // 2. 验证该通知数据中的 total_amount 是否确实为该订单的实际金额（即商户订单创建时的金额）
+        BigDecimal totalAmount = new BigDecimal(paramsMap.get("total_amount"));
+        if (MagicValue.MORE_DEMAND_PRICE.compareTo(totalAmount) != 0) {
+            log.error("支付宝支付成功异步回调验签失败, total amount 回调传进来的: {}, 数据库里的是: {}", totalAmount, MagicValue.MORE_DEMAND_PRICE);
+            return res;
+        }
+
+        // 6. 处理成功的逻辑
+        return _newDemandPayment(demand, paramsMap);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -193,9 +223,15 @@ public class AlipayService {
                 hashMap.put("gmt_payment", response.getSendPayDate().toString());
                 hashMap.put("trade_no", response.getTradeNo());
                 hashMap.put("buyer_user_id", response.getBuyerUserId());
-                if (outTradeNo.startsWith("top_")) {
-                    Long topUpOrderId = Long.valueOf(outTradeNo.replace("top_", ""));
+                if (outTradeNo.startsWith(MagicValue.TOP_UP_ORDER_PREFIX)) {
+                    Long topUpOrderId = Long.valueOf(outTradeNo.replace(MagicValue.TOP_UP_ORDER_PREFIX, ""));
                     _newTopUpPayment(topUpOrderId, hashMap);
+                } else if (outTradeNo.startsWith(MagicValue.ADD_DEMAND_ORDER_PREFIX)) {
+                    Long demandId = Long.valueOf(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
+                    Demand demand = demandFeignClient.getDemand(demandId);
+                    if (demand != null && demand.getStatus().equals(DemandStatusEnum.WAIT_PAY.getValue())) {
+                        _newDemandPayment(demand, hashMap);
+                    }
                 } else {
                     Long orderId = Long.valueOf(outTradeNo);
                     OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
@@ -318,7 +354,22 @@ public class AlipayService {
             }
         }
         return res;
+    }
 
+    private String _newDemandPayment(Demand demand, Map<String, String> paramsMap) {
+        String res = "failure";
+        if (lock.tryLock()) {
+            try {
+                // 1. 插入 AlipayPayment 表
+                AlipayPayment alipayPayment = _insertAlipayPayment(demand.getId(), paramsMap);
+                // 2, 插入 payment 账单 表
+                paymentUtil.newDemandPayment(demand, alipayPayment.getId());
+                res = "success";
+            } finally {
+                lock.unlock();
+            }
+        }
+        return res;
     }
 
     @SneakyThrows
@@ -337,13 +388,14 @@ public class AlipayService {
         alipayPayment.setReceiptAmount(new BigDecimal(paramsMap.get("receipt_amount")));
         alipayPayment.setInvoiceAmount(new BigDecimal(paramsMap.get("invoice_amount")));
         alipayPayment.setBuyerPayAmount(new BigDecimal(paramsMap.get("buyer_pay_amount")));
-        alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment"), "EEE MMM dd HH:mm:ss zzz yyyy", java.util.Locale.US));
+        alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment"), "", null));
         alipayPayment.setFundBillList(paramsMap.get("fund_bill_list"));
         alipayAccess.createNewPayment(alipayPayment);
         return alipayPayment;
     }
 
     private void _checkAlipaySignature(Map<String, String> paramsMap) throws TutorHeroesException {
+        // 验签
         boolean signVerified; //调用SDK验证签名
         try {
             signVerified = AlipaySignature.rsaCertCheckV1(paramsMap, alipayClientConfig.getALIPAY_PUBLIC_KEY(), alipayClientConfig.getCHARSET(), alipayClientConfig.getSIGNTYPE());
@@ -357,18 +409,21 @@ public class AlipayService {
             throw new TutorHeroesException("支付宝支付成功异步回调验签失败");
         }
 
+        // 3. 验证该通知数据中的 seller_id（或者seller_email) 是否为out_trade_no这笔单据的对应的操作方
         String sellerId = paramsMap.get("seller_id");
         String sellerIdExpected = alipayClientConfig.getSELLER_ID();
         if (!Objects.equals(sellerId, sellerIdExpected)) {
             log.error("支付宝支付成功异步回调验签失败, sellerId 传进来的: {}, 应该是: {}", sellerId, sellerIdExpected);
             throw new TutorHeroesException("支付宝支付成功异步回调验签失败");
         }
+        // 4. 验证该通知数据中的 app_id 是否为该商户本身
         String appId = paramsMap.get("app_id");
         String appIdExpected = alipayClientConfig.getAPPID();
         if (!Objects.equals(appId, appIdExpected)) {
             log.error("支付宝支付成功异步回调验签失败, appId 传进来的: {}, 应该是: {}", appId, appIdExpected);
             throw new TutorHeroesException("支付宝支付成功异步回调验签失败");
         }
+        // 5. 判断 Trade success
         String tradeStatus = paramsMap.get("trade_status");
         if (!"TRADE_SUCCESS".equals(tradeStatus)) {
             log.error("支付未成功");

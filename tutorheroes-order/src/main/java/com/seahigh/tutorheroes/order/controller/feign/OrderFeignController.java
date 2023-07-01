@@ -5,6 +5,7 @@ import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.OrderService;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.order.model.Demand;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;

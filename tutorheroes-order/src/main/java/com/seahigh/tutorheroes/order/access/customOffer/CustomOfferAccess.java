@@ -40,6 +40,7 @@ public class CustomOfferAccess {
         QueryWrapper<CustomOffer> queryWrapper = queryWrapperFactory.getQueryWrapper();
         queryWrapper.eq("tutor_id", tutorId);
         queryWrapper.eq("status", status);
+        queryWrapper.orderByDesc("time_created");
         return customOfferMapper.selectPage(customOfferPage, queryWrapper);
     }
 

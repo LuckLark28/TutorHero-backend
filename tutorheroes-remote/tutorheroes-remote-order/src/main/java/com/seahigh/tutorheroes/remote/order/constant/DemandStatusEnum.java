@@ -1,9 +1,10 @@
-package com.seahigh.tutorheroes.order.constant.demand;
+package com.seahigh.tutorheroes.remote.order.constant;
 
 public enum DemandStatusEnum {
     WAIT_BIDDING("TutorHero 竞价中", 0),
     BID_ACCEPTED("已成交", 1),
-    TIME_OUT("已超时失效",2)
+    TIME_OUT("已超时失效",2),
+    WAIT_PAY("等待支付", 3),
     ;
 
     public final String name;

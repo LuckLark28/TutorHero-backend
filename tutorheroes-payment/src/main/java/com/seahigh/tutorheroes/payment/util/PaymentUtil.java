@@ -4,6 +4,7 @@ import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.payment.VO.wallet.WalletAccountVO;
 import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
 import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
+import com.seahigh.tutorheroes.payment.constant.wallet.MagicValue;
 import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
 import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.service.coupon.CouponService;
@@ -11,7 +12,9 @@ import com.seahigh.tutorheroes.payment.service.wallet.WalletAccountService;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
 import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.feign.DemandFeignClient;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -43,6 +46,8 @@ public class PaymentUtil {
     private CouponService couponService;
     @Resource
     private TopUpOrderAccess topUpOrderAccess;
+    @Resource
+    private DemandFeignClient demandFeignClient;
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
@@ -97,6 +102,22 @@ public class PaymentUtil {
 
         // 3. 修改 wallet 余额
         walletAccountService.addTopUp(payment.getTotalAmount(), payment.getUserId());
+    }
+
+    @GlobalTransactional
+    @Transactional(rollbackFor = Exception.class)
+    public void newDemandPayment(Demand demand, Long paymentId) {
+        // 2. 插入 Payment 表
+        Payment payment = new Payment();
+        payment.setUserId(demand.getUserId());
+        payment.setPaymentType(PaymentTypeEnum.NEW_DEMAND.getValue());
+        payment.setPaymentId(paymentId);
+        payment.setTotalAmount(MagicValue.MORE_DEMAND_PRICE);
+        payment.setReceiptAmount(MagicValue.MORE_DEMAND_PRICE);
+        paymentAccess.create(payment);
+
+        // 3. 修改 demand 状态
+        demandFeignClient.updateDemandPaid(demand.getId());
     }
 
     public BigDecimal getFinalPriceToPay(OrderBasicInfoVO orderBasicInfo, Boolean balanceFirst) {

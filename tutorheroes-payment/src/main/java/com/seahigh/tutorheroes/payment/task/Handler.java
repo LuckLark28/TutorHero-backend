@@ -4,14 +4,18 @@ import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
+import com.seahigh.tutorheroes.payment.constant.wallet.MagicValue;
 import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
 import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.service.payment.AlipayService;
 import com.seahigh.tutorheroes.payment.service.payment.WxpayService;
 import com.seahigh.tutorheroes.payment.service.wallet.WalletAccountService;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.order.feign.DemandFeignClient;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.wechat.pay.java.service.payments.model.Transaction;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -38,6 +42,8 @@ public class Handler {
     private TopUpOrderAccess topUpOrderAccess;
     @Resource
     private WalletAccountService walletAccountService;
+    @Resource
+    private DemandFeignClient demandFeignClient;
 
     // 写一个 crontab 表达式 每 30 秒执行一次
     @Scheduled(cron = "0/5 * * * * ?")
@@ -67,13 +73,23 @@ public class Handler {
                 String[] split = ((String) object).split("-");
                 int retry = Integer.parseInt(split[0]);
                 String outTradeNo = split[1];
-                if (outTradeNo.startsWith("top_")) {
-                    Long topUpOrderId = Long.valueOf(outTradeNo.replace("top_", ""));
+                if (outTradeNo.startsWith(MagicValue.TOP_UP_ORDER_PREFIX)) {
+                    Long topUpOrderId = Long.valueOf(outTradeNo.replace(MagicValue.TOP_UP_ORDER_PREFIX, ""));
                     TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
                     if (TopUpOrderStatusEnum.WAIT_PAY.getValue().equals(topUpOrder.getStatus())) {
                         AlipayTradeQueryResponse alipayTradeQueryResponse = alipayService.queryOrder(outTradeNo);
                         if (!"TRADE_SUCCESS".equals(alipayTradeQueryResponse.getTradeStatus()) && retry > 1) {
                             // 如果查询不到，继续放入队列
+                            RedisUtil.addZSet(TaskEnum.ALIPAY_CHECK.getKey(), (retry - 1) + "-" + outTradeNo, TimeUtils.now() + 10);
+                        }
+                    }
+                } else if (outTradeNo.startsWith(MagicValue.ADD_DEMAND_ORDER_PREFIX)) {
+                    Long demandId = Long.valueOf(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
+                    Demand demand = demandFeignClient.getDemand(demandId);
+                    if (DemandStatusEnum.WAIT_PAY.getValue().equals(demand.getStatus())) {
+                        AlipayTradeQueryResponse alipayTradeQueryResponse = alipayService.queryOrder(outTradeNo);
+                        if (!"TRADE_SUCCESS".equals(alipayTradeQueryResponse.getTradeStatus()) && retry > 1) {
+                            // 如果查询到未支付成功，继续放入队列
                             RedisUtil.addZSet(TaskEnum.ALIPAY_CHECK.getKey(), (retry - 1) + "-" + outTradeNo, TimeUtils.now() + 10);
                         }
                     }
@@ -101,10 +117,16 @@ public class Handler {
                 int retry = Integer.parseInt(split[0]);
                 String outTradeNo = split[1];
                 Transaction transaction = null;
-                if (outTradeNo.startsWith("top_")) {
-                    Long topUpOrderId = Long.parseLong(outTradeNo.replace("top_", ""));
+                if (outTradeNo.startsWith(MagicValue.TOP_UP_ORDER_PREFIX)) {
+                    Long topUpOrderId = Long.parseLong(outTradeNo.replace(MagicValue.TOP_UP_ORDER_PREFIX, ""));
                     TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
                     if (TopUpOrderStatusEnum.WAIT_PAY.getValue().equals(topUpOrder.getStatus())) {
+                        transaction = wxpayService.queryOrder(outTradeNo);
+                    }
+                } else if (outTradeNo.startsWith(MagicValue.ADD_DEMAND_ORDER_PREFIX)) {
+                    Long demandId = Long.parseLong(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
+                    Demand demand = demandFeignClient.getDemand(demandId);
+                    if (DemandStatusEnum.WAIT_PAY.getValue().equals(demand.getStatus())) {
                         transaction = wxpayService.queryOrder(outTradeNo);
                     }
                 } else {
