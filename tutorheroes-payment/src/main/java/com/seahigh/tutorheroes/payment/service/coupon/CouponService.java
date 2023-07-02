@@ -187,6 +187,9 @@ public class CouponService {
     //. 只考虑客户订单成交付款时，计算优惠抵扣的金额
     public BigDecimal getOrderCouponDiscount(BigDecimal price, BigDecimal serviceFee, Long couponUserMapId) {
         CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponUserMap(couponUserMapId);
+        if (couponUserMap.getTimeExpired() < TimeUtils.now()) {
+            throw new TutorHeroesException("该券已过期");
+        }
         switch (CouponTypeEnum.getByValue(couponUserMap.getCouponType())) {
             case DISCOUNT:
                 DiscountCoupon discountCoupon = discountCouponAccess.retrieveDiscountCoupon(couponUserMap.getCouponId());
