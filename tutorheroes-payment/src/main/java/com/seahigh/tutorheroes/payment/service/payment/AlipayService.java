@@ -23,10 +23,10 @@ import com.seahigh.tutorheroes.payment.util.PaymentUtil;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum;
 import com.seahigh.tutorheroes.remote.order.feign.DemandFeignClient;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
-import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -100,10 +100,6 @@ public class AlipayService {
     }
 
     public String moreDemandPayment(Long demandId) {
-//        AddDemandOrder addDemandOrder = new AddDemandOrder();
-//        addDemandOrder.setUserId(userId);
-//        addDemandOrderAccess.create(addDemandOrder);
-
         return _alipayTradePagePay(MagicValue.ADD_DEMAND_ORDER_PREFIX + demandId, MagicValue.MORE_DEMAND_PRICE, "需求发布次数 x 1");
     }
 
@@ -313,7 +309,7 @@ public class AlipayService {
                 AlipayPayment alipayPayment = _insertAlipayPayment(topUpOrderId, paramsMap);
 
                 // 2. 插入 payment 表
-                paymentUtil.newTopUpPayment(topUpOrder, alipayPayment.getId());
+                paymentUtil.newTopUpPayment(topUpOrder, alipayPayment.getId(), PaymentMethodEnum.ALIPAY);
 
                 // 3. 删除 redis 记录
                 RedisUtil.removeZSet(TaskEnum.TOP_UP_CHECK.getKey(), String.valueOf(topUpOrder.getId()));
@@ -343,7 +339,7 @@ public class AlipayService {
                 AlipayPayment alipayPayment = _insertAlipayPayment(orderId, paramsMap);
 
                 // 2, 插入 payment 账单 表
-                paymentUtil.newOrderPayment(orderBasicInfoVO, PaymentTypeEnum.ALIPAY, alipayPayment.getId(), alipayPayment.getTotalAmount(), alipayPayment.getReceiptAmount(), alipayPayment.getInvoiceAmount());
+                paymentUtil.newOrderPayment(orderBasicInfoVO, PaymentMethodEnum.ALIPAY, alipayPayment.getId(), alipayPayment.getTotalAmount(), alipayPayment.getReceiptAmount(), alipayPayment.getInvoiceAmount());
 
                 // 5.删除定时任务
                 RedisUtil.removeZSet(TaskEnum.ALIPAY_CHECK.getKey(), "*-" + orderId);
@@ -364,7 +360,7 @@ public class AlipayService {
                 // 1. 插入 AlipayPayment 表
                 AlipayPayment alipayPayment = _insertAlipayPayment(demand.getId(), paramsMap);
                 // 2, 插入 payment 账单 表
-                paymentUtil.newDemandPayment(demand, alipayPayment.getId());
+                paymentUtil.newDemandPayment(demand, alipayPayment.getId(), PaymentMethodEnum.ALIPAY);
                 res = "success";
             } finally {
                 lock.unlock();

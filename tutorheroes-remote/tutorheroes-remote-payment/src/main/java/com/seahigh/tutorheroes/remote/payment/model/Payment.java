@@ -24,6 +24,11 @@ public class Payment extends BaseModel {
     private Long orderId;
 
     /**
+     * @see com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum
+     */
+    private Integer paymentMethod;
+
+    /**
      * 支付方式的类别
      * @see com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum
      */

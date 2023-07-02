@@ -26,10 +26,16 @@ public class PaymentVO extends BaseVO {
     private Long orderId;
 
     /**
-     * 支付方式的类别
+     * 支付用途的类别
      * @see com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum
      */
     private String paymentType;
+
+    /**
+     * 支付方式的类别
+     * @see com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum
+     */
+    private String paymentMethod;
 
     /**
      * 根据支付类别的不同, 去不同的表查对应支付详情

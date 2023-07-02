@@ -105,3 +105,5 @@ CREATE TABLE tutorheroes_payment.`undo_log` (
                             PRIMARY KEY (`id`) USING BTREE,
                             UNIQUE KEY `ux_undo_log` (`xid`,`branch_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=397 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+alter table tutorheroes_payment.payment add column payment_method tinyint unsigned not null default 0 comment '支付方式';

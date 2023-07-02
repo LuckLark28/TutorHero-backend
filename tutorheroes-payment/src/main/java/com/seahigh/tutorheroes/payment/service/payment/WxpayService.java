@@ -21,6 +21,7 @@ import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.DemandFeignClient;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
+import com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
@@ -199,7 +200,7 @@ public class WxpayService {
                 // 1. 插入 WxPayment
                 WxPayment wxPayment = _insertWxPayment(topUpOrderId, transaction);
                 // 2. 修改 TopUpPayment 状态
-                paymentUtil.newTopUpPayment(topUpOrder, wxPayment.getId());
+                paymentUtil.newTopUpPayment(topUpOrder, wxPayment.getId(), PaymentMethodEnum.WECHAT_PAY);
             } finally {
                 lock.unlock();
             }
@@ -219,7 +220,7 @@ public class WxpayService {
                 // 1. 插入 WxPayment
                 WxPayment wxPayment = _insertWxPayment(demandId, transaction);
                 // 2. 修改 TopUpPayment 状态
-                paymentUtil.newDemandPayment(demand, wxPayment.getId());
+                paymentUtil.newDemandPayment(demand, wxPayment.getId(), PaymentMethodEnum.WECHAT_PAY);
             } finally {
                 lock.unlock();
             }
@@ -240,7 +241,7 @@ public class WxpayService {
                 // 1. 插入 WxPayment
                 WxPayment wxPayment = _insertWxPayment(orderId, transaction);
 
-                paymentUtil.newOrderPayment(orderBasicInfo, PaymentTypeEnum.WECHAT_PAY, wxPayment.getId(), wxPayment.getTotal(), wxPayment.getPayerTotal(), null);
+                paymentUtil.newOrderPayment(orderBasicInfo, PaymentMethodEnum.WECHAT_PAY, wxPayment.getId(), wxPayment.getTotal(), wxPayment.getPayerTotal(), null);
 
                 // 4.删除定时任务
                 RedisUtil.removeZSet(TaskEnum.WXPAY_CHECK.getKey(), "*-" + orderId);

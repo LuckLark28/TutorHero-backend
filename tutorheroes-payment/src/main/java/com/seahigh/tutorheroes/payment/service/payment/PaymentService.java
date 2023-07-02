@@ -14,6 +14,7 @@ import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
 import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
 import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
+import com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import org.springframework.stereotype.Service;
@@ -51,7 +52,8 @@ public class PaymentService {
     }
 
     public String spendOnOrder(Payment payment) {
-        payment.setPaymentType(PaymentTypeEnum.WALLET_PAY.getValue());
+        payment.setPaymentType(PaymentTypeEnum.NEW_ORDER.getValue());
+        payment.setPaymentMethod(PaymentMethodEnum.WALLET_PAY.getValue());
         paymentAccess.create(payment);
         return "OK";
     }
@@ -129,6 +131,7 @@ public class PaymentService {
         Payment payment = paymentAccess.retrieveById(paymentId);
         PaymentVO paymentVO = BeanUtil.copyProperties(payment, PaymentVO.class);
         paymentVO.setPaymentType(PaymentTypeEnum.getByValue(payment.getPaymentType()).getName());
+        paymentVO.setPaymentMethod(PaymentMethodEnum.getByValue(payment.getPaymentMethod()).getName());
         return paymentVO;
     }
 

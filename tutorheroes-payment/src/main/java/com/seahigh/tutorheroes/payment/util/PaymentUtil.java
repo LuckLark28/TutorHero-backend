@@ -12,6 +12,7 @@ import com.seahigh.tutorheroes.payment.service.wallet.WalletAccountService;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
 import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum;
 import com.seahigh.tutorheroes.remote.order.feign.DemandFeignClient;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
@@ -51,7 +52,7 @@ public class PaymentUtil {
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
-    public void newOrderPayment(OrderBasicInfoVO orderBasicInfo, PaymentTypeEnum paymentTypeEnum, Long correspondingPaymentId, BigDecimal totalAmount, BigDecimal receiptAmount, BigDecimal invoiceAmount) {
+    public void newOrderPayment(OrderBasicInfoVO orderBasicInfo, PaymentMethodEnum paymentMethodEnum, Long correspondingPaymentId, BigDecimal totalAmount, BigDecimal receiptAmount, BigDecimal invoiceAmount) {
 
         // 订单上应付金额 如果大于 支付宝/微信的收入金额，则说明有余额参与支付
         BigDecimal orderShouldPay = new BigDecimal(orderBasicInfo.getPrice()).add(new BigDecimal(orderBasicInfo.getServiceFee())).subtract(new BigDecimal(orderBasicInfo.getDiscountAmount()));
@@ -64,7 +65,8 @@ public class PaymentUtil {
         Payment payment = new Payment();
         payment.setUserId(orderBasicInfo.getCustomerId());
         payment.setOrderId(orderId);
-        payment.setPaymentType(paymentTypeEnum.getValue());
+        payment.setPaymentMethod(paymentMethodEnum.getValue());
+        payment.setPaymentType(PaymentTypeEnum.NEW_ORDER.getValue());
         payment.setPaymentId(correspondingPaymentId);
         payment.setTotalAmount(totalAmount);
         payment.setReceiptAmount(receiptAmount);
@@ -87,11 +89,12 @@ public class PaymentUtil {
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
-    public void newTopUpPayment(TopUpOrder topUpOrder, Long paymentId) {
+    public void newTopUpPayment(TopUpOrder topUpOrder, Long paymentId, PaymentMethodEnum paymentMethodEnum) {
         // 2. 插入 Payment 表
         Payment payment = new Payment();
         payment.setUserId(topUpOrder.getUserId());
         payment.setPaymentType(PaymentTypeEnum.TOP_UP.getValue());
+        payment.setPaymentMethod(paymentMethodEnum.getValue());
         payment.setPaymentId(paymentId);
         payment.setTotalAmount(topUpOrder.getAmount());
         payment.setReceiptAmount(topUpOrder.getAmount());
@@ -106,11 +109,12 @@ public class PaymentUtil {
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
-    public void newDemandPayment(Demand demand, Long paymentId) {
+    public void newDemandPayment(Demand demand, Long paymentId, PaymentMethodEnum paymentMethodEnum) {
         // 2. 插入 Payment 表
         Payment payment = new Payment();
         payment.setUserId(demand.getUserId());
         payment.setPaymentType(PaymentTypeEnum.NEW_DEMAND.getValue());
+        payment.setPaymentMethod(paymentMethodEnum.getValue());
         payment.setPaymentId(paymentId);
         payment.setTotalAmount(MagicValue.MORE_DEMAND_PRICE);
         payment.setReceiptAmount(MagicValue.MORE_DEMAND_PRICE);
