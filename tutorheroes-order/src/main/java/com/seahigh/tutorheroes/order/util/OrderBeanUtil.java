@@ -31,8 +31,22 @@ public class OrderBeanUtil {
     @Resource
     private UserFeignClient userFeignClient;
 
+    public OrderVO mapModelToOrderVO(Order order, ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO, CustomOfferVO customOfferVO, UserPublicVO tutorInfo, UserPublicVO customerInfo) {
+        if (order == null) {
+            return null;
+        }
+        OrderVO orderVO = BeanUtil.copyProperties(order, OrderVO.class);
+        orderVO.setStatus(OrderStatusEnum.getByValue(order.getStatus()).getName());
+        orderVO.setServiceGoods(serviceGoodsBasicInfoVO);
+        orderVO.setCustomOffer(customOfferVO);
+        orderVO.setTutorInfo(tutorInfo);
+        orderVO.setCustomerInfo(customerInfo);
+        return orderVO;
+    }
+
     public OrderVO _mapModelToOrderVO(Order order) {
         OrderVO orderVO = BeanUtil.copyProperties(order, OrderVO.class);
+        orderVO.setStatus(OrderStatusEnum.getByValue(order.getStatus()).getName());
         Long serviceGoodsId = null;
         Long customerId = null;
         // 拿到 customOffer 信息

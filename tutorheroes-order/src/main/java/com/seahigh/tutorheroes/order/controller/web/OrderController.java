@@ -36,7 +36,8 @@ public class OrderController {
 
     @GetMapping("/by-offer")
     public ServerResponseEntity<OrderVO> getOrderByOffer(@RequestParam Long offerId) {
-        return ServerResponseEntity.success(orderService.getOrderByOfferId(offerId));
+        Order order = orderService.getOrderByOfferId(offerId);
+        return ServerResponseEntity.success(orderBeanUtil.mapModelToOrderVO(order, null, null, null, null));
     }
 
     @GetMapping

@@ -214,9 +214,8 @@ public class OrderService {
         return orderAccess.retrieveOrdersInPage(pageDTO, orderQueryDTO);
     }
 
-    public OrderVO getOrderByOfferId(Long offerId) {
-        Order order = orderAccess.retrieveOrderByOfferId(offerId);
-        return BeanUtil.copyProperties(order, OrderVO.class);
+    public Order getOrderByOfferId(Long offerId) {
+        return orderAccess.retrieveOrderByOfferId(offerId);
     }
 
     public BigDecimal getProgressOrderIncome(Long tutorId) {
