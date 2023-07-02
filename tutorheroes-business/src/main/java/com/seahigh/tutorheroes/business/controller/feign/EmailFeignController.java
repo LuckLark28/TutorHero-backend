@@ -39,10 +39,14 @@ public class EmailFeignController implements EmailFeignClient {
     public String sendOrderDeliveredEmail(EmailDTO emailDTO) {
         String[] split = emailDTO.getContent().split("-");
 
-        Long tutorId = Long.valueOf(split[0]);
-        Long orderId = Long.valueOf(split[1]);
+        Long customerId = Long.valueOf(split[0]);
+        Long tutorId = Long.valueOf(split[1]);
+        Long orderId = Long.valueOf(split[2]);
         UserPublicVO userPublicVO = userFeignClient.getUserPublicInfoByUserId(tutorId);
         String nickname = userPublicVO.getNickname();
+
+        String emailTo = userFeignClient.getUserEmailById(customerId);
+        emailDTO.setEmailTo(emailTo);
 
         String emailHtml = LoadResouceFile.loadResourceFileToString("newDelivery.html");
         emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", tutorId, nickname));

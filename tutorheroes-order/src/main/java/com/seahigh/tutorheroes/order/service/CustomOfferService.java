@@ -22,6 +22,7 @@ import com.seahigh.tutorheroes.order.model.customeOffer.CustomOfferExtraField;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.order.util.CustomOfferBeanUtil;
+import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
@@ -198,7 +199,7 @@ public class CustomOfferService {
     @Transactional
     public void offerTimeout(Long offerId) {
         Order order = orderAccess.retrieveOrderByOfferId(offerId);
-        orderService.updateOrderTimeout(order.getId());
+        orderService.updateOrderStatus(order.getId(), OrderStatusEnum.TIMEOUT);
         customOfferAccess.updateCustomOfferStatus(offerId, CustomOfferStatusEnum.TIMEOUT.getValue());
     }
 

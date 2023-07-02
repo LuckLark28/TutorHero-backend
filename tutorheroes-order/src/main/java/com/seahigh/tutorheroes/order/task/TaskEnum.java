@@ -11,6 +11,8 @@ public enum TaskEnum {
     OFFER_TIMEOUT("offer:timeout"),
 
     AUTO_RATE("rate:auto"),
+
+    DELIVERY_CONFIRM("auto:delivery:confirm"),
     ;
 
     private final String key;

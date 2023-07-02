@@ -1,9 +1,13 @@
 package com.seahigh.tutorheroes.order.controller.feign;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.OrderService;
+import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
 import io.seata.core.context.RootContext;
@@ -36,11 +40,21 @@ public class OrderFeignController implements OrderFeignClient {
 
     @Override
     public Boolean orderDelivered(Long orderId) {
-        return orderService.updateOrderDelivered(orderId);
+        RedisUtil.removeZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString());
+        // 设置定时任务 3 天以后自动关闭订单
+        RedisUtil.addZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString(), TimeUtils.now() + 86400 * 3);
+        return orderService.updateOrderStatus(orderId, OrderStatusEnum.DELIVERED);
     }
 
     @Override
     public Boolean orderConfirmDelivered(Long orderId) {
+        RedisUtil.removeZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString());
         return orderService.confirmDeliveredOrder(orderId).isSuccess();
+    }
+
+    @Override
+    public Boolean orderNeedReviewed(Long orderId) {
+        RedisUtil.removeZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString());
+        return orderService.updateOrderStatus(orderId, OrderStatusEnum.REVISION);
     }
 }

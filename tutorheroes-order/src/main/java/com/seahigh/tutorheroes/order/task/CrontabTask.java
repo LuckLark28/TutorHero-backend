@@ -1,7 +1,6 @@
 package com.seahigh.tutorheroes.order.task;
 
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.OrderRateDTO;
 import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
@@ -49,6 +48,16 @@ public class CrontabTask {
         log.info("autoRate start");
         autoRate();
     }
+
+    @Scheduled(cron = "0 0 0/1 * * ?")
+    public void task1() {
+        log.info("demandTimeout start");
+        demandTimeout();
+
+        log.info("order auto confirm");
+        autoConfirmDelivery();
+    }
+
 
     private void offerTimeout() {
         // 获取截止目前的所有超时的报价
@@ -99,6 +108,17 @@ public class CrontabTask {
                 if (Objects.equals(demand.getStatus(), OrderStatusEnum.PENDING_PAYMENT.getName())) {
                     demandService.demandTimeout(demandId);
                 }
+            }
+        }
+    }
+
+    private void autoConfirmDelivery() {
+        Set<Object> zSet = RedisUtil.popZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), 0L, TimeUtils.now());
+        log.info("auto confirm delivery zSet: {}", zSet);
+        if (!zSet.isEmpty()) {
+            for (Object object : zSet) {
+                Long orderId = Long.valueOf((String) object);
+                orderService.confirmDeliveredOrder(orderId);
             }
         }
     }

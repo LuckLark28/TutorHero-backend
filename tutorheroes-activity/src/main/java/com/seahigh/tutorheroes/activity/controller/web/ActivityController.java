@@ -21,8 +21,8 @@ public class ActivityController {
     private ActivityService deliveryService;
 
     @PostMapping
-    public ServerResponseEntity<ActivityVO> createNewDelivery(@Valid @RequestBody ActivityDTO deliveryDTO) {
-        return deliveryService.createDelivery(deliveryDTO);
+    public ServerResponseEntity<ActivityVO> createNewActivity(@Valid @RequestBody ActivityDTO activityDTO) {
+        return deliveryService.createActivity(activityDTO);
     }
 
     @GetMapping("/list")
@@ -33,15 +33,5 @@ public class ActivityController {
     @DeleteMapping
     public ServerResponseEntity<String> deleteDelivery(@RequestParam Long deliveryId) {
         return deliveryService.deleteDelivery(deliveryId);
-    }
-
-    @PutMapping("/extend-confirm")
-    public ServerResponseEntity<String> extendConfirm(@RequestParam Long deliveryId) {
-        return ServerResponseEntity.success(deliveryService.extendConfirm(deliveryId));
-    }
-
-    @GetMapping("/auto-confirm-time")
-    public ServerResponseEntity<Long> getAutoConfirmTime(@RequestParam Long deliveryId) {
-        return ServerResponseEntity.success(deliveryService.getAutoConfirmTime(deliveryId));
     }
 }

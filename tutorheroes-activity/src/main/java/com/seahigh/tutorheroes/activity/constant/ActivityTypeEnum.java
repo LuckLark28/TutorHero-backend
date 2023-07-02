@@ -10,8 +10,10 @@ public enum ActivityTypeEnum {
     PAID(2, "订单支付"),
     DELIVERY(3, "交付记录"),
     VIDEO_CALL(4, "视频会议"),
-    REFUND(5, "退款"),
-    REVISION(6, "修改订单"),
+    REFUND(5, "申请退款"),
+    REVISION(6, "修改意见"),
+    FINISHED(7, "订单完成"),
+    NORMAL_MESSAGE(8, "图文消息"),
     ;
 
     private final Integer value;

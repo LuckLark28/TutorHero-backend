@@ -100,4 +100,14 @@ public class OrderController {
     public ServerResponseEntity<BigDecimal> getProgressOrderIncome() {
         return ServerResponseEntity.success(orderService.getProgressOrderIncome(AuthUserContext.get().getId()));
     }
+
+    @PutMapping("/extend-auto-confirm")
+    public ServerResponseEntity<String> extendConfirm(@RequestParam Long orderId) {
+        return ServerResponseEntity.success(orderService.extendConfirm(orderId));
+    }
+
+    @GetMapping("/auto-confirm-time")
+    public ServerResponseEntity<Long> getAutoConfirmTime(@RequestParam Long orderId) {
+        return ServerResponseEntity.success(orderService.getAutoConfirmTime(orderId));
+    }
 }

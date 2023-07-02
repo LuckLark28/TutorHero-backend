@@ -160,12 +160,8 @@ public class OrderService {
         return "update order paid success";
     }
 
-    public Boolean updateOrderDelivered(Long orderId) {
-        return orderAccess.updateOrderStatus(orderId, OrderStatusEnum.DELIVERED.getValue());
-    }
-
-    public void updateOrderTimeout(Long orderId) {
-        orderAccess.updateOrderStatus(orderId, OrderStatusEnum.TIMEOUT.getValue());
+    public Boolean updateOrderStatus(Long orderId, OrderStatusEnum orderStatusEnum) {
+        return orderAccess.updateOrderStatus(orderId, orderStatusEnum.getValue());
     }
 
     public Boolean getOrderPaidStatus(Long orderId) {
@@ -230,6 +226,22 @@ public class OrderService {
             totalIncome = totalIncome.add(_calculateTutorIncome(order.getPrice()));
         }
         return totalIncome;
+    }
+
+    public String extendConfirm(Long orderId) {
+        Double currentTs = RedisUtil.getScoreByKeyAndValue(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString());
+        RedisUtil.removeZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString());
+        // 在原来基础上延长 4 天
+        RedisUtil.addZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString(), currentTs.longValue() + 86400 * 4);
+        return "OK";
+    }
+
+    public Long getAutoConfirmTime(Long orderId) {
+        Double score = RedisUtil.getScoreByKeyAndValue(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString());
+        if (score == null) {
+            throw new TutorHeroesException("不需自动确认");
+        }
+        return score.longValue();
     }
 
     private BigDecimal _calculateServiceFee(BigDecimal price) {

@@ -29,4 +29,6 @@ public interface OrderFeignClient {
     @PutMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/order-closed")
     Boolean orderConfirmDelivered(@RequestParam(value = "orderId") Long orderId);
 
+    @PutMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/need-review")
+    Boolean orderNeedReviewed(@RequestParam(value = "orderId") Long orderId);
 }
