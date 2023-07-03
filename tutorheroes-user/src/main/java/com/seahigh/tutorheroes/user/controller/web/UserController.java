@@ -58,19 +58,20 @@ public class UserController {
     @PutMapping("/basic-info")
     public ServerResponseEntity<String> updateUser(@RequestBody Map<String, String> nicknameAndAvatarAndGender) {
         log.info("nicknameAndAvatarAndGender: {}", nicknameAndAvatarAndGender);
-        User user = new User();
-        user.setId(AuthUserContext.get().getId());
-        user.setNickname(nicknameAndAvatarAndGender.get("nickname"));
-        user.setAvatar(nicknameAndAvatarAndGender.get("avatar"));
-        user.setGender(GenderEnum.getByName(nicknameAndAvatarAndGender.get("gender")).getValue());
-        userService.updateUser(user);
+        String nickname = nicknameAndAvatarAndGender.get("nickname");
+        if (nickname.length() > 32) {
+            return ServerResponseEntity.showFailMsg("昵称长度太长啦～");
+        }
+        String avatar = nicknameAndAvatarAndGender.get("avatar");
+        GenderEnum gender = GenderEnum.getByName(nicknameAndAvatarAndGender.get("gender"));
+        userService.updateUser(AuthUserContext.get().getId(), nickname, avatar, gender);
         return ServerResponseEntity.success("更新成功");
     }
 
     @DeleteMapping
     public ServerResponseEntity<String> deleteUser(@RequestParam String leaveReasonSelect, @RequestParam String leaveReason) {
         userService.userWriteOff(AuthUserContext.get().getId(), leaveReasonSelect, leaveReason);
-        return ServerResponseEntity.success("注销成功");
+        return ServerResponseEntity.success("OK");
     }
 
     @PutMapping("/email")
@@ -78,7 +79,8 @@ public class UserController {
         if (authenticationDTO.getEmail() == null) {
             return ServerResponseEntity.showFailMsg("邮箱不能为空");
         }
-        return userService.updateEmail(authenticationDTO.getEmail(), authenticationDTO.getVerificationCode());
+        userService.updateEmail(authenticationDTO.getEmail(), authenticationDTO.getVerificationCode());
+        return ServerResponseEntity.success("OK");
     }
 
     @PutMapping("/phone")
@@ -86,17 +88,19 @@ public class UserController {
         if (authenticationDTO.getPhone() == null) {
             return ServerResponseEntity.showFailMsg("手机号不能为空");
         }
-        return userService.updatePhone(authenticationDTO.getPhone(), authenticationDTO.getVerificationCode());
+        userService.updatePhone(authenticationDTO.getPhone(), authenticationDTO.getVerificationCode());
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/notification-setting")
     public ServerResponseEntity<NotificationSettingVO> getNotificationSetting() {
-        return userService.getNotificationSetting(AuthUserContext.get().getId());
+        return ServerResponseEntity.success(userService.getNotificationSetting(AuthUserContext.get().getId()));
     }
 
     @PutMapping("/notification-setting")
     public ServerResponseEntity<String> updateNotificationSetting(@Valid @RequestBody NotificationSettingDTO notificationSettingDTO) {
-        return userService.updateNotificationSetting(notificationSettingDTO);
+        userService.updateNotificationSetting(notificationSettingDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/invitation-code")
@@ -106,7 +110,8 @@ public class UserController {
 
     @PutMapping("/invite")
     public ServerResponseEntity<String> invite(@RequestParam String invitationCode) {
-        return userService.userInvited(invitationCode);
+        userService.userInvited(invitationCode);
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/invite-count")

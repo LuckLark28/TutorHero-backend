@@ -4,11 +4,9 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.constant.OauthCacheNames;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
-import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.payment.feign.CouponFeignClient;
 import com.seahigh.tutorheroes.remote.user.DTO.UserQueryDTO;
@@ -22,6 +20,7 @@ import com.seahigh.tutorheroes.user.access.user.UserAccess;
 import com.seahigh.tutorheroes.user.access.user.UserInvitationLogAccess;
 import com.seahigh.tutorheroes.user.access.user.UserWriteOffLogAccess;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
+import com.seahigh.tutorheroes.user.constants.GenderEnum;
 import com.seahigh.tutorheroes.user.model.user.NotificationSetting;
 import com.seahigh.tutorheroes.user.model.user.User;
 import com.seahigh.tutorheroes.user.model.user.UserInvitationLog;
@@ -64,22 +63,25 @@ public class UserService {
         return user.getEmail();
     }
 
-    public void updateUser(User user) {
-        // TODO 暂时后台管理员没有权限设置，所有人都可以修改
-        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType()) && !Objects.equals(user.getId(), AuthUserContext.get().getId())) {
-            throw new TutorHeroesException("无权限修改用户信息");
-        }
+    public void updateUser(Long userId, String nickname, String avatar, GenderEnum gender) {
+        log.info("UserService#updateUser, userId: {}, nickname: {}, avatar: {}, gender: {}", userId, nickname, avatar, gender.getValue());
+        User user = new User();
+        user.setId(userId);
+        user.setNickname(nickname);
+        user.setAvatar(avatar);
+        user.setGender(gender.getValue());
         userAccess.updateUserById(user);
     }
 
-    public ServerResponseEntity<List<UserPublicVO>> getUserPublicInfoList(List<Long> userIds) {
+    public List<UserPublicVO> getUserPublicInfoList(List<Long> userIds) {
         List<User> users = userAccess.retrieveUsersByIds(userIds);
-        log.info(users.toString());
-        return ServerResponseEntity.success(userBeanUtil.mapModelToUserPublicVO(users));
+        return userBeanUtil.mapModelToUserPublicVO(users);
     }
 
     public PageVO<UserDetailVO> getUserPage(PageDTO pageDTO, UserQueryDTO userQueryDTO) {
+        log.info("UserService#getUserPage, pageDTO: {}, userQueryDTO: {}", pageDTO, userQueryDTO);
         Page<User> userPages = userAccess.retrieveUserPage(pageDTO, userQueryDTO);
+        log.info("UserService#getUserPage, 查询结果 userPages: {}", userPages);
         PageVO<UserDetailVO> pageVO = new PageVO<>();
         List<User> records = userPages.getRecords();
         BeanUtil.copyProperties(userPages, pageVO);
@@ -87,42 +89,28 @@ public class UserService {
         return pageVO;
     }
 
-    public ServerResponseEntity<String> freezeUser(Long userId) {
-        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType())) {
-            return ServerResponseEntity.showFailMsg("无权限");
-        }
-
+    public void freezeUser(Long userId) {
         User user = new User();
         user.setId(userId);
         user.setStatus(AuthAccountStatusEnum.DISABLE.value());
 
         userAccess.updateUserById(user);
-        return ServerResponseEntity.success("冻结成功");
 
     }
 
-    public ServerResponseEntity<String> unfreezeUser(Long userId) {
-        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType())) {
-            return ServerResponseEntity.showFailMsg("无权限");
-        }
-
+    public void unfreezeUser(Long userId) {
         User user = new User();
         user.setId(userId);
         user.setStatus(AuthAccountStatusEnum.NORMAL.value());
 
         userAccess.updateUserById(user);
-        return ServerResponseEntity.success("解冻成功");
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void userWriteOff(Long userId, String leaveReasonSelect, String leaveReason) {
-        if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), AuthUserContext.get().getSysType()) && !Objects.equals(userId, AuthUserContext.get().getId())) {
-            throw new TutorHeroesException("无权限注销用户");
-        }
-
         User savedUser = userAccess.retrieveUserById(userId);
         if (savedUser.getIsTutor()) {
-            throw new TutorHeroesException("该用户是 TutorHero，不能注销噢～");
+            throw new TutorHeroesException("该用户是 tutor，不能注销噢～");
         }
 
         User user = new User();
@@ -132,15 +120,15 @@ public class UserService {
         userWriteOffLogAccess.insertUserWriteOffLog(userId, leaveReasonSelect, leaveReason);
     }
 
-    public ServerResponseEntity<String> updateEmail(String email, String verificationCode) {
+    public void updateEmail(String email, String verificationCode) {
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + email;
         String code = RedisUtil.get(verificationCodeKey);
         if (!Objects.equals(verificationCode, code)) {
-            return ServerResponseEntity.showFailMsg("验证码不正确");
+            throw new TutorHeroesException("验证码不正确");
         }
 
         if (userAccess.retrieveUserByEmail(email) != null) {
-            return ServerResponseEntity.showFailMsg("该邮箱已被注册");
+            throw new TutorHeroesException("该邮箱已被注册");
         }
 
         User user = new User();
@@ -150,18 +138,17 @@ public class UserService {
 
         // 成功后让验证码失效
         RedisUtil.del(verificationCodeKey);
-        return ServerResponseEntity.success("修改成功");
     }
 
-    public ServerResponseEntity<String> updatePhone(String phone, String verificationCode) {
+    public void updatePhone(String phone, String verificationCode) {
         String verificationCodeKey = OauthCacheNames.VERIFICATION_CODE + phone;
         String code = RedisUtil.get(verificationCodeKey);
         if (!Objects.equals(verificationCode, code)) {
-            return ServerResponseEntity.showFailMsg("验证码不正确");
+            throw new TutorHeroesException("验证码不正确");
         }
 
         if (userAccess.retrieveUserByPhone(phone) != null) {
-            return ServerResponseEntity.showFailMsg("该手机号已被注册");
+            throw new TutorHeroesException("该手机号已被注册");
         }
 
         User user = new User();
@@ -171,15 +158,14 @@ public class UserService {
 
         // 成功后让验证码失效
         RedisUtil.del(verificationCodeKey);
-        return ServerResponseEntity.success("修改成功");
     }
 
-    public ServerResponseEntity<NotificationSettingVO> getNotificationSetting(Long userId) {
+    public NotificationSettingVO getNotificationSetting(Long userId) {
         NotificationSetting notificationSetting = notificationSettingAccess.retrieveNotificationSetting(userId);
-        return ServerResponseEntity.success(BeanUtil.copyProperties(notificationSetting, NotificationSettingVO.class));
+        return BeanUtil.copyProperties(notificationSetting, NotificationSettingVO.class);
     }
 
-    public ServerResponseEntity<String> updateNotificationSetting(NotificationSettingDTO notificationSettingDTO) {
+    public void updateNotificationSetting(NotificationSettingDTO notificationSettingDTO) {
         NotificationSetting notificationSetting = new NotificationSetting();
         notificationSetting.setId(AuthUserContext.get().getId());
         switch (notificationSettingDTO.getNotificationField()) {
@@ -208,29 +194,28 @@ public class UserService {
                 break;
         }
         notificationSettingAccess.updateNotificationSetting(notificationSetting);
-        return ServerResponseEntity.success("修改成功");
     }
 
     @Transactional
-    public ServerResponseEntity<String> userInvited(String invitationCode) {
+    public void userInvited(String invitationCode) {
         long inviterId = Long.parseLong(invitationCode, 0, invitationCode.length(), 36);
         Long inviteeId = AuthUserContext.get().getId();
         if (inviterId == inviteeId) {
-            return ServerResponseEntity.showFailMsg("不能邀请自己");
+            throw new TutorHeroesException("不能邀请自己");
         }
         User inviter = userAccess.retrieveUserById(inviterId);
         if (inviter == null) {
-            return ServerResponseEntity.showFailMsg("邀请码无效");
+            throw new TutorHeroesException("邀请码无效");
         }
 
         UserInvitationLog userInvitationLog2 = userInvitationLogAccess.retrieveById(inviteeId);
         if (userInvitationLog2 != null) {
-            return ServerResponseEntity.showFailMsg("你已经被邀请过了，快去邀请别人吧～");
+            throw new TutorHeroesException("你已经被邀请过了，快去邀请别人吧～");
         }
 
         UserInvitationLog userInvitationLog1 = userInvitationLogAccess.retrieveById(inviterId);
         if (userInvitationLog1 != null && Objects.equals(userInvitationLog1.getInviterId(), inviteeId)) {
-            return ServerResponseEntity.showFailMsg("不能互相邀请，尝试邀请别的小伙伴吧～");
+            throw new TutorHeroesException("不能互相邀请，尝试邀请别的小伙伴吧～");
         }
 
         UserInvitationLog userInvitationLog = new UserInvitationLog();
@@ -240,8 +225,6 @@ public class UserService {
 
         couponFeignClient.giveInviteCouponToUser(inviterId);
         couponFeignClient.giveInviteCouponToUser(inviteeId);
-
-        return ServerResponseEntity.success("OK");
     }
 
     public Integer getInviteCount(Long userId) {

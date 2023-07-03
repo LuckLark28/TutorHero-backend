@@ -20,4 +20,6 @@ public interface AuthConfigAdapter {
 	 */
 	List<String> excludePathPatterns(String... paths);
 
+	String backstagePathPattern();
+
 }

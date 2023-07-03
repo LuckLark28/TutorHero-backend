@@ -22,7 +22,10 @@ public class DefaultAuthConfigAdapter implements AuthConfigAdapter {
 	 */
 	private static final String FEIGN_INSIDER_URI = FeignInsideAuthConfig.FEIGN_INSIDE_URL_PREFIX + "/insider/**";
 
-	private static final String[] PAYMENT_NOTIFY = {"/payment/alipay/notify"};
+	/**
+	 * 后台管理系统调用接口
+	 */
+	private static final String BACKSTAGE_URI = "/**/backstage/**";
 
 	/**
 	 * 外部直接调用接口，无需登录权限 unwanted auth
@@ -39,8 +42,12 @@ public class DefaultAuthConfigAdapter implements AuthConfigAdapter {
 		List<String> arrayList = new ArrayList<>();
 		arrayList.add(FEIGN_INSIDER_URI);
 		arrayList.add(UA);
-		arrayList.addAll(Arrays.asList(PAYMENT_NOTIFY));
 		arrayList.addAll(Arrays.asList(paths));
 		return arrayList;
+	}
+
+	@Override
+	public String backstagePathPattern() {
+		return BACKSTAGE_URI;
 	}
 }

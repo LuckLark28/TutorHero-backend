@@ -1,10 +1,6 @@
 package com.seahigh.tutorheroes.user.controller.feign;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
-import com.seahigh.tutorheroes.common.database.VO.PageVO;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.remote.user.DTO.UserQueryDTO;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;

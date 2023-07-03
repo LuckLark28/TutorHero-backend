@@ -15,16 +15,10 @@ import java.util.List;
  * @description
  */
 @RestController("backstageTutorController")
+@RequestMapping("/backstage")
 public class TutorController {
     @Resource
-    private TutorService tutorService;
-    @Resource
     private TutorEducationService tutorEducationService;
-
-//    @GetMapping("page")
-//    public ServerResponseEntity<List<TutorVO>> getTutorInPage(@Valid @RequestBody PageDTO pageDTO, @RequestBody TutorQueryDTO tutorQueryDTO) {
-//        return tutorService.(pageDTO, tutorQueryDTO);
-//    }
 
     @PutMapping("/tutor-education-verify")
     public ServerResponseEntity<String> verifyEducation(@RequestParam Long id) {

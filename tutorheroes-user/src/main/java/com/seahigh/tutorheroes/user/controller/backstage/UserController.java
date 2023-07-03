@@ -17,6 +17,7 @@ import javax.validation.Valid;
  * @description
  */
 @RestController("backstageUserController")
+@RequestMapping("/backstage")
 public class UserController {
 
     @Resource
@@ -29,11 +30,13 @@ public class UserController {
 
     @PostMapping("/freeze")
     public ServerResponseEntity<String> freezeUser(@RequestBody Long userId) {
-        return userService.freezeUser(userId);
+        userService.freezeUser(userId);
+        return ServerResponseEntity.success("OK");
     }
 
     @PostMapping("/unfreeze")
     public ServerResponseEntity<String> unfreezeUser(@RequestBody Long userId) {
-        return userService.unfreezeUser(userId);
+        userService.unfreezeUser(userId);
+        return ServerResponseEntity.success("OK");
     }
 }

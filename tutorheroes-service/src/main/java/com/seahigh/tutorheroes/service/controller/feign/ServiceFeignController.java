@@ -39,4 +39,9 @@ public class ServiceFeignController implements ServiceGoodsFeignClient {
     public List<ServiceRateVO> getServiceStatisticsByTutorId(Long tutorId) {
         return serviceGoodsService.getServiceRateStatisticsByTutorId(tutorId);
     }
+
+    @Override
+    public void pauseServiceGoods(Long tutorId, List<Long> courseCategoryIds) {
+        serviceGoodsService.pauseTutorServiceGoods(tutorId, courseCategoryIds);
+    }
 }

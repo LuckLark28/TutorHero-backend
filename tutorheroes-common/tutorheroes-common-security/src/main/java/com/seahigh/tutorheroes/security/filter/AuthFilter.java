@@ -2,6 +2,7 @@ package com.seahigh.tutorheroes.security.filter;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
+import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig;
 import com.seahigh.tutorheroes.common.handler.HttpHandler;
 import com.seahigh.tutorheroes.common.response.ResponseEnum;
@@ -86,10 +87,10 @@ public class AuthFilter implements Filter {
 		}
 
 		// 需要用户角色权限，就去根据用户角色权限判断是否
-//		if (!checkRbac(userInfoInTokenBO,req.getRequestURI(), req.getMethod())) {
-//			httpHandler.printServerResponseToWeb(ServerResponseEntity.fail(ResponseEnum.UNAUTHORIZED));
-//			return;
-//		}
+		if (!checkRbac(userInfoInTokenBO,req.getRequestURI(), req.getMethod())) {
+			httpHandler.printServerResponseToWeb(ServerResponseEntity.fail(ResponseEnum.UNAUTHORIZED));
+			return;
+		}
 
 		try {
 			// 保存上下文
@@ -131,20 +132,10 @@ public class AuthFilter implements Filter {
 	 * @param uri uri
 	 * @return 是否校验成功
 	 */
-//	public boolean checkRbac(UserInfoInTokenBO userInfoInToken, String uri, String method) {
-//
-//		if (!Objects.equals(SystemTypeEnum.PLATFORM.value(), userInfoInToken.getSysType()) && !Objects.equals(SystemTypeEnum.MULTISHOP.value(), userInfoInToken.getSysType())) {
-//			return true;
-//		}
-//
-//		ServerResponseEntity<Boolean> booleanServerResponseEntity = permissionFeignClient
-//				.checkPermission(userInfoInToken.getUserUuid(), userInfoInToken.getSysType(),uri,userInfoInToken.getIsAdmin(),HttpMethodEnum.valueOf(method.toUpperCase()).value() );
-//
-//		if (!booleanServerResponseEntity.isSuccess()) {
-//			return false;
-//		}
-//
-//		return booleanServerResponseEntity.getData();
-//	}
+	public boolean checkRbac(UserInfoInTokenBO userInfoInToken, String uri, String method) {
+		// TODO 目前 后台没有上权限，后面的话需要权限校验
+		AntPathMatcher pathMatcher = new AntPathMatcher();
+		return !pathMatcher.match(authConfigAdapter.backstagePathPattern(), uri) || Objects.equals(userInfoInToken.getSysType(), SystemTypeEnum.PLATFORM.value());
+	}
 
 }

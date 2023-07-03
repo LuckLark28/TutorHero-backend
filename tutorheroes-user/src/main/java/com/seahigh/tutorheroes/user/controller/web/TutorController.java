@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.user.controller.web;
 
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
@@ -31,7 +32,8 @@ public class TutorController {
 
     @PostMapping("/save-profile")
     public ServerResponseEntity<String> saveProfile(@Valid @RequestBody TutorDTO tutorDTO) {
-        return tutorService.saveProfile(tutorDTO);
+        tutorService.saveProfile(tutorDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     @PostMapping("/save-tutor-name-and-abilities")
@@ -42,12 +44,14 @@ public class TutorController {
         if (tutorDTO.getAbilities() == null || tutorDTO.getAbilities().isEmpty()) {
             return ServerResponseEntity.showFailMsg("abilities 不能为空");
         }
-        return tutorService.saveTutorNameAndAbilities(tutorDTO);
+        tutorService.saveTutorNameAndAbilities(tutorDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     @PostMapping("/become-tutor-finish")
     public ServerResponseEntity<String> becomeTutorFinish() {
-        return tutorService.becomeTutorFinish();
+        tutorService.becomeTutorFinish();
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/self-tutor-education")
@@ -57,7 +61,7 @@ public class TutorController {
 
     @GetMapping("/tutor-name")
     public ServerResponseEntity<String> getTutorName() {
-        return tutorService.getTutorName(AuthUserContext.get().getId());
+        return ServerResponseEntity.success(tutorService.getTutorName(AuthUserContext.get().getId()));
     }
 
     @PostMapping("/tutor-education")
@@ -72,11 +76,18 @@ public class TutorController {
 
     @PutMapping("/invite")
     public ServerResponseEntity<String> getInvited(@RequestParam String invitationCode) {
-        return tutorService.getInvited(invitationCode);
+        long inviterId = Long.parseLong(invitationCode, 0, invitationCode.length(), 36);
+        Long inviteeId = AuthUserContext.get().getId();
+
+        if (inviterId == inviteeId) {
+            throw new TutorHeroesException("不能邀请自己");
+        }
+        tutorService.getInvited(inviterId);
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/tutor-abilities")
     public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities() {
-        return tutorService.getCourseCategory(AuthUserContext.get().getId());
+        return ServerResponseEntity.success(tutorService.getCourseCategory(AuthUserContext.get().getId()));
     }
 }

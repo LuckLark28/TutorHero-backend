@@ -6,22 +6,23 @@ import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
+import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorEducationDTO;
 import com.seahigh.tutorheroes.user.access.tutor.TutorEducationAccess;
 import com.seahigh.tutorheroes.user.constants.TutorDegreeEnum;
 import com.seahigh.tutorheroes.user.constants.TutorEducationStatusEnum;
+import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
+import com.seahigh.tutorheroes.user.model.user.User;
 import com.seahigh.tutorheroes.user.utils.TutorBeanUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -103,6 +104,33 @@ public class TutorEducationService {
         UniversityBasicInfoVO universityBasicInfo = universityFeignClient.getUniversityBasicInfo(tutorEducation.getUniversityId());
         TutorEducationVO tutorEducationVO = tutorBeanUtils.mapModelToTutorEducationVO(tutorEducation, universityBasicInfo);
         return ServerResponseEntity.success(tutorEducationVO);
+    }
+
+    public Map<Long, TutorEducationVO> getTutorHighestEducations(List<Long> tutorIds) {
+        List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducations(tutorIds);
+        Map<Long, List<TutorEducation>> idTutorEducationMap = tutorEducations.stream().collect(Collectors.groupingBy(TutorEducation::getTutorId));
+
+        Map<Long, TutorEducation> tutorIdHighestEducationMap = new HashMap<>();
+        for (Map.Entry<Long, List<TutorEducation>> longListEntry : idTutorEducationMap.entrySet()) {
+            List<TutorEducation> tutorEducationList = longListEntry.getValue();
+            Optional<TutorEducation> max = tutorEducationList.stream().max(Comparator.comparing(TutorEducation::getDegree));
+            if (max.isPresent()) {
+                tutorIdHighestEducationMap.put(longListEntry.getKey(), max.get());
+            } else {
+                throw new RuntimeException("Tutor状态异常！");
+            }
+        }
+
+        Map<Long, TutorEducationVO> res = new HashMap<>();
+        List<Long> universityIds = tutorIdHighestEducationMap.values().stream().map(TutorEducation::getUniversityId).collect(Collectors.toList());
+        List<UniversityBasicInfoVO> universityBasicInfoByIds = universityFeignClient.getUniversityBasicInfoByIds(universityIds);
+        Map<Long, UniversityBasicInfoVO> idUniversityBasicInfoMap = universityBasicInfoByIds.stream().collect(Collectors.toMap(UniversityBasicInfoVO::getId, Function.identity()));
+
+        for (TutorEducation value : tutorIdHighestEducationMap.values()) {
+            TutorEducationVO tutorEducationVO = tutorBeanUtils.mapModelToTutorEducationVO(value, idUniversityBasicInfoMap.get(value.getUniversityId()));
+            res.put(value.getTutorId(), tutorEducationVO);
+        }
+        return res;
     }
 
     /**

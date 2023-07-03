@@ -47,7 +47,7 @@ public class DemandController {
         log.info("page size: {}, page num: {}", pageDTO.getPageSize(), pageDTO.getPageNum());
         log.info("demandQueryDTO: {}", demandQueryDTO);
 
-        List<Long> tutorAbilities = tutorFeignClient.getTutorAbilities(AuthUserContext.get().getId());
+        List<Long> tutorAbilities = tutorFeignClient.getTutorAbilities(AuthUserContext.get().getId()).getData();
         if (demandQueryDTO.getCourseCategoryId() != null && demandQueryDTO.getCourseCategoryId().size() > 0) {
             for (Long courseCategoryId : demandQueryDTO.getCourseCategoryId()) {
                 if (!tutorAbilities.contains(courseCategoryId)) {

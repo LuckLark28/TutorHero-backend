@@ -106,4 +106,13 @@ public class ServiceGoodsAccess {
     public Page<ServiceGoods> retrieveServiceGoodsPage(Page<ServiceGoods> page, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
         return serviceGoodsMapper.iSelectPage(page, serviceGoodsQueryDTO);
     }
+
+    public void pauseServiceGoods(Long tutorId, List<Long> courseCategoryIds) {
+        QueryWrapper<ServiceGoods> queryWrapper = queryFactory.getQueryWrapper();
+        queryWrapper.eq("tutor_id", tutorId);
+        queryWrapper.in("course_category_id", courseCategoryIds);
+        ServiceGoods serviceGoods = new ServiceGoods();
+        serviceGoods.setStatus(ServiceGoodsStatusConstant.PAUSED);
+        serviceGoodsMapper.update(serviceGoods, queryWrapper);
+    }
 }

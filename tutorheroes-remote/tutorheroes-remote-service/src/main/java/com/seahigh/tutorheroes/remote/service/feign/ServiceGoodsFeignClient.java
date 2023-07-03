@@ -31,4 +31,7 @@ public interface ServiceGoodsFeignClient {
 
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/get-service-statistics")
     List<ServiceRateVO> getServiceStatisticsByTutorId(@RequestParam(value = "tutorId") Long tutorId);
+
+    @PutMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/pause-service")
+    void pauseServiceGoods(@RequestParam(value = "tutorId") Long tutorId, @RequestParam(value = "courseCategoryIds") List<Long> courseCategoryIds);
 }

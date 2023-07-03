@@ -138,6 +138,8 @@ public class CustomOfferService {
         CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(customOfferId);
         if (customOffer == null) {
             return null;
+        } else if (!customOffer.getTargetUserId().equals(AuthUserContext.get().getId()) || !customOffer.getTutorId().equals(AuthUserContext.get().getId())) {
+            throw new TutorHeroesException("你没有权限");
         }
         CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);
         customOfferVO.setBusinessType(BusinessTypeConstant.getNameByValue(customOffer.getBusinessType()));

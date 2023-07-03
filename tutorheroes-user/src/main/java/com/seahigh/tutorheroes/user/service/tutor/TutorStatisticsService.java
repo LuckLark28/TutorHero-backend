@@ -1,6 +1,5 @@
 package com.seahigh.tutorheroes.user.service.tutor;
 
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.user.VO.tutor.TutorPublicStatisticsVO;
@@ -19,16 +18,16 @@ import java.util.List;
  */
 @Service
 public class TutorStatisticsService {
+
     @Resource
     private TutorStatisticsAccess tutorStatisticsAccess;
-
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
 
-    public ServerResponseEntity<TutorPublicStatisticsVO> getTutorStatistics(Long tutorId) {
+    public TutorPublicStatisticsVO getTutorStatistics(Long tutorId) {
         TutorStatistics tutorStatistics = tutorStatisticsAccess.retrieveTutorStatistics(tutorId);
         if (tutorStatistics == null) {
-            return ServerResponseEntity.showFailMsg("该用户不存在");
+            throw new RuntimeException("该用户不存在");
         }
 
         // 订单交付率
@@ -44,7 +43,7 @@ public class TutorStatisticsService {
         // 评分
         List<ServiceRateVO> serviceStatisticsByTutorId = serviceGoodsFeignClient.getServiceStatisticsByTutorId(tutorId);
         if (serviceStatisticsByTutorId == null || serviceStatisticsByTutorId.size() == 0) {
-            return ServerResponseEntity.success(tutorPublicStatisticsVO);
+            return tutorPublicStatisticsVO;
         }
         int totalRateScore = 0;
         int totalRateCount = 0;
@@ -54,10 +53,10 @@ public class TutorStatisticsService {
         }
         tutorPublicStatisticsVO.setRateCount(totalRateCount);
         if (totalRateCount == 0) {
-            return ServerResponseEntity.success(tutorPublicStatisticsVO);
+            return tutorPublicStatisticsVO;
         }
         tutorPublicStatisticsVO.setAverageRate(String.format("%.1f", (float)totalRateScore / totalRateCount));
 
-        return ServerResponseEntity.success(tutorPublicStatisticsVO);
+        return tutorPublicStatisticsVO;
     }
 }

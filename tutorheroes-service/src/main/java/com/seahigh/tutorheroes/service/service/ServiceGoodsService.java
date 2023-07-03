@@ -480,7 +480,8 @@ public class ServiceGoodsService {
         Map<Long, TutorBasicInfoVO> tutorBasicInfoMap = new HashMap<>();
         if (includingTutor) {
             List<Long> tutorIds = serviceGoods.stream().map(ServiceGoods::getTutorId).collect(Collectors.toList());
-            List<TutorBasicInfoVO> tutorBasicInfos = tutorFeignClient.getTutorBasicInfosById(tutorIds);
+            ServerResponseEntity<List<TutorBasicInfoVO>> tutorBasicInfoResponse = tutorFeignClient.getTutorBasicInfosById(tutorIds);
+            List<TutorBasicInfoVO> tutorBasicInfos = tutorBasicInfoResponse.getData();
             tutorBasicInfoMap = tutorBasicInfos.stream().collect(Collectors.toMap(e -> Long.parseLong(e.getId()), Function.identity()));
         }
 
@@ -721,5 +722,9 @@ public class ServiceGoodsService {
             serviceRateVOList.add(_mapServiceStatisticsToVO(serviceRateStatistic));
         }
         return serviceRateVOList;
+    }
+
+    public void pauseTutorServiceGoods(Long tutorId, List<Long> courseCategoryIds) {
+        serviceGoodsAccess.pauseServiceGoods(tutorId, courseCategoryIds);
     }
 }
