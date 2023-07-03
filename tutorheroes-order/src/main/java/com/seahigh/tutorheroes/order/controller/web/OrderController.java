@@ -102,6 +102,11 @@ public class OrderController {
         return ServerResponseEntity.success(orderService.getProgressOrderIncome(AuthUserContext.get().getId()));
     }
 
+    @PutMapping("/cancel-order")
+    public ServerResponseEntity<String> cancelOrder(@RequestParam Long orderId) {
+        return ServerResponseEntity.success(orderService.cancelOrder(orderId));
+    }
+
     @PutMapping("/extend-auto-confirm")
     public ServerResponseEntity<String> extendConfirm(@RequestParam Long orderId) {
         return ServerResponseEntity.success(orderService.extendConfirm(orderId));

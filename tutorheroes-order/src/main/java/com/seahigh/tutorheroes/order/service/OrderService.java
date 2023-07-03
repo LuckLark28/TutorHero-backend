@@ -252,4 +252,26 @@ public class OrderService {
         // 抽取 20% 手续费
         return price.multiply(new BigDecimal(80)).divide(new BigDecimal(100), RoundingMode.HALF_UP);
     }
+
+    @GlobalTransactional
+    public String cancelOrder(Long orderId) {
+        Order order = orderAccess.retrieveOrder(orderId);
+        if (order == null) {
+            throw new TutorHeroesException("订单不存在！");
+        }
+        Integer status = order.getStatus();
+        if (!OrderStatusEnum.IN_PROGRESS.getValue().equals(status) && !OrderStatusEnum.DELIVERED.getValue().equals(status) && !OrderStatusEnum.REVISION.getValue().equals(status)) {
+            throw new TutorHeroesException("订单状态异常, 无法取消！");
+        }
+        if (!orderAccess.updateOrderStatus(orderId, OrderStatusEnum.REFUNDED.getValue())) {
+            throw new TutorHeroesException("取消订单失败, 请重试或联系客服！");
+        } else if (!order.getTutorId().equals(AuthUserContext.get().getId())) {
+            throw new TutorHeroesException("您无权取消该订单！");
+        }
+        // 退款到客户的钱包
+        BigDecimal priceToRefund = order.getPrice().add(order.getServiceFee()).subtract(order.getDiscountAmount());
+        walletFeignClient.addOrderRefund(orderId, priceToRefund, order.getCustomerId());
+
+        return "OK";
+    }
 }
