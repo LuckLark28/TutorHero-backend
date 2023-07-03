@@ -22,16 +22,11 @@ public class ActivityController {
 
     @PostMapping
     public ServerResponseEntity<ActivityVO> createNewActivity(@Valid @RequestBody ActivityDTO activityDTO) {
-        return deliveryService.createActivity(activityDTO);
+        return ServerResponseEntity.success(deliveryService.createActivity(activityDTO));
     }
 
     @GetMapping("/list")
     public ServerResponseEntity<List<ActivityVO>> getActivityList(@RequestParam Long orderId) {
-        return deliveryService.getActivityList(orderId);
-    }
-
-    @DeleteMapping
-    public ServerResponseEntity<String> deleteDelivery(@RequestParam Long deliveryId) {
-        return deliveryService.deleteDelivery(deliveryId);
+        return ServerResponseEntity.success(deliveryService.getActivityList(orderId));
     }
 }

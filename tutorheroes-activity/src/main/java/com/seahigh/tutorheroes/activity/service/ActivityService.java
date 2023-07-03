@@ -9,7 +9,6 @@ import com.seahigh.tutorheroes.activity.model.Activity;
 import com.seahigh.tutorheroes.activity.strategy.ActivityStrategy;
 import com.seahigh.tutorheroes.activity.strategy.DeliveryStrategy;
 import com.seahigh.tutorheroes.activity.strategy.RevisionStrategy;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +25,7 @@ import java.util.*;
 @Service
 @Slf4j
 public class ActivityService {
+    @Resource
     private final ActivityAccess activityAccess;
 
     private final Map<Integer, ActivityStrategy> activityStrategyMap = new HashMap<>();
@@ -38,7 +38,7 @@ public class ActivityService {
     }
 
     @GlobalTransactional
-    public ServerResponseEntity<ActivityVO> createActivity(ActivityDTO activityDTO) {
+    public ActivityVO createActivity(ActivityDTO activityDTO) {
         Long orderId = activityDTO.getOrderId();
 
         Activity activity = new Activity();
@@ -58,32 +58,20 @@ public class ActivityService {
             activityVO.setAttachments(List.of(savedActivity.getAttachments().split(",")));
         }
 
-        return ServerResponseEntity.success(activityVO);
+        return activityVO;
     }
 
-    public ServerResponseEntity<List<ActivityVO>> getActivityList(Long orderId) {
+    public List<ActivityVO> getActivityList(Long orderId) {
         List<Activity> activities = activityAccess.retrieveActivityListByOrderId(orderId);
 
-        List<ActivityVO> activityVOS = new ArrayList<>();
+        List<ActivityVO> activityVOList = new ArrayList<>();
         for (Activity activity : activities) {
             ActivityVO activityVO = BeanUtil.copyProperties(activity, ActivityVO.class);
             if (!activity.getAttachments().isEmpty()) {
                 activityVO.setAttachments(List.of(activity.getAttachments().split(",")));
             }
-            activityVOS.add(activityVO);
+            activityVOList.add(activityVO);
         }
-        return ServerResponseEntity.success(activityVOS);
-    }
-
-    public ServerResponseEntity<String> deleteDelivery(Long activityId) {
-        Activity activity = activityAccess.retrieveActivityById(activityId);
-        if (activity == null || !activity.getType().equals(ActivityTypeEnum.DELIVERY.getValue())) {
-            return ServerResponseEntity.showFailMsg("交付记录不存在");
-        }
-        if (activityAccess.deleteDelivery(activityId)) {
-            return ServerResponseEntity.success("成功删除交付记录");
-        } else {
-            return ServerResponseEntity.showFailMsg("删除交付记录失败，请重试！");
-        }
+        return activityVOList;
     }
 }
