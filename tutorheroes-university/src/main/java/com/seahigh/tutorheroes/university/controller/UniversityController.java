@@ -21,11 +21,11 @@ public class UniversityController {
 
     @GetMapping("/basic-info")
     public ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(@RequestParam Long universityId) {
-        return universityService.getUniversityBasicInfo(universityId);
+        return ServerResponseEntity.success(universityService.getUniversityBasicInfo(universityId));
     }
 
     @GetMapping("/list-basic-info-by-name")
     public ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoByName(@RequestParam(required = false) String name) {
-        return universityService.getUniversityBasicInfoList(name);
+        return ServerResponseEntity.success(universityService.getUniversityBasicInfoList(name));
     }
 }

@@ -113,7 +113,7 @@ class ServiceGoodsServiceTest {
     void getServiceGoods() {
         CourseCategoryVO courseCategoryVO = new CourseCategoryVO();
         courseCategoryVO.setId(COURSE_CATEGORY_ID);
-        when(courseCategoryFeignClient.getCourseCategoryById(COURSE_CATEGORY_ID)).thenReturn(courseCategoryVO);
+        when(courseCategoryFeignClient.getCourseCategoryById(COURSE_CATEGORY_ID)).thenReturn(ServerResponseEntity.success(courseCategoryVO));
         TutorBasicInfoVO tutorBasicInfoVO = new TutorBasicInfoVO();
         tutorBasicInfoVO.setId(TUTOR_ID.toString());
 //        when(tutorFeignClient.getTutorBasicInfo(TUTOR_ID)).thenReturn(tutorBasicInfoVO);

@@ -1,7 +1,6 @@
 package com.seahigh.tutorheroes.university.service;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.university.access.CourseCategoryAccess;
 import com.seahigh.tutorheroes.university.model.CourseCategory;
@@ -10,6 +9,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -19,27 +19,27 @@ import java.util.stream.Collectors;
  */
 @Service
 public class CourseCategoryService {
+
     @Resource
     CourseCategoryAccess courseCategoryAccess;
 
-
-    public ServerResponseEntity<List<CourseCategoryVO>> getAllCourseCategoriesInTree() {
+    public List<CourseCategoryVO> getAllCourseCategoriesInTree() {
         List<CourseCategory> courseCategories = courseCategoryAccess.retrieveAllCategory();
 
         HashMap<Long, CourseCategoryVO> courseCategoryHashMap = new HashMap<>();
 
-        courseCategories.forEach(courseCategory -> {
-           courseCategoryHashMap.put(courseCategory.getId(), BeanUtil.copyProperties(courseCategory, CourseCategoryVO.class));
-        });
+        for (CourseCategory courseCategory : courseCategories) {
+            courseCategoryHashMap.put(courseCategory.getId(), BeanUtil.copyProperties(courseCategory, CourseCategoryVO.class));
+        }
 
-        courseCategoryHashMap.forEach((k, v) -> {
-            if (v.getParentId() != 0) {
-                CourseCategoryVO parent = courseCategoryHashMap.get(v.getParentId());
-                parent.getChildren().add(v);
+        for (Map.Entry<Long, CourseCategoryVO> entry : courseCategoryHashMap.entrySet()) {
+            CourseCategoryVO courseCategoryVO = entry.getValue();
+            if (courseCategoryVO.getParentId() != 0) {
+                CourseCategoryVO parent = courseCategoryHashMap.get(courseCategoryVO.getParentId());
+                parent.getChildren().add(courseCategoryVO);
             }
-        });
-        List<CourseCategoryVO> res = courseCategoryHashMap.values().stream().filter(v -> v.getParentId() == 0).collect(Collectors.toList());
-        return ServerResponseEntity.success(res);
+        }
+        return courseCategoryHashMap.values().stream().filter(v -> v.getParentId() == 0).collect(Collectors.toList());
     }
 
     public List<CourseCategoryVO> getCourseCategoriesByParentId(Long parentId) {
@@ -52,21 +52,16 @@ public class CourseCategoryService {
         return BeanUtil.copyToList(courseCategories, CourseCategoryVO.class);
     }
 
-    public List<String> getCourseCategoryChineseNamesByIds(List<Long> ids) {
-        List<CourseCategory> courseCategories = courseCategoryAccess.retrieveCourseCategoryByIds(ids);
-        return courseCategories.stream().map(CourseCategory::getChineseName).collect(Collectors.toList());
-    }
-
-    public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(Long id) {
+    public CourseCategoryVO getCourseCategoryById(Long id) {
         CourseCategory courseCategory = courseCategoryAccess.retrieveCourseCategoryById(id);
         CourseCategoryVO courseCategoryVO = BeanUtil.copyProperties(courseCategory, CourseCategoryVO.class);
         _recursivelyGetParent(courseCategoryVO);
-        return ServerResponseEntity.success(courseCategoryVO);
+        return courseCategoryVO;
     }
 
-    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByLevel(Integer level) {
+    public List<CourseCategoryVO> getCourseCategoriesByLevel(Integer level) {
         List<CourseCategory> courseCategories = courseCategoryAccess.retrieveCourseCategoryByLevel(level);
-        return ServerResponseEntity.success(BeanUtil.copyToList(courseCategories, CourseCategoryVO.class));
+        return BeanUtil.copyToList(courseCategories, CourseCategoryVO.class);
     }
 
     private void _recursivelyGetParent(CourseCategoryVO courseCategoryVO) {

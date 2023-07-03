@@ -68,7 +68,7 @@ public class DemandBeanUtil {
     }
 
     public DemandVO _mapModelToDemandVO(Demand demand) {
-        CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(demand.getCourseCategoryId());
+        CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(demand.getCourseCategoryId()).getData();
         UniversityBasicInfoVO universityBasicInfo = null;
         if (demand.getUniversityId() != 0) {
              universityBasicInfo = universityFeignClient.getUniversityBasicInfo(demand.getUniversityId());
@@ -96,7 +96,7 @@ public class DemandBeanUtil {
             userIds.add(demand.getUserId());
         }
 
-        List<CourseCategoryVO> courseCategoriesByIds = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
+        List<CourseCategoryVO> courseCategoriesByIds = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
         Map<Long, CourseCategoryVO> courseCategoryVOMap = courseCategoriesByIds.stream().collect(Collectors.toMap(CourseCategoryVO::getId, e -> e));
 
         Map<Long, UniversityBasicInfoVO> universityBasicInfoVOMap = new HashMap<>();

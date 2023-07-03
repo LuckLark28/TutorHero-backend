@@ -1,11 +1,13 @@
 package com.seahigh.tutorheroes.university.controller.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.university.service.CourseCategoryService;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -20,22 +22,20 @@ public class CourseCategoryFeignController implements CourseCategoryFeignClient 
     private CourseCategoryService courseCategoryService;
 
     @Override
-    public List<CourseCategoryVO> getCourseCategoriesByIds(List<Long> ids) {
-        return courseCategoryService.getCourseCategoriesByIds(ids);
+    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByIds(List<Long> ids) {
+        if (ids.isEmpty()) {
+            return ServerResponseEntity.success(Collections.emptyList());
+        }
+        return ServerResponseEntity.success(courseCategoryService.getCourseCategoriesByIds(ids));
     }
 
     @Override
-    public List<String> getCourseCategoryChineseNamesByIds(List<Long> ids) {
-        return courseCategoryService.getCourseCategoryChineseNamesByIds(ids);
+    public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(Long id) {
+        return ServerResponseEntity.success(courseCategoryService.getCourseCategoryById(id));
     }
 
     @Override
-    public CourseCategoryVO getCourseCategoryById(Long id) {
-        return courseCategoryService.getCourseCategoryById(id).getData();
-    }
-
-    @Override
-    public List<CourseCategoryVO> getCourseCategoriesByParentId(Long parentId) {
-        return courseCategoryService.getCourseCategoriesByParentId(parentId);
+    public ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByParentId(Long parentId) {
+        return ServerResponseEntity.success(courseCategoryService.getCourseCategoriesByParentId(parentId));
     }
 }

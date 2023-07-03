@@ -27,16 +27,16 @@ public class CourseCategoryController {
 
     @GetMapping("/tree")
     public ServerResponseEntity<List<CourseCategoryVO>> getAllCourseCategoriesInTree() {
-        return courseCategoryService.getAllCourseCategoriesInTree();
+        return ServerResponseEntity.success(courseCategoryService.getAllCourseCategoriesInTree());
     }
 
     @GetMapping("/by-id")
     public ServerResponseEntity<CourseCategoryVO> getCourseCategoryById(@RequestParam Long id) {
-        return courseCategoryService.getCourseCategoryById(id);
+        return ServerResponseEntity.success(courseCategoryService.getCourseCategoryById(id));
     }
 
     @GetMapping(value="/by-level")
     ServerResponseEntity<List<CourseCategoryVO>> getCourseCategoriesByLevel(@RequestParam Integer level){
-        return courseCategoryService.getCourseCategoriesByLevel(level);
+        return ServerResponseEntity.success(courseCategoryService.getCourseCategoriesByLevel(level));
     }
 }

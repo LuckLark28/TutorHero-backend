@@ -22,7 +22,7 @@ public class UniversityFeignController implements UniversityFeignClient {
 
     @Override
     public UniversityBasicInfoVO getUniversityBasicInfo(Long id) {
-        return universityService.getUniversityBasicInfo(id).getData();
+        return universityService.getUniversityBasicInfo(id);
     }
 
     @Override

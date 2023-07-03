@@ -24,26 +24,29 @@ public class UniversityController {
     private UniversityService universityService;
 
     @PostMapping
-    public ServerResponseEntity<UniversityVO> createNewUniversity(@Valid @RequestBody UniversityDTO universityDTO) {
-        return universityService.createNewUniversity(universityDTO);
+    public ServerResponseEntity<String> createNewUniversity(@Valid @RequestBody UniversityDTO universityDTO) {
+        universityService.createNewUniversity(universityDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/page")
     public ServerResponseEntity<PageVO<UniversityVO>> getUniversityInPage(@Valid PageDTO pageDTO, UniversityQueryDTO universityQueryDTO) {
-
-        return universityService.getUniversityInPage(pageDTO, universityQueryDTO);
+        return ServerResponseEntity.success(universityService.getUniversityInPage(pageDTO, universityQueryDTO));
     }
 
     @PutMapping
     public ServerResponseEntity<String> updateUniversity(@RequestBody UniversityDTO universityDTO) {
-
-        return universityService.updateUniversity(universityDTO);
+        if (universityDTO.getId() == null) {
+            return ServerResponseEntity.showFailMsg("id不能为空");
+        }
+        universityService.updateUniversity(universityDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     @DeleteMapping
     public ServerResponseEntity<String> deleteUniversity(@RequestParam Long universityId) {
-
-        return universityService.deleteUniversity(universityId);
+        universityService.deleteUniversity(universityId);
+        return ServerResponseEntity.success("OK");
     }
 
 }

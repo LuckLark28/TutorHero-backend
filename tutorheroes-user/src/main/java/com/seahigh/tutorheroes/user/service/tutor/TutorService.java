@@ -164,7 +164,7 @@ public class TutorService {
             return Collections.emptyList();
         }
         List<Long> abilityIds = tutorAbilityMaps.stream().map(TutorAbilityMap::getCourseCategoryId).collect(Collectors.toList());
-        return courseCategoryFeignClient.getCourseCategoriesByIds(abilityIds);
+        return courseCategoryFeignClient.getCourseCategoriesByIds(abilityIds).getData();
     }
 
     /**

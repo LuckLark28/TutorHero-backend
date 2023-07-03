@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.university.DTO.UniversityDTO;
@@ -29,33 +30,30 @@ public class UniversityService {
     @Resource
     private UniversityAccess universityAccess;
 
-    public ServerResponseEntity<UniversityVO> createNewUniversity(UniversityDTO universityDTO) {
+    public void createNewUniversity(UniversityDTO universityDTO) {
         log.info("传进来的参数: {}", universityDTO);
         University university = universityAccess.insertUniversity(BeanUtil.copyProperties(universityDTO, University.class));
-        return ServerResponseEntity.success(BeanUtil.copyProperties(university, UniversityVO.class));
     }
 
-    public ServerResponseEntity<UniversityBasicInfoVO> getUniversityBasicInfo(Long universityId) {
+    public UniversityBasicInfoVO getUniversityBasicInfo(Long universityId) {
         University university = universityAccess.retrieveUniversityById(universityId);
-        return ServerResponseEntity.success(BeanUtil.copyProperties(university, UniversityBasicInfoVO.class));
+        return BeanUtil.copyProperties(university, UniversityBasicInfoVO.class);
     }
 
-    public ServerResponseEntity<PageVO<UniversityVO>> getUniversityInPage(PageDTO pageDTO, UniversityQueryDTO queryDTO) {
-
-
+    public PageVO<UniversityVO> getUniversityInPage(PageDTO pageDTO, UniversityQueryDTO queryDTO) {
         Page<University> universityPage = universityAccess.retrieveUniversityByPage(pageDTO, queryDTO);
 
         PageVO<UniversityVO> result = new PageVO<>();
         BeanUtil.copyProperties(universityPage, result);
         result.setList(BeanUtil.copyToList(universityPage.getRecords(), UniversityVO.class));
 
-        return ServerResponseEntity.success(result);
+        return result;
     }
 
 
-    public ServerResponseEntity<List<UniversityBasicInfoVO>> getUniversityBasicInfoList(String name) {
+    public List<UniversityBasicInfoVO> getUniversityBasicInfoList(String name) {
         List<University> universityList = universityAccess.retrieveUniversityListByFuzzyName(name);
-        return ServerResponseEntity.success(BeanUtil.copyToList(universityList, UniversityBasicInfoVO.class));
+        return BeanUtil.copyToList(universityList, UniversityBasicInfoVO.class);
     }
 
     public List<UniversityBasicInfoVO> getUniversityBasicInfoByIds(List<Long> universityIds) {
@@ -63,16 +61,11 @@ public class UniversityService {
         return BeanUtil.copyToList(universities, UniversityBasicInfoVO.class);
     }
 
-    public ServerResponseEntity<String> updateUniversity(UniversityDTO universityDTO) {
-        if (universityDTO.getId() == null) {
-            return ServerResponseEntity.showFailMsg("更新失败，id不能为空");
-        }
+    public void updateUniversity(UniversityDTO universityDTO) {
         universityAccess.updateUniversity(BeanUtil.copyProperties(universityDTO, University.class));
-        return ServerResponseEntity.success("更新成功");
     }
 
-    public ServerResponseEntity<String> deleteUniversity(Long universityId) {
+    public void deleteUniversity(Long universityId) {
         universityAccess.deleteUniversityById(universityId);
-        return ServerResponseEntity.success("删除成功");
     }
 }

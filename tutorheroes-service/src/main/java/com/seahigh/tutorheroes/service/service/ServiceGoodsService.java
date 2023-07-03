@@ -154,7 +154,7 @@ public class ServiceGoodsService {
         serviceGoodsVO.setPricePackages(pricePackages);
 
         // 3. 从远程服务中获取 courseCategory
-        CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId());
+        CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId()).getData();
         serviceGoodsVO.setCourseCategory(courseCategoryVO);
 
         return ServerResponseEntity.success(serviceGoodsVO);
@@ -298,7 +298,7 @@ public class ServiceGoodsService {
     }
 
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByCourseCategoryAndBusinessType(Long courseCategoryId, String businessType) {
-        List<CourseCategoryVO> courseCategoryVOS = courseCategoryFeignClient.getCourseCategoriesByParentId(courseCategoryId);
+        List<CourseCategoryVO> courseCategoryVOS = courseCategoryFeignClient.getCourseCategoriesByParentId(courseCategoryId).getData();
         List<Long> courseCategoryIds = courseCategoryVOS.stream().map(CourseCategoryVO::getId).collect(Collectors.toList());
         List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByCourseCategoryIds(courseCategoryIds, BusinessTypeConstant.getValueByName(businessType));
         List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, false, true, true);
@@ -445,7 +445,7 @@ public class ServiceGoodsService {
     private List<ServiceGoodsVO> _mapServiceGoodsToVO(List<ServiceGoods> serviceGoods) {
         List<ServiceGoodsVO> serviceGoodsVOS = new ArrayList<>();
         List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
-        List<CourseCategoryVO> courseCategoryVOS = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
+        List<CourseCategoryVO> courseCategoryVOS = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
         Map<Long, CourseCategoryVO> CourseCategoryIdVOMap = courseCategoryVOS.stream().collect(Collectors.toMap(CourseCategoryVO::getId, e -> e));
         for (ServiceGoods serviceGood : serviceGoods) {
             ServiceGoodsVO serviceGoodsVO = _mapServiceGoodsToVO(serviceGood);
@@ -472,7 +472,7 @@ public class ServiceGoodsService {
         Map<Long, String> courseCategoryMap = new HashMap<>();
         if (includingCourseCategory) {
             List<Long> courseCategoryIds = serviceGoods.stream().map(ServiceGoods::getCourseCategoryId).collect(Collectors.toList());
-            List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds);
+            List<CourseCategoryVO> courseCategories = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
             courseCategoryMap = courseCategories.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
         }
 
