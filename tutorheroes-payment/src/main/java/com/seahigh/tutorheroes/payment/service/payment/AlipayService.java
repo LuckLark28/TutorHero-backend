@@ -68,9 +68,8 @@ public class AlipayService {
 
     public String tradePagePay(Long orderId, Boolean balanceFirst) {
         // 拿到订单信息
-        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
         if (orderBasicInfo == null) {
-            // TODO 报警
             throw new TutorHeroesException("订单不存在");
         } else if (!orderBasicInfo.getCustomerId().equals(AuthUserContext.get().getId())) {
             throw new TutorHeroesException("订单异常！");
@@ -116,7 +115,7 @@ public class AlipayService {
 
         // 1. 验证该通知数据中的 out_trade_no 是否为商家系统中创建的订单号
         Long orderId = Long.valueOf(paramsMap.get("out_trade_no"));
-        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
         if (orderBasicInfo == null) {
             log.error("支付宝支付回调验签失败, orderId: {} 不存在", orderId);
             return res;
@@ -180,7 +179,7 @@ public class AlipayService {
         String outTradeNo = paramsMap.get("out_trade_no");
         Long demandId = Long.valueOf(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
 
-        Demand demand = demandFeignClient.getDemand(demandId);
+        Demand demand = demandFeignClient.getDemand(demandId).getData();
 
         if (demand == null) {
             throw new TutorHeroesException("支付订单不存在！");
@@ -225,13 +224,13 @@ public class AlipayService {
                     _newTopUpPayment(topUpOrderId, hashMap);
                 } else if (outTradeNo.startsWith(MagicValue.ADD_DEMAND_ORDER_PREFIX)) {
                     Long demandId = Long.valueOf(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
-                    Demand demand = demandFeignClient.getDemand(demandId);
+                    Demand demand = demandFeignClient.getDemand(demandId).getData();
                     if (demand != null && demand.getStatus().equals(DemandStatusEnum.WAIT_PAY.getValue())) {
                         _newDemandPayment(demand, hashMap);
                     }
                 } else {
                     Long orderId = Long.valueOf(outTradeNo);
-                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
                     if (OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getStatus())) {
                         _newPayment(orderBasicInfo, hashMap);
                     }

@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.remote.order.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,10 +17,9 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 @FeignClient(value = "tutorheroes-order",contextId = "demand")
 public interface DemandFeignClient {
 
-
     @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/demand")
-    Demand getDemand(@RequestParam(value = "demandId") Long demandId);
+    ServerResponseEntity<Demand> getDemand(@RequestParam(value = "demandId") Long demandId);
 
     @PutMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/demand/paid")
-    String updateDemandPaid(@RequestParam(value = "demandId") Long demandId);
+    ServerResponseEntity<String> updateDemandPaid(@RequestParam(value = "demandId") Long demandId);
 }

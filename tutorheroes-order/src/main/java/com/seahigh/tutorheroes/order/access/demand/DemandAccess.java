@@ -55,16 +55,8 @@ public class DemandAccess {
 
         QueryWrapper<Demand> demandQueryWrapper = pageUtil.retrievePage(pageDTO, demandQueryDTO);
         demandQueryWrapper.eq(status != -1, "status", status);
+        demandQueryWrapper.orderByDesc("time_created");
         return demandMapper.selectPage(page, demandQueryWrapper);
-    }
-
-    public Page<Demand> retrievePublishedDemandsByUserId(PageDTO pageDTO, Long userId, Integer status) {
-        Page<Demand> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
-        QueryWrapper<Demand> queryWrapper = queryWrapperFactory.getQueryWrapper();
-        queryWrapper.eq("user_id", userId);
-        queryWrapper.eq(status != -1, "status", status);
-        queryWrapper.orderByDesc("time_created");
-        return demandMapper.selectPage(page, queryWrapper);
     }
 
     public Boolean updateDemandStatus(Long demandId, DemandStatusEnum demandStatus) {

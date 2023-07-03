@@ -69,14 +69,14 @@ public class OrderAccess {
         return order;
     }
 
-    public boolean updateOrderStatus(Long orderId, Integer status) {
+    public void updateOrderStatus(Long orderId, Integer status) {
         Order order = new Order();
         order.setId(orderId);
         order.setStatus(status);
         if (OrderStatusEnum.WAIT_RATE.getValue().equals(status)) {
             order.setTimeClosed(TimeUtils.now());
         }
-        return orderMapper.updateById(order) == 1;
+        orderMapper.updateById(order);
     }
 
     public boolean updateOrderStatus(List<Long> orderIds, Integer status) {

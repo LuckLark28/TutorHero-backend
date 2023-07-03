@@ -42,7 +42,7 @@ public class OrderRateAccess {
         return orderRateMapper.selectList(queryWrapper);
     }
 
-    public Boolean updateById(OrderRate orderRate) {
-        return orderRateMapper.updateById(orderRate) > 0;
+    public void updateById(OrderRate orderRate) {
+        orderRateMapper.updateById(orderRate);
     }
 }

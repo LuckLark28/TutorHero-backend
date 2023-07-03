@@ -22,4 +22,6 @@ public class DemandQueryDTO {
     private BigDecimal budgetTo;
 
     private Integer status;
+
+    private Long userId;
 }

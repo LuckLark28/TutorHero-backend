@@ -31,7 +31,7 @@ public class OrderController {
 
     @PostMapping("/by-offer")
     public ServerResponseEntity<OrderVO> createOrderByOffer(@RequestBody CreateOrderDTO createOrderDTO) {
-        return orderService.createOrderByOfferId(createOrderDTO);
+        return ServerResponseEntity.success(orderService.createOrderByOfferId(createOrderDTO));
     }
 
     @GetMapping("/by-offer")
@@ -86,7 +86,8 @@ public class OrderController {
 
     @PutMapping("/close-order")
     public ServerResponseEntity<String> closeOrder(@RequestParam Long orderId) {
-        return orderService.confirmDeliveredOrder(orderId);
+        orderService.confirmDeliveredOrder(orderId);
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/orders-with")
@@ -104,12 +105,14 @@ public class OrderController {
 
     @PutMapping("/cancel-order")
     public ServerResponseEntity<String> cancelOrder(@RequestParam Long orderId) {
-        return ServerResponseEntity.success(orderService.cancelOrder(orderId));
+        orderService.cancelOrder(orderId);
+        return ServerResponseEntity.success("OK");
     }
 
     @PutMapping("/extend-auto-confirm")
     public ServerResponseEntity<String> extendConfirm(@RequestParam Long orderId) {
-        return ServerResponseEntity.success(orderService.extendConfirm(orderId));
+        orderService.extendConfirm(orderId);
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/auto-confirm-time")

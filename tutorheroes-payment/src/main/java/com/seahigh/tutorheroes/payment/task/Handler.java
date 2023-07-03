@@ -85,7 +85,7 @@ public class Handler {
                     }
                 } else if (outTradeNo.startsWith(MagicValue.ADD_DEMAND_ORDER_PREFIX)) {
                     Long demandId = Long.valueOf(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
-                    Demand demand = demandFeignClient.getDemand(demandId);
+                    Demand demand = demandFeignClient.getDemand(demandId).getData();
                     if (DemandStatusEnum.WAIT_PAY.getValue().equals(demand.getStatus())) {
                         AlipayTradeQueryResponse alipayTradeQueryResponse = alipayService.queryOrder(outTradeNo);
                         if (!"TRADE_SUCCESS".equals(alipayTradeQueryResponse.getTradeStatus()) && retry > 1) {
@@ -95,7 +95,7 @@ public class Handler {
                     }
                 } else {
                     Long orderId = Long.parseLong(outTradeNo);
-                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
                     if (OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getStatus())) {
                         AlipayTradeQueryResponse alipayTradeQueryResponse = alipayService.queryOrder(outTradeNo);
                         if (!"TRADE_SUCCESS".equals(alipayTradeQueryResponse.getTradeStatus()) && retry > 1) {
@@ -125,13 +125,13 @@ public class Handler {
                     }
                 } else if (outTradeNo.startsWith(MagicValue.ADD_DEMAND_ORDER_PREFIX)) {
                     Long demandId = Long.parseLong(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
-                    Demand demand = demandFeignClient.getDemand(demandId);
+                    Demand demand = demandFeignClient.getDemand(demandId).getData();
                     if (DemandStatusEnum.WAIT_PAY.getValue().equals(demand.getStatus())) {
                         transaction = wxpayService.queryOrder(outTradeNo);
                     }
                 } else {
                     Long orderId = Long.parseLong(outTradeNo);
-                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
                     if (OrderStatusEnum.PENDING_PAYMENT.getValue().equals(orderBasicInfo.getStatus())) {
                         transaction = wxpayService.queryOrder(outTradeNo);
                     }

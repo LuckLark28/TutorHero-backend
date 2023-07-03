@@ -32,7 +32,7 @@ public class DeliveryStrategy implements ActivityStrategy {
 
         // 发送邮件通知客户
         EmailDTO emailDTO = new EmailDTO();
-        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(activityDTO.getOrderId());
+        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(activityDTO.getOrderId()).getData();
         emailDTO.setContent(String.format("%s-%s-%s", orderBasicInfo.getCustomerId(), AuthUserContext.get().getId(), activityDTO.getOrderId()));
         emailFeignClient.sendOrderDeliveredEmail(emailDTO);
 

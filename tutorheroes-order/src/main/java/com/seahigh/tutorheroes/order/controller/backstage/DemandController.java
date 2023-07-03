@@ -35,6 +35,6 @@ public class DemandController {
         log.info("page size: {}, page num: {}", pageDTO.getPageSize(), pageDTO.getPageNum());
         log.info("demandQueryDTO: {}", demandQueryDTO);
 
-        return demandService.getDemandsInPage(pageDTO, demandQueryDTO, demandQueryDTO.getStatus());
+        return ServerResponseEntity.success(demandService.getDemandsInPage(pageDTO, demandQueryDTO, demandQueryDTO.getStatus()));
     }
 }

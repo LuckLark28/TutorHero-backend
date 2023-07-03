@@ -65,7 +65,7 @@ public class WalletAccountService {
     public String balancePay(Long orderId) {
         if (lock.tryLock(500, TimeUnit.MILLISECONDS)) {
             // 拿到订单信息
-            OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+            OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
             if (orderBasicInfo == null) {
                 throw new TutorHeroesException("订单不存在");
             } else if (!orderBasicInfo.getCustomerId().equals(AuthUserContext.get().getId())) {
@@ -123,7 +123,7 @@ public class WalletAccountService {
     public String balancePayDemand(Long demandId) {
         if (lock.tryLock(500, TimeUnit.MILLISECONDS)) {
             try {
-                Demand demand = demandFeignClient.getDemand(demandId);
+                Demand demand = demandFeignClient.getDemand(demandId).getData();
                 if (!Objects.equals(demand.getStatus(), DemandStatusEnum.WAIT_PAY.getValue())) {
                     throw new TutorHeroesException("需求状态异常！");
                 }

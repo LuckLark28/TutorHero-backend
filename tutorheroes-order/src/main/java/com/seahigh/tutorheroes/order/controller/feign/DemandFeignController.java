@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.order.controller.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.service.demand.DemandService;
 import com.seahigh.tutorheroes.remote.order.feign.DemandFeignClient;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
@@ -18,13 +19,13 @@ public class DemandFeignController implements DemandFeignClient {
     private DemandService demandService;
 
     @Override
-    public Demand getDemand(Long demandId) {
-        return demandService.getDemandModel(demandId);
+    public ServerResponseEntity<Demand> getDemand(Long demandId) {
+        return ServerResponseEntity.success(demandService.getDemandModel(demandId));
     }
 
     @Override
-    public String updateDemandPaid(Long demandId) {
+    public ServerResponseEntity<String> updateDemandPaid(Long demandId) {
         demandService.updateDemandPaid(demandId);
-        return "OK";
+        return ServerResponseEntity.success("OK");
     }
 }

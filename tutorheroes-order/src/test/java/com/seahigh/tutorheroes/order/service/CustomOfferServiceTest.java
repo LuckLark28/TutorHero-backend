@@ -87,9 +87,7 @@ class CustomOfferServiceTest {
     @Test
     public void testCreate() {
         CustomOfferDTO customOfferDTO = new CustomOfferDTO();
-        ServerResponseEntity<CustomOfferVO> customOfferVOServerResponseEntity = customOfferService.create(customOfferDTO);
-        assertTrue(customOfferVOServerResponseEntity.isSuccess());
-        CustomOfferVO data = customOfferVOServerResponseEntity.getData();
+        CustomOfferVO data = customOfferService.create(customOfferDTO);
         System.out.println(data.toString());
         assertEquals(SERVICE_GOODS_ID, Long.valueOf(data.getServiceGoodsId()));
         assertEquals(TARGET_USER_ID, Long.valueOf(data.getTargetUserId()));

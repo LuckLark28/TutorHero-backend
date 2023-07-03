@@ -79,7 +79,10 @@ public class WxpayService {
 
     public String getPayUrl(Long orderId, Boolean balanceFirst) {
         log.info("orderId: {}", orderId);
-        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
+        OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
+        if (orderBasicInfo == null) {
+            throw new TutorHeroesException("订单不存在");
+        }
 
         ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(orderBasicInfo.getServiceGoodsId(), false, false, false).getData();
 
@@ -100,7 +103,7 @@ public class WxpayService {
     }
 
     public String moreDemandPayment(Long demandId) {
-        Demand demand = demandFeignClient.getDemand(demandId);
+        Demand demand = demandFeignClient.getDemand(demandId).getData();
         if (demand == null) {
             throw new TutorHeroesException("充值订单不存在");
         } else if (!demand.getStatus().equals(DemandStatusEnum.WAIT_PAY.getValue())) {
@@ -127,7 +130,7 @@ public class WxpayService {
                     long demandId = Long.parseLong(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
                     _newDemandPayment(demandId, transaction);
                 } else {
-                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(transaction.getOutTradeNo()));
+                    OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(transaction.getOutTradeNo())).getData();
                     _newPayment(orderBasicInfo, transaction);
                 }
             }
@@ -172,7 +175,7 @@ public class WxpayService {
                 Long demandId = Long.valueOf(outTradeNo.replace(MagicValue.ADD_DEMAND_ORDER_PREFIX, ""));
                 _newDemandPayment(demandId, transaction);
             } else {
-                OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(outTradeNo));
+                OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(Long.valueOf(outTradeNo)).getData();
                 _newPayment(orderBasicInfo, transaction);
             }
         }
@@ -210,7 +213,7 @@ public class WxpayService {
     private void _newDemandPayment(Long demandId, Transaction transaction) {
         if (lock.tryLock()) {
             try {
-                Demand demand = demandFeignClient.getDemand(demandId);
+                Demand demand = demandFeignClient.getDemand(demandId).getData();
                 if (demand == null) {
                     throw new TutorHeroesException("充值订单不存在");
                 } else if (!demand.getStatus().equals(DemandStatusEnum.WAIT_PAY.getValue())) {

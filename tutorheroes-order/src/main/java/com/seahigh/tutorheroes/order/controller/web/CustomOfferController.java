@@ -28,7 +28,7 @@ public class CustomOfferController {
 
     @PostMapping
     public ServerResponseEntity<CustomOfferVO> createCustomOffer(@Valid @RequestBody CustomOfferDTO customOfferDTO) {
-        return customOfferService.create(customOfferDTO);
+        return ServerResponseEntity.success(customOfferService.create(customOfferDTO));
     }
 
     @PutMapping

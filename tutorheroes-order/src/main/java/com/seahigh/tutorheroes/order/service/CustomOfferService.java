@@ -63,7 +63,7 @@ public class CustomOfferService {
     private DemandAccess demandAccess;
 
     @Transactional
-    public ServerResponseEntity<CustomOfferVO> create(CustomOfferDTO customOfferDTO) {
+    public CustomOfferVO create(CustomOfferDTO customOfferDTO) {
         log.info("CustomOfferService.create: 入参 {}", customOfferDTO);
         // 新建 CustomerOffer 记录
         CustomOffer customOffer = BeanUtil.copyProperties(customOfferDTO, CustomOffer.class, "businessType");
@@ -84,12 +84,12 @@ public class CustomOfferService {
         Map<String, String> collect = customOfferExtraFields.stream().collect(Collectors.toMap(CustomOfferExtraField::getFieldKey, CustomOfferExtraField::getFieldValue));
         customOfferVO.setExtraFields(collect);
 
-        // 添加延时任务，24小时以后，如果订单没有成交，则自动失效
         if (customOffer.getDemandId() == null) {
+            // 如果是自定义报价，需要添加延时任务，24小时以后，如果订单没有成交，则自动失效
             RedisUtil.addZSet(TaskEnum.OFFER_TIMEOUT.getKey(), customOffer.getId().toString(), TimeUtils.now() + 60 * 60 * 24);
         }
 
-        return ServerResponseEntity.success(customOfferVO);
+        return customOfferVO;
     }
 
     public CustomOfferVO update(CustomOfferDTO customOfferDTO) {
@@ -97,11 +97,9 @@ public class CustomOfferService {
         CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(customOfferDTO.getId());
         if (customOffer == null) {
             throw new TutorHeroesException("报价不存在");
-        }
-        if (!customOffer.getTutorId().equals(AuthUserContext.get().getId())) {
-            throw new TutorHeroesException("报价异常");
-        }
-        if (!customOffer.getStatus().equals(CustomOfferStatusEnum.VALID.getValue())) {
+        } else if (!customOffer.getTutorId().equals(AuthUserContext.get().getId())) {
+            throw new TutorHeroesException("你没有权限");
+        } else if (!customOffer.getStatus().equals(CustomOfferStatusEnum.VALID.getValue())) {
             throw new TutorHeroesException("报价状态不允许修改！");
         }
 
@@ -182,10 +180,6 @@ public class CustomOfferService {
         ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, true, true).getData();
 
         return customOfferBeanUtil.mapModelToCustomOfferVO(customOffer, customOfferExtraFields, serviceBasicInfo);
-    }
-
-    public List<CustomOfferVO> getCustomOfferList(List<Long> customOfferIds) {
-        return getCustomOfferList(customOfferIds, true);
     }
 
     public List<CustomOfferVO> getCustomOfferList(List<Long> customOfferIds, Boolean includingExtraFields) {

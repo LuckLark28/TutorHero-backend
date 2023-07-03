@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.BackstageOrderQueryDTO;
 import com.seahigh.tutorheroes.order.DTO.CreateOrderDTO;
@@ -62,7 +61,7 @@ public class OrderService {
 
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
-    public ServerResponseEntity<OrderVO> createOrderByOfferId(CreateOrderDTO createOrderDTO) {
+    public OrderVO createOrderByOfferId(CreateOrderDTO createOrderDTO) {
         Order order = orderAccess.retrieveValidOrder(createOrderDTO.getOfferId(), OrderSourceEnum.OFFER);
         if (order != null) {
             // 让原来的订单删掉，原因：用户可能使用了不同的优惠券，导致价格变化，进而会导致微信或支付宝支付错误，所以需要重新生成订单
@@ -100,7 +99,7 @@ public class OrderService {
             useCouponDTO.setUserCouponId(createOrderDTO.getCouponUserMapId());
             couponFeignClient.preUseCoupon(useCouponDTO);
         }
-        return ServerResponseEntity.success(BeanUtil.copyProperties(orderToSave, OrderVO.class));
+        return BeanUtil.copyProperties(orderToSave, OrderVO.class);
     }
 
     public Order getOrder(Long orderId) {
@@ -118,17 +117,13 @@ public class OrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public String updateOrderPaid(Long orderId) {
+    public void updateOrderPaid(Long orderId) {
         Order order = orderAccess.retrieveOrder(orderId);
         if (order == null) {
             // TODO 报警
             throw new TutorHeroesException("订单不存在");
         }
-        boolean updated = orderAccess.updateOrderStatus(orderId, OrderStatusEnum.IN_PROGRESS.getValue());
-        if (!updated) {
-            // TODO 报警
-            return "update order failed";
-        }
+        orderAccess.updateOrderStatus(orderId, OrderStatusEnum.IN_PROGRESS.getValue());
         // 更新报价状态, 同时删除 offer 的定时任务
         if (order.getOfferId() != null) {
             CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(order.getOfferId());
@@ -157,11 +152,10 @@ public class OrderService {
             RedisUtil.removeZSet(TaskEnum.OFFER_TIMEOUT.getKey(), order.getOfferId().toString());
 
         }
-        return "update order paid success";
     }
 
-    public Boolean updateOrderStatus(Long orderId, OrderStatusEnum orderStatusEnum) {
-        return orderAccess.updateOrderStatus(orderId, orderStatusEnum.getValue());
+    public void updateOrderStatus(Long orderId, OrderStatusEnum orderStatusEnum) {
+        orderAccess.updateOrderStatus(orderId, orderStatusEnum.getValue());
     }
 
     public Boolean getOrderPaidStatus(Long orderId) {
@@ -187,23 +181,19 @@ public class OrderService {
 
     @GlobalTransactional
     @Transactional(rollbackFor = Exception.class)
-    public ServerResponseEntity<String> confirmDeliveredOrder(Long orderId) {
+    public void confirmDeliveredOrder(Long orderId) {
         Order order = orderAccess.retrieveOrder(orderId);
-        if (!order.getStatus().equals(OrderStatusEnum.DELIVERED.getValue())) {
-            return ServerResponseEntity.showFailMsg("订单状态异常！");
+        if (!OrderStatusEnum.DELIVERED.getValue().equals(order.getStatus())) {
+            throw new TutorHeroesException("订单状态异常！");
         }
 
-        if (orderAccess.updateOrderStatus(orderId, OrderStatusEnum.WAIT_RATE.getValue())) {
-            // 定时任务，14 天后自动评价
-            RedisUtil.addZSet(TaskEnum.AUTO_RATE.getKey(), orderId.toString(), TimeUtils.now() + 86400 * 14);
+        orderAccess.updateOrderStatus(orderId, OrderStatusEnum.WAIT_RATE.getValue());
 
-            // 把款打到 tutor 的冷静期余额
-            walletFeignClient.addTutorIncomeToWalletCoolingOff(orderId, _calculateTutorIncome(order.getPrice()), order.getTutorId());
+        // 定时任务，14 天后自动评价
+        RedisUtil.addZSet(TaskEnum.AUTO_RATE.getKey(), orderId.toString(), TimeUtils.now() + 86400 * 14);
 
-            return ServerResponseEntity.success("成功关闭订单！");
-        } else {
-            return ServerResponseEntity.showFailMsg("关闭订单失败！");
-        }
+        // 把款打到 tutor 的冷静期余额
+        walletFeignClient.addTutorIncomeToWalletCoolingOff(orderId, _calculateTutorIncome(order.getPrice()), order.getTutorId());
     }
 
     public List<Order> getOrdersWithAsTutor(Long customerId) {
@@ -227,12 +217,11 @@ public class OrderService {
         return totalIncome;
     }
 
-    public String extendConfirm(Long orderId) {
+    public void extendConfirm(Long orderId) {
         Double currentTs = RedisUtil.getScoreByKeyAndValue(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString());
         RedisUtil.removeZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString());
         // 在原来基础上延长 4 天
         RedisUtil.addZSet(TaskEnum.DELIVERY_CONFIRM.getKey(), orderId.toString(), currentTs.longValue() + 86400 * 4);
-        return "OK";
     }
 
     public Long getAutoConfirmTime(Long orderId) {
@@ -243,6 +232,25 @@ public class OrderService {
         return score.longValue();
     }
 
+    @GlobalTransactional
+    public void cancelOrder(Long orderId) {
+        Order order = orderAccess.retrieveOrder(orderId);
+        if (order == null) {
+            throw new TutorHeroesException("订单不存在！");
+        }
+        Integer status = order.getStatus();
+        if (!OrderStatusEnum.IN_PROGRESS.getValue().equals(status) && !OrderStatusEnum.DELIVERED.getValue().equals(status) && !OrderStatusEnum.REVISION.getValue().equals(status)) {
+            throw new TutorHeroesException("订单状态异常, 无法取消！");
+        } else if (!order.getTutorId().equals(AuthUserContext.get().getId())) {
+            throw new TutorHeroesException("您无权取消该订单！");
+        }
+
+        orderAccess.updateOrderStatus(orderId, OrderStatusEnum.REFUNDED.getValue());
+        // 退款到客户的钱包
+        BigDecimal priceToRefund = order.getPrice().add(order.getServiceFee()).subtract(order.getDiscountAmount());
+        walletFeignClient.addOrderRefund(orderId, priceToRefund, order.getCustomerId());
+    }
+
     private BigDecimal _calculateServiceFee(BigDecimal price) {
         // 5% 的服务费
         return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.HALF_UP);
@@ -251,27 +259,5 @@ public class OrderService {
     private BigDecimal _calculateTutorIncome(BigDecimal price) {
         // 抽取 20% 手续费
         return price.multiply(new BigDecimal(80)).divide(new BigDecimal(100), RoundingMode.HALF_UP);
-    }
-
-    @GlobalTransactional
-    public String cancelOrder(Long orderId) {
-        Order order = orderAccess.retrieveOrder(orderId);
-        if (order == null) {
-            throw new TutorHeroesException("订单不存在！");
-        }
-        Integer status = order.getStatus();
-        if (!OrderStatusEnum.IN_PROGRESS.getValue().equals(status) && !OrderStatusEnum.DELIVERED.getValue().equals(status) && !OrderStatusEnum.REVISION.getValue().equals(status)) {
-            throw new TutorHeroesException("订单状态异常, 无法取消！");
-        }
-        if (!orderAccess.updateOrderStatus(orderId, OrderStatusEnum.REFUNDED.getValue())) {
-            throw new TutorHeroesException("取消订单失败, 请重试或联系客服！");
-        } else if (!order.getTutorId().equals(AuthUserContext.get().getId())) {
-            throw new TutorHeroesException("您无权取消该订单！");
-        }
-        // 退款到客户的钱包
-        BigDecimal priceToRefund = order.getPrice().add(order.getServiceFee()).subtract(order.getDiscountAmount());
-        walletFeignClient.addOrderRefund(orderId, priceToRefund, order.getCustomerId());
-
-        return "OK";
     }
 }

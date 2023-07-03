@@ -9,7 +9,6 @@ import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandDTO;
 import com.seahigh.tutorheroes.order.DTO.demand.DemandQueryDTO;
@@ -46,7 +45,7 @@ public class DemandService {
     @Resource
     private OrderAccess orderAccess;
 
-    public ServerResponseEntity<String> createDemand(DemandDTO demandDTO) {
+    public Long createDemand(DemandDTO demandDTO) {
         // 每天最多发布两次需求，否则需要额外收费
         String cacheKey = DemandCacheNames.DEMAND_LIMIT + CacheNames.UNION + AuthUserContext.get().getId();
         Integer demandLimit = RedisUtil.get(cacheKey);
@@ -68,10 +67,8 @@ public class DemandService {
             RedisUtil.addZSet(TaskEnum.DEMAND_TIMEOUT.getKey(), demand.getId().toString(), TimeUtils.now() + 86400 * 7);
             // 减少一次发布的机会
             RedisUtil.set(cacheKey, demandLimit - 1, DateUtil.endOfDay(new Date()).getTime());
-            return ServerResponseEntity.success(demand.getId().toString());
-        } else {
-            return ServerResponseEntity.showFailMsg(demand.getId().toString());
         }
+        return demand.getId();
     }
 
     public Boolean publishDemand(Long demandId) {
@@ -104,7 +101,7 @@ public class DemandService {
         return demandBeanUtil._mapModelToDemandVO(demand);
     }
 
-    public ServerResponseEntity<PageVO<DemandVO>> getDemandsInPage(PageDTO pageDTO, DemandQueryDTO demandQueryDTO, Integer status) {
+    public PageVO<DemandVO> getDemandsInPage(PageDTO pageDTO, DemandQueryDTO demandQueryDTO, Integer status) {
         Page<Demand> demandPage = demandAccess.retrieveDemandPage(pageDTO, demandQueryDTO, status);
 
         PageVO<DemandVO> pageVO = new PageVO<>();
@@ -114,23 +111,10 @@ public class DemandService {
         List<Demand> demands = demandPage.getRecords();
         pageVO.setList(demandBeanUtil._mapModelToDemandVO(demands));
 
-        return ServerResponseEntity.success(pageVO);
+        return pageVO;
     }
 
-    public ServerResponseEntity<PageVO<DemandVO>> getSelfPublishedDemandInPage(PageDTO pageDTO, Long userId, Integer status) {
-        Page<Demand> demandPage = demandAccess.retrievePublishedDemandsByUserId(pageDTO, userId, status);
-
-        PageVO<DemandVO> pageVO = new PageVO<>();
-        pageVO.setTotal(demandPage.getTotal());
-        pageVO.setCurrent(demandPage.getCurrent());
-
-        List<Demand> demands = demandPage.getRecords();
-        pageVO.setList(demandBeanUtil._mapModelToDemandVO(demands));
-
-        return ServerResponseEntity.success(pageVO);
-    }
-
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void demandTimeout(Long demandId) {
         demandAccess.updateDemandStatus(demandId, DemandStatusEnum.TIME_OUT);
         // 需求所有的报价失效
@@ -143,10 +127,6 @@ public class DemandService {
             List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
             orderAccess.updateOrderStatus(orderIds, CustomOfferStatusEnum.TIMEOUT.getValue());
         }
-    }
-
-    public static void main(String[] args) {
-        System.out.println();
     }
 
     public Demand getDemandModel(Long demandId) {

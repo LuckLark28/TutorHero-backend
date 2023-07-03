@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.remote.order.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -18,17 +19,14 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 public interface OrderFeignClient {
 
     @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/basic-info")
-    OrderBasicInfoVO getOrderBasicInfo(@RequestParam(value = "orderId") Long orderId);
+    ServerResponseEntity<OrderBasicInfoVO> getOrderBasicInfo(@RequestParam(value = "orderId") Long orderId);
 
     @PutMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/order-paid")
-    String orderPaid(@RequestParam(value = "orderId") Long orderId);
+    ServerResponseEntity<Void> orderPaid(@RequestParam(value = "orderId") Long orderId);
 
     @PutMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/order-delivered")
-    Boolean orderDelivered(@RequestParam(value = "orderId") Long orderId);
-
-    @PutMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/order-closed")
-    Boolean orderConfirmDelivered(@RequestParam(value = "orderId") Long orderId);
+    ServerResponseEntity<Void> orderDelivered(@RequestParam(value = "orderId") Long orderId);
 
     @PutMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/order/need-review")
-    Boolean orderNeedReviewed(@RequestParam(value = "orderId") Long orderId);
+    ServerResponseEntity<Void> orderNeedReviewed(@RequestParam(value = "orderId") Long orderId);
 }

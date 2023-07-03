@@ -23,14 +23,12 @@ import java.util.List;
 public class DemandController {
     @Resource
     private DemandService demandService;
-//    @Resource
-//    private BidService bidService;
     @Resource
     private TutorFeignClient tutorFeignClient;
 
     @PostMapping
-    public ServerResponseEntity<String> createNewDemand(@Valid @RequestBody DemandDTO demandDTO) {
-        return demandService.createDemand(demandDTO);
+    public ServerResponseEntity<Long> createNewDemand(@Valid @RequestBody DemandDTO demandDTO) {
+        return ServerResponseEntity.success(demandService.createDemand(demandDTO));
     }
 
     @GetMapping
@@ -58,7 +56,7 @@ public class DemandController {
             return ServerResponseEntity.showFailMsg("专业方向不能为空");
         }
 
-        return demandService.getDemandsInPage(pageDTO, demandQueryDTO, DemandStatusEnum.WAIT_BIDDING.getValue());
+        return ServerResponseEntity.success(demandService.getDemandsInPage(pageDTO, demandQueryDTO, DemandStatusEnum.WAIT_BIDDING.getValue()));
     }
 
     /**
@@ -68,17 +66,14 @@ public class DemandController {
      */
     @GetMapping("/user-page")
     public ServerResponseEntity<PageVO<DemandVO>> getSelfPublishedDemand(@Valid PageDTO pageDTO, Integer status) {
-        return demandService.getSelfPublishedDemandInPage(pageDTO, AuthUserContext.get().getId(), status);
+        DemandQueryDTO demandQueryDTO = new DemandQueryDTO();
+        demandQueryDTO.setUserId(AuthUserContext.get().getId());
+        return ServerResponseEntity.success(demandService.getDemandsInPage(pageDTO, demandQueryDTO, status));
+//        demandService.getSelfPublishedDemandInPage(pageDTO, AuthUserContext.get().getId(), status);
     }
 
     @PutMapping("/publish")
     public ServerResponseEntity<Boolean> publishDemand(@RequestParam Long demandId) {
         return ServerResponseEntity.success(demandService.publishDemand(demandId));
     }
-
-//    @GetMapping("/public-demand")
-//    public ServerResponseEntity<PageVO<DemandVO>> getPublicDemandInPage(@Valid PageDTO pageDTO, DemandQueryDTO demandQueryDTO){
-//        log.info("page size: {}, page num: {}", pageDTO.getPageSize(), pageDTO.getPageNum());
-//        return demandService.getPublicDemandsInPage(pageDTO, demandQueryDTO);
-//    }
 }

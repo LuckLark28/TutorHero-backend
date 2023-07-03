@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.order.service;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.order.DTO.OrderRateDTO;
 import com.seahigh.tutorheroes.order.VO.OrderRateVO;
@@ -20,7 +21,6 @@ import io.seata.common.util.StringUtils;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.GetMapping;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -44,13 +44,13 @@ public class OrderRateService {
     @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
 
-    public ServerResponseEntity<PageVO<OrderRateVO>> getServiceRatePage(Long serviceGoodsId, Integer page, Integer size) {
+    public PageVO<OrderRateVO> getServiceRatePage(Long serviceGoodsId, Integer page, Integer size) {
         Page<OrderRate> orderRatePage = orderRateAccess.retrieveOrderRatesByServiceGoodsId(serviceGoodsId, page, size);
         PageVO<OrderRateVO> pageVO = new PageVO<>();
         BeanUtil.copyProperties(orderRatePage, pageVO);
         if (pageVO.getTotal() == 0) {
             pageVO.setList(Collections.emptyList());
-            return ServerResponseEntity.success(pageVO);
+            return pageVO;
         }
 
         List<OrderRate> records = orderRatePage.getRecords();
@@ -67,7 +67,7 @@ public class OrderRateService {
         log.info(orderRateVOList.toString());
 
         pageVO.setList(orderRateVOList);
-        return ServerResponseEntity.success(pageVO);
+        return pageVO;
     }
 
     public ServerResponseEntity<List<OrderRateVO>> getOrderRateByOrderId(Long orderId) {
@@ -82,20 +82,20 @@ public class OrderRateService {
      * 这里处理的逻辑是：
      * 1. 系统默认评价是五星好评
      * 2. 如果是系统默认评价，用户可以 追评，此时需要修改原来的默认好评（而不是新增评论）
-     * 3. 如果是用户自己评价，用户不可以追评，此时需要新增评论
+     * 3. 如果是用户自己评价，用户不可以追评
      * @param orderRateDTO 评价信息
      * @param isDefault 是否是系统默认评价
      * @return 评价信息
      */
     @GlobalTransactional
-    public ServerResponseEntity<OrderRateVO> createOrderRate(OrderRateDTO orderRateDTO, Boolean isDefault) {
+    public OrderRateVO createOrderRate(OrderRateDTO orderRateDTO, Boolean isDefault) {
         Long orderId = orderRateDTO.getOrderId();
         List<OrderRate> orderRates = orderRateAccess.retrieveOrderRatesByOrderId(orderId);
         OrderRate orderRate;
         if (orderRates.size() != 0) {
             orderRate = orderRates.get(0);
             if (!Objects.equals(orderRate.getRateType(), RateTypeEnum.AUTO.getValue())) {
-                return ServerResponseEntity.showFailMsg("订单已评价, 请勿重复评价");
+                throw new TutorHeroesException("订单已评价, 请勿重复评价");
             }
             BeanUtil.copyProperties(orderRateDTO, orderRate);
             orderRate.setRateType(RateTypeEnum.SECOND.getValue());
@@ -111,9 +111,7 @@ public class OrderRateService {
 
         OrderRate savedOrderRate;
         if (orderRate.getId() != null) {
-            if (orderRateAccess.updateById(orderRate)) {
-                throw new RuntimeException("修改订单评价失败");
-            }
+            orderRateAccess.updateById(orderRate);
             savedOrderRate = orderRate;
         } else {
             savedOrderRate = orderRateAccess.createNew(orderRate);
@@ -132,7 +130,7 @@ public class OrderRateService {
         serviceRateStatisticsDTO.setBreakdown3Star(breakdownScore.get(2));
         serviceRateStatisticsDTO.setIsSecond(orderRate.getId() != null);
         serviceGoodsFeignClient.updateServiceStatistics(serviceRateStatisticsDTO);
-        return ServerResponseEntity.success(_mapOrderRateToVO(savedOrderRate));
+        return _mapOrderRateToVO(savedOrderRate);
     }
 
     private OrderRateVO _mapOrderRateToVO(OrderRate orderRate) {

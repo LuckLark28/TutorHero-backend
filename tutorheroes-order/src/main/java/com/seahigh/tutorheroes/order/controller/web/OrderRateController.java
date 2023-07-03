@@ -26,7 +26,7 @@ public class OrderRateController {
     public ServerResponseEntity<PageVO<OrderRateVO>> getOrderRatePage(@RequestParam Long serviceGoodsId,
                                                                       @RequestParam Integer page,
                                                                       @RequestParam Integer size) {
-        return orderRateService.getServiceRatePage(serviceGoodsId, page, size);
+        return ServerResponseEntity.success(orderRateService.getServiceRatePage(serviceGoodsId, page, size));
     }
 
     @GetMapping("/by-order")
@@ -36,6 +36,6 @@ public class OrderRateController {
 
     @PostMapping
     public ServerResponseEntity<OrderRateVO> createOrderRate(@Valid @RequestBody OrderRateDTO orderRateDTO) {
-        return orderRateService.createOrderRate(orderRateDTO, false);
+        return ServerResponseEntity.success(orderRateService.createOrderRate(orderRateDTO, false));
     }
 }
