@@ -80,9 +80,9 @@ public class ServiceGoodsService {
      * @param serviceGoodsDTO 前端传进来的服务商品信息
      * @return 新增成功的服务商品的 id
      */
-    @Transactional
-    public ServerResponseEntity<String> saveNewServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
-        log.info("新增服务商品: {}", serviceGoodsDTO);
+    @Transactional(rollbackFor = Exception.class)
+    public Long saveNewServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
+        log.info("新增服务商品: 外部传参: {}", serviceGoodsDTO);
         // 1. 新建服务商品的基本信息
         ServiceGoods serviceGoods = _mapDTOToServiceGoods(serviceGoodsDTO);
         log.info("新增服务商品的基本信息: {}", serviceGoods);
@@ -105,17 +105,17 @@ public class ServiceGoodsService {
         serviceRateStatistics.setTutorId(AuthUserContext.get().getId());
         serviceRateStatistics.setBusinessType(serviceGoods.getBusinessType());
         serviceRateStatisticsAccess.createNew(serviceRateStatistics);
-        return ServerResponseEntity.success(serviceGoods.getId().toString());
+        return serviceGoods.getId();
     }
 
-    @Transactional
-    public ServerResponseEntity<String> updateServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
+    @Transactional(rollbackFor = Exception.class)
+    public void updateServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(serviceGoodsDTO.getId());
         log.info("修改 ServiceGoods 表 开始");
         log.info("数据库里的 serviceGoods: {}", serviceGoods);
         if (!Objects.equals(serviceGoods.getTutorId(), AuthUserContext.get().getId()) && !Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.WEB.value())) {
             log.info("用户没有权限修改他人的信息，正常返回");
-            return ServerResponseEntity.showFailMsg("你没有权限");
+            throw new TutorHeroesException("你没有权限!");
         }
         // 1. 修改 ServiceGoods 表
         ServiceGoods passedInServiceGoods = _mapDTOToServiceGoods(serviceGoodsDTO);
@@ -134,9 +134,6 @@ public class ServiceGoodsService {
         if (serviceGoodsChanged || pricePackageChanged) {
             serviceGoodsAccess.updateServiceGoodsStatus(serviceGoodsDTO.getId(), ServiceGoodsStatusConstant.DRAFT);
         }
-
-        return ServerResponseEntity.success("修改成功");
-
     }
 
     /**
@@ -144,7 +141,7 @@ public class ServiceGoodsService {
      * @param id servideGoods 的 id
      * @return serviceGoods 的所有信息，除了 tutor
      */
-    public ServerResponseEntity<ServiceGoodsVO> getServiceGoods(Long id) {
+    public ServiceGoodsVO getServiceGoods(Long id) {
         // 1. 拿到 serviceGoods 的基本信息
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         ServiceGoodsVO serviceGoodsVO = _mapServiceGoodsToVO(serviceGoods);
@@ -157,70 +154,67 @@ public class ServiceGoodsService {
         CourseCategoryVO courseCategoryVO = courseCategoryFeignClient.getCourseCategoryById(serviceGoods.getCourseCategoryId()).getData();
         serviceGoodsVO.setCourseCategory(courseCategoryVO);
 
-        return ServerResponseEntity.success(serviceGoodsVO);
+        return serviceGoodsVO;
     }
 
-    public ServerResponseEntity<String> publishService(Long id) {
+    public void publishService(Long id) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         if (!serviceGoods.getStatus().equals(ServiceGoodsStatusConstant.DRAFT)) {
-            return ServerResponseEntity.showFailMsg("服务商品状态异常");
+            throw new TutorHeroesException("服务商品状态异常");
         }
 
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.AUDITING);
 
-        // 发送企业微信通知
+        // 发送企业微信通知, 因为需要审核
         ServiceGoodsNotificationDTO serviceGoodsNotificationDTO = BeanUtil.copyProperties(serviceGoods, ServiceGoodsNotificationDTO.class);
         serviceGoodsNotificationDTO.setBusinessType(BusinessTypeConstant.getNameByValue(serviceGoods.getBusinessType()));
         serviceGoodsNotificationDTO.setImageUrl(serviceGoods.getImages().split(",")[0]);
         wechatRobotClient.sendNewGoodsAuditMessage(serviceGoodsNotificationDTO);
-
-        return ServerResponseEntity.success("发布成功！");
     }
 
-    public ServerResponseEntity<String> auditPass(Long id) {
+    public void auditPass(Long id) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         if (!serviceGoods.getStatus().equals(ServiceGoodsStatusConstant.AUDITING)) {
-            return ServerResponseEntity.showFailMsg("服务商品状态异常");
+            throw new TutorHeroesException("服务商品状态异常");
         }
 
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.ON_SALE);
-        return ServerResponseEntity.success("审核通过！");
     }
 
-    public ServerResponseEntity<String> auditReject(Long id) {
+    public void auditReject(Long id) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         if (!serviceGoods.getStatus().equals(ServiceGoodsStatusConstant.AUDITING)) {
-            return ServerResponseEntity.showFailMsg("服务商品状态异常");
+            throw new TutorHeroesException("服务商品状态异常");
         }
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.REJECTED);
-        return ServerResponseEntity.success("审核驳回！");
     }
 
-    public ServerResponseEntity<String> offSale(Long id) {
+    public void offSale(Long id) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         if (!serviceGoods.getStatus().equals(ServiceGoodsStatusConstant.ON_SALE)) {
-            return ServerResponseEntity.showFailMsg("服务商品状态异常");
+            throw new TutorHeroesException("服务商品状态异常");
         }
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.VIOLATION);
-        return ServerResponseEntity.success("下架成功！");
     }
 
-    public ServerResponseEntity<String> pause(Long id) {
+    public void pause(Long id) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         if (!serviceGoods.getStatus().equals(ServiceGoodsStatusConstant.ON_SALE)) {
-            return ServerResponseEntity.showFailMsg("服务商品状态异常");
+            throw new TutorHeroesException("服务商品状态异常");
         }
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.PAUSED);
-        return ServerResponseEntity.success("暂停成功！");
     }
 
-    public ServerResponseEntity<String> onSale(Long id) {
+    public void onSale(Long id) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(id);
         if (!serviceGoods.getStatus().equals(ServiceGoodsStatusConstant.PAUSED)) {
-            return ServerResponseEntity.showFailMsg("服务商品状态异常");
+            throw new TutorHeroesException("服务商品状态异常");
         }
         serviceGoodsAccess.updateServiceGoodsStatus(id, ServiceGoodsStatusConstant.ON_SALE);
-        return ServerResponseEntity.success("上架成功！");
+    }
+
+    public void offSaleTutorServiceGoods(Long tutorId, List<Long> courseCategoryIds) {
+        serviceGoodsAccess.offSaleTutorServiceGoods(tutorId, courseCategoryIds);
     }
 
     public ServiceGoodsBasicInfoVO getServiceGoodsBasicInfo(Long id, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
@@ -240,7 +234,7 @@ public class ServiceGoodsService {
         return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoodsList, includingCourseCategory, includingTutor, includingRate);
     }
 
-    public ServerResponseEntity<PageVO<ServiceGoodsVO>> getServiceGoodsInPage(PageDTO pageDTO, BackstageServiceQueryDTO queryDTO) {
+    public PageVO<ServiceGoodsVO> getServiceGoodsInPage(PageDTO pageDTO, BackstageServiceQueryDTO queryDTO) {
         Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsInPage(pageDTO, queryDTO);
 
         PageVO<ServiceGoodsVO> pageVO = new PageVO<>();
@@ -250,24 +244,23 @@ public class ServiceGoodsService {
         List<ServiceGoods> records = serviceGoodsPage.getRecords();
         if (records.size() == 0) {
             pageVO.setList(Collections.emptyList());
-            return ServerResponseEntity.success(pageVO);
+            return pageVO;
         }
 
         List<ServiceGoodsVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToVO(records);
         pageVO.setList(serviceGoodsBasicInfoVOS);
-        return ServerResponseEntity.success(pageVO);
+        return pageVO;
     }
 
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfoByTutorId(Long tutorId, Integer status) {
+    public List<ServiceGoodsBasicInfoVO> getServiceGoodsBasicInfoByTutorId(Long tutorId, Integer status) {
         List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByTutorIdAndStatus(tutorId, status);
         if (serviceGoods.size() == 0) {
-            return ServerResponseEntity.success(Collections.emptyList());
+            return Collections.emptyList();
         }
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, true, false, true);
-        return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
+        return _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, true, false, true);
     }
 
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getHomeRecommendServiceGoods(Integer businessType) {
+    public List<ServiceGoodsBasicInfoVO> getHomeRecommendServiceGoods(Integer businessType) {
         log.info("查询首页推荐商品, businessType: {}", businessType);
         List<ServiceGoods> bestServiceGoods = serviceGoodsAccess.retrieveServiceGoodsByStatisticsDesc(businessType, 6);
         List<Long> bestServiceGoodsIds = bestServiceGoods.stream().map(ServiceGoods::getId).collect(Collectors.toList());
@@ -279,8 +272,7 @@ public class ServiceGoodsService {
             }
         }
 
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(bestServiceGoods, true, true, true);
-        return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
+        return _mapServiceGoodsToServiceGoodsBasicInfoVO(bestServiceGoods, true, true, true);
     }
 
     public PageVO<ServiceGoodsBasicInfoVO> getServiceGoodsPages(PageDTO pageDTO, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
@@ -297,23 +289,14 @@ public class ServiceGoodsService {
         return pageVO;
     }
 
-    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByCourseCategoryAndBusinessType(Long courseCategoryId, String businessType) {
-        List<CourseCategoryVO> courseCategoryVOS = courseCategoryFeignClient.getCourseCategoriesByParentId(courseCategoryId).getData();
-        List<Long> courseCategoryIds = courseCategoryVOS.stream().map(CourseCategoryVO::getId).collect(Collectors.toList());
-        List<ServiceGoods> serviceGoods = serviceGoodsAccess.retrieveServiceGoodsByCourseCategoryIds(courseCategoryIds, BusinessTypeConstant.getValueByName(businessType));
-        List<ServiceGoodsBasicInfoVO> serviceGoodsBasicInfoVOS = _mapServiceGoodsToServiceGoodsBasicInfoVO(serviceGoods, false, true, true);
-        return ServerResponseEntity.success(serviceGoodsBasicInfoVOS);
-    }
-
-    public ServerResponseEntity<Map<String, ServicePricePackageVO>> getServicePricePackage(Long serviceGoodsId) {
+    public Map<String, ServicePricePackageVO> getServicePricePackage(Long serviceGoodsId) {
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(serviceGoodsId);
-        return ServerResponseEntity.success(_getPricePackages(serviceGoods.getId(), serviceGoods.getBusinessType()));
+        return _getPricePackages(serviceGoods.getId(), serviceGoods.getBusinessType());
     }
 
-    public ServerResponseEntity<ServiceRateVO> getServiceRateStatistics(Long serviceGoodsId) {
+    public ServiceRateVO getServiceRateStatistics(Long serviceGoodsId) {
         ServiceRateStatistics serviceRateStatistics = serviceRateStatisticsAccess.retrieveServiceRateStatisticsByServiceGoodsId(serviceGoodsId);
-        ServiceRateVO serviceRateVO = _mapServiceStatisticsToVO(serviceRateStatistics);
-        return ServerResponseEntity.success(serviceRateVO);
+        return _mapServiceStatisticsToVO(serviceRateStatistics);
     }
 
     /**
@@ -322,7 +305,7 @@ public class ServiceGoodsService {
      * 2. 如果是系统默认评价，用户可以追评，此时需要先减掉原来的五星好评，再加上真实的追评
      * 3. 如果是用户自己评价，用户不可以追评，此时直接加上真实的评价
      */
-    public Boolean updateServiceRateStatistics(ServiceRateStatisticsDTO serviceRateStatisticsDTO) {
+    public void updateServiceRateStatistics(ServiceRateStatisticsDTO serviceRateStatisticsDTO) {
         ServiceRateStatistics serviceRateStatistics = serviceRateStatisticsAccess.retrieveServiceRateStatisticsByServiceGoodsId(serviceRateStatisticsDTO.getId());
         if (!serviceRateStatisticsDTO.getIsSecond()) {
             serviceRateStatistics.setTotalRateCount(serviceRateStatistics.getTotalRateCount() + 1);
@@ -353,7 +336,7 @@ public class ServiceGoodsService {
         serviceRateStatistics.setBreakdown1Total(serviceRateStatistics.getBreakdown1Total() + serviceRateStatisticsDTO.getBreakdown1Star());
         serviceRateStatistics.setBreakdown2Total(serviceRateStatistics.getBreakdown2Total() + serviceRateStatisticsDTO.getBreakdown2Star());
         serviceRateStatistics.setBreakdown3Total(serviceRateStatistics.getBreakdown3Total() + serviceRateStatisticsDTO.getBreakdown3Star());
-        return serviceRateStatisticsAccess.updateServiceRateStatistics(serviceRateStatistics);
+        serviceRateStatisticsAccess.updateServiceRateStatistics(serviceRateStatistics);
     }
 
     public List<ServiceRateVO> getServiceRateStatisticsByTutorId(Long tutorId) {
@@ -593,7 +576,6 @@ public class ServiceGoodsService {
             }
         }
 
-
         // 修改 pricePackage
         for (ServicePricePackage changedPricePackage : changedPricePackages) {
             log.info("修改的 pricePackage: {}", changedPricePackage);
@@ -614,12 +596,11 @@ public class ServiceGoodsService {
         }
         log.info("修改 price package 结束");
         // 修改 pricePackage 的 extra fields
-        Boolean extraFieldsChanged = _updatePricePackageExtraFields(serviceGoodsDTO, changedPricePackages, deletedPricePackages, newAddedPricePackages);
+        Boolean extraFieldsChanged = _updatePricePackageExtraFields(serviceGoodsDTO, deletedPricePackages, newAddedPricePackages);
         return hasChanged || extraFieldsChanged;
     }
 
-    // TODO: 参数 fix it
-    private Boolean _updatePricePackageExtraFields(ServiceGoodsDTO serviceGoodsDTO, List<ServicePricePackage> changedPricePackages, List<ServicePricePackage> deletedPricePackages, List<ServicePricePackage> newAddedPricePackages) {
+    private Boolean _updatePricePackageExtraFields(ServiceGoodsDTO serviceGoodsDTO, List<ServicePricePackage> deletedPricePackages, List<ServicePricePackage> newAddedPricePackages) {
         boolean hasChanged = false;
         log.info("修改 price package 的 extra fields 开始");
         if (!deletedPricePackages.isEmpty()) {
@@ -630,9 +611,7 @@ public class ServiceGoodsService {
 
         // 修改 pricePackage 的 extra fields
         List<Long> pricePackageIds = new ArrayList<>();
-        serviceGoodsDTO.getPricePackage().forEach((k, v) -> {
-            pricePackageIds.add(v.getId());
-        });
+        serviceGoodsDTO.getPricePackage().forEach((k, v) -> pricePackageIds.add(v.getId()));
 
         List<PricePackageField> storedChangedPricePackageFields = pricePackageFieldAccess.retrievePricePackageFieldsByPricePackageIds(pricePackageIds);
         Map<Long, Map<String, String>> storedChangedPricePackageFieldsMap = storedChangedPricePackageFields.stream().collect(Collectors.groupingBy(PricePackageField::getPricePackageId, Collectors.toMap(PricePackageField::getFieldCode, PricePackageField::getFieldValue)));
@@ -724,7 +703,4 @@ public class ServiceGoodsService {
         return serviceRateVOList;
     }
 
-    public void pauseTutorServiceGoods(Long tutorId, List<Long> courseCategoryIds) {
-        serviceGoodsAccess.pauseServiceGoods(tutorId, courseCategoryIds);
-    }
 }

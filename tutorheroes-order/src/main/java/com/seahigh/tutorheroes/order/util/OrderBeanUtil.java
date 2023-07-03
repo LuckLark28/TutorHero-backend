@@ -56,7 +56,7 @@ public class OrderBeanUtil {
         customerId = Long.valueOf(customerOffer.getTargetUserId());
 
         // 拿到 service Goods 信息
-        ServiceGoodsBasicInfoVO serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false);
+        ServiceGoodsBasicInfoVO serviceGoodsBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false).getData();
         orderVO.setServiceGoods(serviceGoodsBasicInfo);
 
         // 获得 tutor 信息
@@ -93,7 +93,7 @@ public class OrderBeanUtil {
         Map<Long, ServiceGoodsBasicInfoVO> serviceGoodsIdMap = new HashMap<>();
         if (includeServiceGoods) {
             // 获取 ServiceGoods 信息
-            List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds, false, false, false);
+            List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds, false, false, false).getData();
             serviceGoodsIdMap = serviceBasicInfos.stream().collect(Collectors.toMap(ServiceGoodsBasicInfoVO::getId, serviceGoodsBasicInfoVO -> serviceGoodsBasicInfoVO));
         }
 

@@ -131,9 +131,7 @@ public class OrderRateService {
         serviceRateStatisticsDTO.setBreakdown2Star(breakdownScore.get(1));
         serviceRateStatisticsDTO.setBreakdown3Star(breakdownScore.get(2));
         serviceRateStatisticsDTO.setIsSecond(orderRate.getId() != null);
-        if (!serviceGoodsFeignClient.updateServiceStatistics(serviceRateStatisticsDTO)) {
-            throw new RuntimeException("修改服务评分统计失败");
-        }
+        serviceGoodsFeignClient.updateServiceStatistics(serviceRateStatisticsDTO);
         return ServerResponseEntity.success(_mapOrderRateToVO(savedOrderRate));
     }
 

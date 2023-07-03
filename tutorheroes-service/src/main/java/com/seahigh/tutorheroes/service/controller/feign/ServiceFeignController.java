@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.service.controller.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
@@ -21,27 +22,29 @@ public class ServiceFeignController implements ServiceGoodsFeignClient {
     private ServiceGoodsService serviceGoodsService;
 
     @Override
-    public ServiceGoodsBasicInfoVO getServiceBasicInfo(Long id, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
-        return serviceGoodsService.getServiceGoodsBasicInfo(id, includingCourseCategory, includingTutor, includingRate);
+    public ServerResponseEntity<ServiceGoodsBasicInfoVO> getServiceBasicInfo(Long id, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
+        return ServerResponseEntity.success(serviceGoodsService.getServiceGoodsBasicInfo(id, includingCourseCategory, includingTutor, includingRate));
     }
 
     @Override
-    public List<ServiceGoodsBasicInfoVO> getServiceBasicInfos(List<Long> ids, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
-        return serviceGoodsService.getServiceGoodsBasicInfos(ids, includingCourseCategory, includingTutor, includingRate);
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceBasicInfos(List<Long> ids, boolean includingCourseCategory, boolean includingTutor, boolean includingRate) {
+        return ServerResponseEntity.success(serviceGoodsService.getServiceGoodsBasicInfos(ids, includingCourseCategory, includingTutor, includingRate));
     }
 
     @Override
-    public Boolean updateServiceStatistics(ServiceRateStatisticsDTO serviceRateStatisticsDTO) {
-        return serviceGoodsService.updateServiceRateStatistics(serviceRateStatisticsDTO);
+    public ServerResponseEntity<String> updateServiceStatistics(ServiceRateStatisticsDTO serviceRateStatisticsDTO) {
+        serviceGoodsService.updateServiceRateStatistics(serviceRateStatisticsDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     @Override
-    public List<ServiceRateVO> getServiceStatisticsByTutorId(Long tutorId) {
-        return serviceGoodsService.getServiceRateStatisticsByTutorId(tutorId);
+    public ServerResponseEntity<List<ServiceRateVO>> getServiceStatisticsByTutorId(Long tutorId) {
+        return ServerResponseEntity.success(serviceGoodsService.getServiceRateStatisticsByTutorId(tutorId));
     }
 
     @Override
-    public void pauseServiceGoods(Long tutorId, List<Long> courseCategoryIds) {
-        serviceGoodsService.pauseTutorServiceGoods(tutorId, courseCategoryIds);
+    public ServerResponseEntity<String> pauseServiceGoods(Long tutorId, List<Long> courseCategoryIds) {
+        serviceGoodsService.offSaleTutorServiceGoods(tutorId, courseCategoryIds);
+        return ServerResponseEntity.success("OK");
     }
 }

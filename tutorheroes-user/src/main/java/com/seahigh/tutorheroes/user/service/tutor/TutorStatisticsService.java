@@ -41,7 +41,7 @@ public class TutorStatisticsService {
         }
 
         // 评分
-        List<ServiceRateVO> serviceStatisticsByTutorId = serviceGoodsFeignClient.getServiceStatisticsByTutorId(tutorId);
+        List<ServiceRateVO> serviceStatisticsByTutorId = serviceGoodsFeignClient.getServiceStatisticsByTutorId(tutorId).getData();
         if (serviceStatisticsByTutorId == null || serviceStatisticsByTutorId.size() == 0) {
             return tutorPublicStatisticsVO;
         }

@@ -166,7 +166,7 @@ public class CustomOfferService {
         List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOfferIds);
 
         List<Long> serviceGoodsIds = customOffers.stream().map(CustomOffer::getServiceGoodsId).collect(Collectors.toList());
-        List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds, false, true, true);
+        List<ServiceGoodsBasicInfoVO> serviceBasicInfos = serviceGoodsFeignClient.getServiceBasicInfos(serviceGoodsIds, false, true, true).getData();
 
         return customOfferBeanUtil.mapModelToCustomOfferVO(customOffers, customOfferExtraFields, serviceBasicInfos);
     }
@@ -179,7 +179,7 @@ public class CustomOfferService {
         log.info(customOffer.toString());
         List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOffer.getId());
 
-        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, true, true);
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, true, true).getData();
 
         return customOfferBeanUtil.mapModelToCustomOfferVO(customOffer, customOfferExtraFields, serviceBasicInfo);
     }
@@ -223,7 +223,7 @@ public class CustomOfferService {
             return null;
         }
         List<CustomOfferExtraField> customOfferExtraFields = customOfferExtraFieldAccess.retrieveCustomOfferExtraFields(customOffer.getId());
-        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, true, true);
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, true, true).getData();
         return customOfferBeanUtil.mapModelToCustomOfferVO(customOffer, customOfferExtraFields, serviceBasicInfo);
     }
 }

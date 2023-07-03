@@ -78,7 +78,7 @@ public class AlipayService {
         BigDecimal priceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, balanceFirst);
         // 拿到商品信息中的商品标题
         Long serviceGoodsId = orderBasicInfo.getServiceGoodsId();
-        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false);
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false).getData();
         if (serviceBasicInfo == null) {
             throw new TutorHeroesException("商品不存在");
         }

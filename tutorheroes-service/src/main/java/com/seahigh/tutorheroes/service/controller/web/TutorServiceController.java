@@ -4,7 +4,6 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsDTO;
-import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -26,15 +25,17 @@ public class TutorServiceController {
     private ServiceGoodsService serviceGoodsService;
 
     @PostMapping("/save")
-    public ServerResponseEntity<String> saveNewService(@Valid @RequestBody ServiceGoodsDTO serviceGoodsDTO) {
+    public ServerResponseEntity<Long> saveNewService(@Valid @RequestBody ServiceGoodsDTO serviceGoodsDTO) {
         serviceGoodsDTO.setTutorId(AuthUserContext.get().getId());
+        Long serviceGoodsId = serviceGoodsDTO.getId();
         if (serviceGoodsDTO.getId() == null) {
             log.info("save new service goods: {}", serviceGoodsDTO);
-            return serviceGoodsService.saveNewServiceGoods(serviceGoodsDTO);
+            serviceGoodsId = serviceGoodsService.saveNewServiceGoods(serviceGoodsDTO);
         } else {
             log.info("update service goods: {}", serviceGoodsDTO);
-            return serviceGoodsService.updateServiceGoods(serviceGoodsDTO);
+            serviceGoodsService.updateServiceGoods(serviceGoodsDTO);
         }
+        return ServerResponseEntity.success(serviceGoodsId);
     }
 
     /**
@@ -42,21 +43,24 @@ public class TutorServiceController {
      */
     @GetMapping("/list-by-tutor")
     public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsBasicInfoByTutorId(@RequestParam(required = false) Integer status) {
-        return serviceGoodsService.getServiceGoodsBasicInfoByTutorId(AuthUserContext.get().getId(), status);
+        return ServerResponseEntity.success(serviceGoodsService.getServiceGoodsBasicInfoByTutorId(AuthUserContext.get().getId(), status));
     }
 
     @PutMapping("/publish")
     public ServerResponseEntity<String> publishService(@RequestParam Long id) {
-        return serviceGoodsService.publishService(id);
+        serviceGoodsService.publishService(id);
+        return ServerResponseEntity.success("OK");
     }
 
     @PutMapping("/pause")
     public ServerResponseEntity<String> pause(@RequestParam Long id) {
-        return serviceGoodsService.pause(id);
+        serviceGoodsService.pause(id);
+        return ServerResponseEntity.success("OK");
     }
 
     @PutMapping("/on-sale")
     public ServerResponseEntity<String> onSale(@RequestParam Long id) {
-        return serviceGoodsService.onSale(id);
+        serviceGoodsService.onSale(id);
+        return ServerResponseEntity.success("OK");
     }
 }

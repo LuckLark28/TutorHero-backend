@@ -81,7 +81,7 @@ public class WxpayService {
         log.info("orderId: {}", orderId);
         OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId);
 
-        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(orderBasicInfo.getServiceGoodsId(), false, false, false);
+        ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(orderBasicInfo.getServiceGoodsId(), false, false, false).getData();
 
         // request.setXxx(val)设置所需参数，具体参数可见Request定义
         BigDecimal finalPriceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, balanceFirst);

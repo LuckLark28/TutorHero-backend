@@ -103,7 +103,7 @@ class ServiceGoodsServiceTest {
         serviceGoodsDTO.setImages(IMAGES);
 
         serviceGoodsDTO.setTutorId(TUTOR_ID);
-        serviceGoodsId = Long.valueOf(serviceGoodsService.saveNewServiceGoods(serviceGoodsDTO).getData());
+        serviceGoodsId = serviceGoodsService.saveNewServiceGoods(serviceGoodsDTO);
         assertNotNull(serviceGoodsId);
         System.out.println(serviceGoodsId);
     }
@@ -118,9 +118,7 @@ class ServiceGoodsServiceTest {
         tutorBasicInfoVO.setId(TUTOR_ID.toString());
 //        when(tutorFeignClient.getTutorBasicInfo(TUTOR_ID)).thenReturn(tutorBasicInfoVO);
 
-        ServerResponseEntity<ServiceGoodsVO> serviceGoodsResponse = serviceGoodsService.getServiceGoods(serviceGoodsId);
-        assertTrue(serviceGoodsResponse.isSuccess());
-        ServiceGoodsVO serviceGoodsVO = serviceGoodsResponse.getData();
+        ServiceGoodsVO serviceGoodsVO = serviceGoodsService.getServiceGoods(serviceGoodsId);
 
 //        TutorBasicInfoVO tutorBasicInfo = serviceGoodsVO.getTutorBasicInfo();
 //        assertEquals(tutorBasicInfo.getId(), TUTOR_ID.toString());

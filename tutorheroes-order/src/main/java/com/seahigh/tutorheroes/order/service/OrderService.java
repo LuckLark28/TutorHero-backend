@@ -88,7 +88,7 @@ public class OrderService {
             orderToSave.setDiscountAmount(discount);
         }
         // 获取对应的服务商品信息，进而拿到 tutorId
-        ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, false, false);
+        ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, false, false).getData();
         orderToSave.setTutorId(Long.valueOf(serviceGoodsBasicInfoVO.getTutorId()));
         log.info("createOrderByOfferId 真实保存对象: {}", orderToSave);
         orderAccess.createOrder(orderToSave);
