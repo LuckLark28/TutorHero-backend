@@ -1,9 +1,22 @@
 package com.seahigh.tutorheroes.business.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.seahigh.tutorheroes.business.DTO.ChatMessageQueryDTO;
+import com.seahigh.tutorheroes.business.VO.AttachmentVO;
+import com.seahigh.tutorheroes.business.VO.ChatMessageVO;
 import com.seahigh.tutorheroes.business.VO.UserChatVO;
+import com.seahigh.tutorheroes.business.access.ChatMessageAccess;
 import com.seahigh.tutorheroes.business.access.UserChatAccess;
+import com.seahigh.tutorheroes.business.constant.ChatMessageObjectNames;
+import com.seahigh.tutorheroes.business.constant.MessageReadStatusEnum;
+import com.seahigh.tutorheroes.business.model.ChatMessage;
 import com.seahigh.tutorheroes.business.model.UserChat;
+import com.seahigh.tutorheroes.business.task.TaskEnum;
+import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
@@ -13,6 +26,8 @@ import org.lionsoul.ip2region.xdb.Searcher;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -28,6 +43,8 @@ public class RongCloudService {
     private UserFeignClient userFeignClient;
     @Resource
     private Searcher ip2RegionSearcher;
+    @Resource
+    private ChatMessageAccess chatMessageAccess;
 
     public ServerResponseEntity<UserChatVO> createUserChat(Long userId) {
         UserChat userChat = new UserChat();
@@ -74,6 +91,28 @@ public class RongCloudService {
         return ServerResponseEntity.success(userChatVO);
     }
 
+    public String syncChatMessageFromRongCloud(ChatMessage chatMessage) {
+        log.info(chatMessage.toString());
+        chatMessageAccess.create(chatMessage);
+
+        // 一小时后，如果消息还是未读，则发送邮件
+        if (ChatMessageObjectNames.NORMAL.getName().equals(chatMessage.getObjectName())) {
+            JSONObject content = JSONObject.parseObject(chatMessage.getContent());
+            String text = content.getString("text");
+            String value = StrUtil.format("{}-{}-{}", chatMessage.getFromUserId(), chatMessage.getToUserId(), text);
+            RedisUtil.addZSet(TaskEnum.CHAT_NOTIFICATION.getKey(), value, TimeUtils.now() + 3600);
+        }
+        return "OK";
+    }
+
+    public void updateMessageReadStatus(String mid) {
+        ChatMessage chatMessage = chatMessageAccess.retrieveByMid(mid);
+        if (chatMessage == null || !chatMessageAccess.updateChatMessageReadStatus(chatMessage.getId(), MessageReadStatusEnum.READ)) {
+            throw new RuntimeException("更新消息状态失败");
+        }
+        RedisUtil.removeZSet(TaskEnum.CHAT_NOTIFICATION.getKey(), StrUtil.format("{}-{}-*", chatMessage.getFromUserId(), chatMessage.getToUserId()));
+    }
+
     private String _getCountry(String ip) {
         try {
             String region = ip2RegionSearcher.search(ip);
@@ -82,5 +121,21 @@ public class RongCloudService {
         } catch (Exception e) {
             return "未知";
         }
+    }
+
+    public List<ChatMessageVO> getChatMessages(ChatMessageQueryDTO queryDTO) {
+
+        List<ChatMessage> chatMessages = chatMessageAccess.retrieveChatMessages(queryDTO);
+        List<ChatMessageVO> chatMessageVOList = new ArrayList<>();
+        for (ChatMessage chatMessage : chatMessages) {
+            ChatMessageVO chatMessageVO = BeanUtil.copyProperties(chatMessage, ChatMessageVO.class);
+            JSONObject content = JSONObject.parseObject(chatMessage.getContent());
+            chatMessageVO.setText(content.getString("text"));
+            JSONArray fileUrls = content.getJSONArray("attachments");
+            chatMessageVO.setFileUrls(fileUrls.toJavaList(AttachmentVO.class));
+            chatMessageVO.setMessageType(ChatMessageObjectNames.getByName(chatMessage.getObjectName()).getDescription());
+            chatMessageVOList.add(chatMessageVO);
+        }
+        return chatMessageVOList;
     }
 }

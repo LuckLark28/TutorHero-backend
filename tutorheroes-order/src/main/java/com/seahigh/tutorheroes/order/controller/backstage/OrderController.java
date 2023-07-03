@@ -11,6 +11,7 @@ import com.seahigh.tutorheroes.order.service.OrderService;
 import com.seahigh.tutorheroes.order.util.OrderBeanUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -25,6 +26,7 @@ import java.util.List;
  */
 @Slf4j
 @RestController("BackstageOrderController")
+@RequestMapping("/backstage")
 public class OrderController {
     @Resource
     private OrderService orderService;
@@ -44,7 +46,7 @@ public class OrderController {
         }
 
         List<Order> records = orderPage.getRecords();
-        List<OrderVO> orderVOS = orderBeanUtil._mapModelToOrderVO(records, false, true, true);
+        List<OrderVO> orderVOS = orderBeanUtil._mapModelToOrderVO(records, false, false, true, true);
         pageVO.setList(orderVOS);
         log.info("请求完成");
         return ServerResponseEntity.success(pageVO);

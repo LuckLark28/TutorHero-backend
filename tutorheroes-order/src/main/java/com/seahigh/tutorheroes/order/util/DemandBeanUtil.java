@@ -52,6 +52,8 @@ public class DemandBeanUtil {
         demandVO.setBusinessType(BusinessTypeConstant.getNameByValue(demand.getBusinessType()));
         if (!demand.getFileUrl().isEmpty()) {
             demandVO.setFileUrls(Arrays.asList(demand.getFileUrl().split(",")));
+        } else {
+            demandVO.setFileUrls(Collections.emptyList());
         }
         demandVO.setStatus(DemandStatusEnum.getByValue(demand.getStatus()).getName());
 

@@ -70,10 +70,10 @@ public class OrderBeanUtil {
     }
 
     public List<OrderVO> _mapModelToOrderVO(List<Order> orders, Boolean includeTutor, Boolean includeCustomer) {
-        return _mapModelToOrderVO(orders, true, includeTutor, includeCustomer);
+        return _mapModelToOrderVO(orders, true, true, includeTutor, includeCustomer);
     }
 
-    public List<OrderVO> _mapModelToOrderVO(List<Order> orders, Boolean includeServiceGoods, Boolean includeTutor, Boolean includeCustomer) {
+    public List<OrderVO> _mapModelToOrderVO(List<Order> orders, Boolean includeServiceGoods, Boolean includeCustomOffer, Boolean includeTutor, Boolean includeCustomer) {
         if (orders.size() == 0) {
             return Collections.emptyList();
         }
@@ -97,9 +97,12 @@ public class OrderBeanUtil {
             serviceGoodsIdMap = serviceBasicInfos.stream().collect(Collectors.toMap(ServiceGoodsBasicInfoVO::getId, serviceGoodsBasicInfoVO -> serviceGoodsBasicInfoVO));
         }
 
-        // 获取 customOffer 信息
-        List<CustomOfferVO> customOfferList = customOfferService.getCustomOfferList(customOfferIds, false);
-        Map<Long, CustomOfferVO> customOfferIdMap = customOfferList.stream().collect(Collectors.toMap(e -> Long.valueOf(e.getId()), customOfferVO -> customOfferVO));
+        Map<Long, CustomOfferVO> customOfferIdMap = new HashMap<>();
+        if (includeCustomOffer) {
+            // 获取 customOffer 信息
+            List<CustomOfferVO> customOfferList = customOfferService.getCustomOfferList(customOfferIds, false);
+            customOfferIdMap = customOfferList.stream().collect(Collectors.toMap(e -> Long.valueOf(e.getId()), customOfferVO -> customOfferVO));
+        }
 
         Map<Long, UserPublicVO> customerIdMap = new HashMap<>();
         Map<Long, UserPublicVO> tutorIdMap = new HashMap<>();
@@ -128,8 +131,10 @@ public class OrderBeanUtil {
             if (includeTutor) {
                 orderVO.setTutorInfo(tutorIdMap.get(record.getTutorId()));
             }
-            CustomOfferVO customOfferVO = customOfferIdMap.get(record.getOfferId());
-            orderVO.setCustomOffer(customOfferVO);
+            if (includeCustomOffer) {
+                CustomOfferVO customOfferVO = customOfferIdMap.get(record.getOfferId());
+                orderVO.setCustomOffer(customOfferVO);
+            }
             orderVOList.add(orderVO);
         }
 

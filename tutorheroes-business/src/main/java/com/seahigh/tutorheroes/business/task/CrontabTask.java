@@ -33,7 +33,6 @@ public class CrontabTask {
     private UserFeignClient userFeignClient;
 
     @Scheduled(cron = "0 0/30 * * * ?")
-//    @Scheduled(cron = "0/10 * * * * ?")
     public void task() {
         sendChatNotification();
     }
