@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.business.controller;
+package com.seahigh.tutorheroes.business.controller.web;
 
 import cn.hutool.core.date.DateUtil;
 import com.qiniu.common.QiniuException;
@@ -48,7 +48,6 @@ public class OssController {
         long expireSeconds = 3600;
 
         String token = auth.uploadToken(bucket, fileName, expireSeconds, putPolicy);
-        log.info("返回 token: {}", token);
 
         Map<String, String> res = new HashMap<>();
         res.put("token", token);

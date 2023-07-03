@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.business.controller;
+package com.seahigh.tutorheroes.business.controller.web;
 
 import cn.hutool.crypto.digest.DigestAlgorithm;
 import cn.hutool.crypto.digest.Digester;
@@ -47,7 +47,7 @@ public class RongCloudController {
     private RongCloudConfig rongCloudConfig;
 
     @SneakyThrows
-    @GetMapping("/getToken")
+    @GetMapping("/token")
     public ServerResponseEntity<String> getToken(@RequestParam String userId, @RequestParam String name) {
         User user = rongCloud.user;
 
@@ -66,7 +66,7 @@ public class RongCloudController {
      * @return 用户ID : 在线 true，不在线 false
      */
     @SneakyThrows
-    @GetMapping("/online_status")
+    @GetMapping("/online-status")
     public ServerResponseEntity<Map<String, Boolean>> getOnlineStatus(@RequestParam List<Long> userIds) {
         Map<String, Boolean> result = new HashMap<>();
         User user = rongCloud.user;
