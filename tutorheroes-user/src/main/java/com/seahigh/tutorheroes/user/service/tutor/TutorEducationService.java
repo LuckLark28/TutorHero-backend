@@ -41,9 +41,9 @@ public class TutorEducationService {
     private TutorBeanUtils tutorBeanUtils;
 
     public ServerResponseEntity<TutorEducationVO> saveTutorEducation(TutorEducationDTO tutorEducationDTO) {
-        log.info("保存导师的学历背景, 参数: tutorEducationDTO: {}", tutorEducationDTO);
+        log.info("TutorEducationService#saveTutorEducation, tutorEducationDTO: {}", tutorEducationDTO);
         if (tutorEducationDTO.getTutorId() != null && !(Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value()))) {
-            log.warn("非法参数，传入了 tutorId ，但不是管理后台操作");
+            log.error("非法参数，传入了 tutorId ，但不是管理后台操作");
             return ServerResponseEntity.showFailMsg("非法操作");
         } else if (tutorEducationDTO.getTutorId() == null) {
             tutorEducationDTO.setTutorId(AuthUserContext.get().getId());
@@ -59,6 +59,7 @@ public class TutorEducationService {
             return ServerResponseEntity.showFailMsg(failMessage);
         }
 
+        log.info("新增学历背景: {}", tmpTutorEducation);
         TutorEducation tutorEducation = tutorEducationAccess.insert(tmpTutorEducation);
         // 请求 university 数据
         log.info("请求 university 数据, universityId: {}", tutorEducation.getUniversityId());
@@ -70,6 +71,7 @@ public class TutorEducationService {
     }
 
     public ServerResponseEntity<String> deleteTutorEducation(Long tutorEducationId) {
+        log.info("TutorEducationService#deleteTutorEducation, tutorEducationId: {}", tutorEducationId);
         TutorEducation tutorEducation = tutorEducationAccess.retrieveTutorEducation(tutorEducationId);
         if (!Objects.equals(tutorEducation.getTutorId(), AuthUserContext.get().getId()) && !(Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.PLATFORM.value()))) {
             return ServerResponseEntity.showFailMsg("非法操作");
@@ -88,15 +90,24 @@ public class TutorEducationService {
     }
 
     public ServerResponseEntity<TutorEducationVO> getTutorHighestEducationByTutorId(Long tutorId) {
+        log.info("TutorEducationService#getTutorHighestEducationByTutorId, tutorId: {}", tutorId);
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducationByUserId(tutorId);
+        log.info("数据库里tutor的学历: {}", tutorEducations);
         if (tutorEducations.isEmpty()) {
             return ServerResponseEntity.success();
         }
         List<TutorEducation> collect = tutorEducations.stream().filter(e -> e.getVerified() == 1).collect(Collectors.toList());
+        log.info("已经认证的学历: {}", collect);
         TutorEducation tutorEducation;
         if (collect.size() == 0) {
             // 如果没有已认证的学历，则返回最高学历
-            tutorEducation = tutorEducations.stream().max(Comparator.comparing(TutorEducation::getDegree)).get();
+            log.info("没有已经认证的学历，返回最高学历");
+            Optional<TutorEducation> max = tutorEducations.stream().max(Comparator.comparing(TutorEducation::getDegree));
+            if (max.isPresent()) {
+                tutorEducation = max.get();
+            } else {
+                throw new RuntimeException("Tutor状态异常！");
+            }
         } else {
             // 如果有已认证的学历，返回已认证的学历中最高的学历
             tutorEducation = collect.stream().max(Comparator.comparing(TutorEducation::getDegree)).get();
@@ -107,8 +118,10 @@ public class TutorEducationService {
     }
 
     public Map<Long, TutorEducationVO> getTutorHighestEducations(List<Long> tutorIds) {
+        log.info("TutorEducationService#getTutorHighestEducations, tutorIds: {}", tutorIds);
         List<TutorEducation> tutorEducations = tutorEducationAccess.retrieveTutorEducations(tutorIds);
         Map<Long, List<TutorEducation>> idTutorEducationMap = tutorEducations.stream().collect(Collectors.groupingBy(TutorEducation::getTutorId));
+        log.info("数据库里tutor的学历映射: {}", idTutorEducationMap);
 
         Map<Long, TutorEducation> tutorIdHighestEducationMap = new HashMap<>();
         for (Map.Entry<Long, List<TutorEducation>> longListEntry : idTutorEducationMap.entrySet()) {

@@ -67,6 +67,7 @@ public class TutorService {
      */
     @Transactional
     public void saveProfile(TutorDTO tutorDTO) {
+        log.info("TutorService#saveProfile, tutorDTO: {}", tutorDTO);
         Tutor tutor = new Tutor();
         tutor.setBiography(tutorDTO.getBiography());
         tutor.setLanguages(String.join(",", tutorDTO.getLanguages()));
@@ -74,12 +75,14 @@ public class TutorService {
 
         Tutor savedTutor = tutorAccess.retrieveTutorById(tutor.getId());
         if (savedTutor == null) {
+            log.info("TutorService#saveProfile, tutor is null, insert tutor");
             tutorAccess.insertTutor(tutor);
             // 更新 user 的 isTutor 字段
             User user = BeanUtil.copyProperties(tutorDTO, User.class);
             user.setId(AuthUserContext.get().getId());
             userAccess.updateUserById(user);
         } else {
+            log.info("TutorService#saveProfile, tutor is not null, update tutor");
             tutorAccess.updateTutorById(tutor);
         }
     }
@@ -89,9 +92,11 @@ public class TutorService {
      */
     @GlobalTransactional
     public void saveTutorNameAndAbilities(TutorDTO tutorDTO) {
+        log.info("TutorService#saveTutorNameAndAbilities, tutorDTO: {}", tutorDTO);
         Long tutorId = AuthUserContext.get().getId();
         Tutor savedTutor = tutorAccess.retrieveTutorById(tutorId);
         if (!savedTutor.getName().equals(tutorDTO.getName())) {
+            log.info("姓名发生变化，需要修改");
             Tutor tutor = new Tutor();
             tutor.setId(tutorId);
             tutor.setName(tutorDTO.getName());
@@ -105,11 +110,13 @@ public class TutorService {
         List<Long> toAddTutorAbilityMapIds = tutorDTO.getAbilities().stream().filter(e -> !tutorAbilityMapIds.contains(e)).collect(Collectors.toList());
 
         if (toDeleteTutorAbilityMapIds.size() > 0) {
+            log.info("删除的擅长课程类别: {}", toDeleteTutorAbilityMapIds);
             tutorAbilityMapAccess.deleteTutorAbilityMapByIds(toDeleteTutorAbilityMapIds);
             // 如果用户修改了自己的能力，那么之前发布的商品应该下架
             serviceGoodsFeignClient.pauseServiceGoods(tutorId, toDeleteTutorAbilityMapIds);
         }
         if (toAddTutorAbilityMapIds.size() > 0) {
+            log.info("新增的擅长课程类别: {}", toAddTutorAbilityMapIds);
             tutorAbilityMapAccess.insertAbilityById(tutorId, toAddTutorAbilityMapIds);
         }
     }
@@ -140,6 +147,7 @@ public class TutorService {
             throw new TutorHeroesException("请先完善个人擅长的专业信息");
         }
 
+        log.info("TutorService#becomeTutorFinish, userId: {}", userId);
         user.setIsTutor(true);
         userAccess.updateUserById(user);
         // 新建 tutor 的统计信息

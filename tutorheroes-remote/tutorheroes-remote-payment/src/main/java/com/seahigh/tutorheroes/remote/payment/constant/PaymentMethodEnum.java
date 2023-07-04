@@ -6,10 +6,12 @@ package com.seahigh.tutorheroes.remote.payment.constant;
  * @description
  */
 public enum PaymentMethodEnum {
+    NONE(0, "无"),
     ALIPAY(1, "支付宝"),
     WECHAT_PAY(2, "微信支付"),
     VISA_PAY(3, "VISA支付"),
     WALLET_PAY(4, "钱包余额支付"),
+    PLATFORM(5, "客服充值")
     ;
 
     private final Integer value;
@@ -44,19 +46,5 @@ public enum PaymentMethodEnum {
             }
         }
         return null;
-    }
-
-    public static Boolean isIncome(Integer value) {
-        switch (value) {
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 7:
-            case 9:
-                return false;
-            default:
-                return true;
-        }
     }
 }

@@ -37,7 +37,7 @@ public class TutorStatisticsService {
         int totalOrderCount = tutorStatistics.getDeliverOnTimeCount() + tutorStatistics.getDeliverDelayCount();
         tutorPublicStatisticsVO.setRateCount(totalOrderCount);
         if (totalOrderCount > 0) {
-            tutorPublicStatisticsVO.setDeliverOnTimeRate((int) (tutorStatistics.getDeliverOnTimeCount() * 100 / totalOrderCount));
+            tutorPublicStatisticsVO.setDeliverOnTimeRate((tutorStatistics.getDeliverOnTimeCount() * 100 / totalOrderCount));
         }
 
         // 评分

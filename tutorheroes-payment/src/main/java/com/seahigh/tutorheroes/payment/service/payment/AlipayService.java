@@ -67,8 +67,10 @@ public class AlipayService {
     private final ReentrantLock lock = new ReentrantLock();
 
     public String tradePagePay(Long orderId, Boolean balanceFirst) {
+        log.info("AlipayService#tradePagePay orderId: {}", orderId);
         // 拿到订单信息
         OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
+        log.info("AlipayService#tradePagePay orderBasicInfo: {}", JSONObject.toJSONString(orderBasicInfo));
         if (orderBasicInfo == null) {
             throw new TutorHeroesException("订单不存在");
         } else if (!orderBasicInfo.getCustomerId().equals(AuthUserContext.get().getId())) {
@@ -78,6 +80,7 @@ public class AlipayService {
         // 拿到商品信息中的商品标题
         Long serviceGoodsId = orderBasicInfo.getServiceGoodsId();
         ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(serviceGoodsId, false, false, false).getData();
+        log.info("AlipayService#tradePagePay serviceBasicInfo: {}", JSONObject.toJSONString(serviceBasicInfo));
         if (serviceBasicInfo == null) {
             throw new TutorHeroesException("商品不存在");
         }
@@ -88,6 +91,7 @@ public class AlipayService {
     }
 
     public String topUpWallet(Long topUpOrderId) {
+        log.info("AlipayService#topUpWallet topUpOrderId: {}", topUpOrderId);
         TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
         if (topUpOrder == null) {
             throw new TutorHeroesException("充值订单不存在");
@@ -99,6 +103,7 @@ public class AlipayService {
     }
 
     public String moreDemandPayment(Long demandId) {
+        log.info("AlipayService#moreDemandPayment demandId: {}", demandId);
         return _alipayTradePagePay(MagicValue.ADD_DEMAND_ORDER_PREFIX + demandId, MagicValue.MORE_DEMAND_PRICE, "需求发布次数 x 1");
     }
 
@@ -201,6 +206,7 @@ public class AlipayService {
     @GlobalTransactional
     @SneakyThrows
     public AlipayTradeQueryResponse queryOrder(String outTradeNo) {
+        log.info("支付宝订单查询: {}", outTradeNo);
         AlipayTradeQueryRequest request = new AlipayTradeQueryRequest();
         JSONObject bizContent = new JSONObject();
         bizContent.put("out_trade_no", outTradeNo);
@@ -296,6 +302,8 @@ public class AlipayService {
         // 同时加锁, 处理并发的问题
         if (lock.tryLock()) {
             try {
+                log.info("AlipayService#_newTopUpPayment: topUpOrderId: {}, paramsMap: {}", topUpOrderId, paramsMap);
+
                 TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
                 if (topUpOrder == null) {
                     log.info("充值订单不存在, topUpOrderId: {}", topUpOrderId);
@@ -330,6 +338,7 @@ public class AlipayService {
         if (lock.tryLock()) {
             try {
 
+                log.info("AlipayService#_newPayment: orderBasicInfo: {}, paramsMap: {}", orderBasicInfoVO, paramsMap);
                 if (Objects.equals(orderBasicInfoVO.getStatus(), OrderStatusEnum.IN_PROGRESS.getValue())) {
                     return res;
                 }
@@ -357,6 +366,7 @@ public class AlipayService {
         String res = "failure";
         if (lock.tryLock()) {
             try {
+                log.info("AlipayService#_newDemandPayment: demand: {}, paramsMap: {}", demand, paramsMap);
                 // 1. 插入 AlipayPayment 表
                 AlipayPayment alipayPayment = _insertAlipayPayment(demand.getId(), paramsMap);
                 // 2, 插入 payment 账单 表
@@ -391,6 +401,7 @@ public class AlipayService {
             alipayPayment.setGmtPayment(TimeUtils.strToTs(paramsMap.get("gmt_payment"), "", null));
         }
         alipayPayment.setFundBillList(paramsMap.get("fund_bill_list"));
+        log.info("插入 alipayPayment: {}", alipayPayment);
         alipayAccess.createNewPayment(alipayPayment);
         return alipayPayment;
     }

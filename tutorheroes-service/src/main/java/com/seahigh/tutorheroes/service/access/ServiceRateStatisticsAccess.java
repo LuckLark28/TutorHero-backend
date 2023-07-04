@@ -30,8 +30,8 @@ public class ServiceRateStatisticsAccess {
         return serviceRateStatisticsMapper.selectBatchIds(serviceGoodsIds);
     }
 
-    public Boolean updateServiceRateStatistics(ServiceRateStatistics serviceRateStatistics) {
-        return serviceRateStatisticsMapper.updateById(serviceRateStatistics) > 0;
+    public void updateServiceRateStatistics(ServiceRateStatistics serviceRateStatistics) {
+        serviceRateStatisticsMapper.updateById(serviceRateStatistics);
     }
 
     public List<ServiceRateStatistics> retrieveServiceRateStatisticsByTutorId(Long tutorId) {

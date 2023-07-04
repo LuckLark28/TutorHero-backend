@@ -71,6 +71,7 @@ public class PaymentUtil {
         payment.setTotalAmount(totalAmount);
         payment.setReceiptAmount(receiptAmount);
         payment.setInvoiceAmount(invoiceAmount);
+        log.info("插入 payment 表: {}", payment);
         paymentAccess.create(payment);
 
         // 3. 修改订单状态
@@ -99,9 +100,12 @@ public class PaymentUtil {
         payment.setTotalAmount(topUpOrder.getAmount());
         payment.setReceiptAmount(topUpOrder.getAmount());
         paymentAccess.create(payment);
+        log.info("插入 payment 表: {}", payment);
 
         // 3. 修改 TopUpOrder
-        topUpOrderAccess.updateTopUpOrderStatus(topUpOrder.getId(), TopUpOrderStatusEnum.PAY_SUCCESS);
+        if (topUpOrder.getId() != null) {
+            topUpOrderAccess.updateTopUpOrderStatus(topUpOrder.getId(), TopUpOrderStatusEnum.PAY_SUCCESS);
+        }
 
         // 3. 修改 wallet 余额
         walletAccountService.addTopUp(payment.getTotalAmount(), payment.getUserId());
@@ -119,6 +123,7 @@ public class PaymentUtil {
         payment.setTotalAmount(MagicValue.MORE_DEMAND_PRICE);
         payment.setReceiptAmount(MagicValue.MORE_DEMAND_PRICE);
         paymentAccess.create(payment);
+        log.info("插入 payment 表: {}", payment);
 
         // 3. 修改 demand 状态
         demandFeignClient.updateDemandPaid(demand.getId());

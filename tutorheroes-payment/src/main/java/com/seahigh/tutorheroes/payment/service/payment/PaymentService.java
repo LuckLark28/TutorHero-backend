@@ -17,8 +17,8 @@ import com.seahigh.tutorheroes.payment.task.TaskEnum;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
@@ -31,41 +31,17 @@ import java.util.List;
  * @description
  */
 @Service
+@Slf4j
 public class PaymentService {
     @Resource
     private PaymentAccess paymentAccess;
     @Resource
     private TopUpOrderAccess topUpOrderAccess;
 
-    @Transactional
-    public String addTutorIncome(Payment payment) {
-        payment.setPaymentType(PaymentTypeEnum.BILL_TO_WALLET.getValue());
-        paymentAccess.create(payment);
-        return "OK";
-    }
-
-    public String withdrawFromWallet(Payment payment) {
-        // TODO 详细的支出逻辑
-        payment.setPaymentType(PaymentTypeEnum.WITHDRAW.getValue());
-        paymentAccess.create(payment);
-        return "OK";
-    }
-
-    public String spendOnOrder(Payment payment) {
-        payment.setPaymentType(PaymentTypeEnum.NEW_ORDER.getValue());
-        payment.setPaymentMethod(PaymentMethodEnum.WALLET_PAY.getValue());
-        paymentAccess.create(payment);
-        return "OK";
-    }
-
-    public String orderRefund(Payment payment) {
-        payment.setPaymentType(PaymentTypeEnum.REFUND_TO_WALLET.getValue());
-        paymentAccess.create(payment);
-        return "OK";
-    }
-
     public PageVO<PaymentVO> getBillList(PageDTO pageDTO, PaymentQueryDTO paymentQueryDTO) {
+        log.info("PaymentService#getBillList, pageDTO: {}, paymentQueryDTO: {}", pageDTO, paymentQueryDTO);
         Page<Payment> page = paymentAccess.retrievePaymentPage(pageDTO, paymentQueryDTO);
+        log.info("数据库结果: {}", page);
         PageVO<PaymentVO> pageVO = new PageVO<>();
         pageVO.setCurrent(page.getCurrent());
         pageVO.setTotal(page.getTotal());
@@ -73,6 +49,7 @@ public class PaymentService {
         for (Payment record : page.getRecords()) {
             PaymentVO paymentVO = BeanUtil.copyProperties(record, PaymentVO.class);
             paymentVO.setPaymentType(PaymentTypeEnum.getByValue(record.getPaymentType()).getName());
+            paymentVO.setPaymentMethod(PaymentMethodEnum.getByValue(record.getPaymentMethod()).getName());
             if (PaymentTypeEnum.isIncome(record.getPaymentType())) {
                 paymentVO.setTotalAmount("+" + record.getTotalAmount());
             } else {
@@ -86,6 +63,7 @@ public class PaymentService {
     }
 
     public Long walletTopUp(BigDecimal amount, Long userId) {
+        log.info("PaymentService#walletTopUp, amount: {}, userId: {}", amount, userId);
         TopUpOrder topUpOrder = new TopUpOrder();
         topUpOrder.setUserId(userId);
         topUpOrder.setAmount(amount);
@@ -97,6 +75,7 @@ public class PaymentService {
     }
 
     public String cancelPopUp(Long topUpOrderId) {
+        log.info("PaymentService#cancelTopUp, topUpOrderId: {}", topUpOrderId);
         TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
         if (topUpOrder == null) {
             throw new TutorHeroesException("充值订单不存在");
@@ -104,9 +83,7 @@ public class PaymentService {
             throw new TutorHeroesException("充值订单已支付，不可取消");
         }
         topUpOrder.setStatus(TopUpOrderStatusEnum.PAY_SUCCESS.getValue());
-        if (!topUpOrderAccess.updateTopUpOrderStatus(topUpOrderId, TopUpOrderStatusEnum.PAY_SUCCESS)) {
-            throw new TutorHeroesException("取消充值订单失败");
-        }
+        topUpOrderAccess.updateTopUpOrderStatus(topUpOrderId, TopUpOrderStatusEnum.PAY_SUCCESS);
         return "OK";
     }
 
@@ -115,24 +92,19 @@ public class PaymentService {
         return topUpOrder.getStatus().equals(TopUpOrderStatusEnum.PAY_SUCCESS.getValue());
     }
 
-    public String confirmWithdrawPaid(Long paymentId) {
+    public void confirmWithdrawPaid(Long paymentId) {
+        log.info("PaymentService#confirmWithdrawPaid, paymentId: {}", paymentId);
         Payment payment = paymentAccess.retrieveById(paymentId);
         if (payment == null) {
             throw new TutorHeroesException("账单不存在");
         } else if (!payment.getPaymentType().equals(PaymentTypeEnum.WITHDRAW.getValue())) {
             throw new TutorHeroesException("账单类型不正确");
+        } else if (payment.getReceiptAmount().compareTo(BigDecimal.ZERO) != 0) {
+            throw new TutorHeroesException("账单已支付");
         }
         payment.setReceiptAmount(payment.getTotalAmount());
         paymentAccess.updatePayment(payment);
-        return "OK";
-    }
 
-    public PaymentVO getPayment(Long paymentId) {
-        Payment payment = paymentAccess.retrieveById(paymentId);
-        PaymentVO paymentVO = BeanUtil.copyProperties(payment, PaymentVO.class);
-        paymentVO.setPaymentType(PaymentTypeEnum.getByValue(payment.getPaymentType()).getName());
-        paymentVO.setPaymentMethod(PaymentMethodEnum.getByValue(payment.getPaymentMethod()).getName());
-        return paymentVO;
+        // TODO 邮件提醒
     }
-
 }

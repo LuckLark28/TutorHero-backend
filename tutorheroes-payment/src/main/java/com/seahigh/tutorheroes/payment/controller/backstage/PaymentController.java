@@ -7,14 +7,18 @@ import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.payment.DTO.PaymentQueryDTO;
 import com.seahigh.tutorheroes.payment.VO.PaymentVO;
+import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.service.payment.AlipayService;
 import com.seahigh.tutorheroes.payment.service.payment.PaymentService;
 import com.seahigh.tutorheroes.payment.service.payment.WxpayService;
+import com.seahigh.tutorheroes.payment.util.PaymentUtil;
+import com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum;
 import com.wechat.pay.java.service.payments.model.Transaction;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.math.BigDecimal;
 
 /**
  * @author wangyonggang
@@ -30,10 +34,13 @@ public class PaymentController {
     private AlipayService alipayService;
     @Resource
     private WxpayService wxpayService;
+    @Resource
+    private PaymentUtil paymentUtil;
 
     @PutMapping("/confirm-withdraw-paid")
     public ServerResponseEntity<String> confirmWithdrawPaid(@RequestParam Long paymentId) {
-        return ServerResponseEntity.success(paymentService.confirmWithdrawPaid(paymentId));
+        paymentService.confirmWithdrawPaid(paymentId);
+        return ServerResponseEntity.success("OK");
     }
 
     @GetMapping("/payment-page")
@@ -41,7 +48,7 @@ public class PaymentController {
         return ServerResponseEntity.success(paymentService.getBillList(pageDTO, paymentQueryDTO));
     }
 
-    @GetMapping(value="query-order")
+    @GetMapping("/query-order")
     public ServerResponseEntity<Boolean> queryOrder(@RequestParam Long orderId) {
         AlipayTradeQueryResponse alipayTradeQueryResponse = alipayService.queryOrder(String.valueOf(orderId));
         String msg = "";
@@ -61,5 +68,14 @@ public class PaymentController {
         } else {
             return ServerResponseEntity.success(Transaction.TradeStateEnum.SUCCESS.equals(transaction.getTradeState()));
         }
+    }
+
+    @PostMapping("/top-up")
+    public ServerResponseEntity<String> topUpBalance(@RequestParam Long userId, @RequestParam BigDecimal amount) {
+        TopUpOrder topUpOrder = new TopUpOrder();
+        topUpOrder.setUserId(userId);
+        topUpOrder.setAmount(amount);
+        paymentUtil.newTopUpPayment(topUpOrder, null, PaymentMethodEnum.PLATFORM);
+        return ServerResponseEntity.success("OK");
     }
 }

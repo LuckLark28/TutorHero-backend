@@ -22,7 +22,6 @@ import com.seahigh.tutorheroes.remote.order.feign.DemandFeignClient;
 import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum;
-import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.wechat.pay.java.core.exception.ServiceException;
@@ -78,13 +77,14 @@ public class WxpayService {
     private final ReentrantLock lock = new ReentrantLock();
 
     public String getPayUrl(Long orderId, Boolean balanceFirst) {
-        log.info("orderId: {}", orderId);
+        log.info("WxpayService#getPayUrl, orderId: {}, balanceFirst: {}", orderId, balanceFirst);
         OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
         if (orderBasicInfo == null) {
             throw new TutorHeroesException("订单不存在");
         }
 
         ServiceGoodsBasicInfoVO serviceBasicInfo = serviceGoodsFeignClient.getServiceBasicInfo(orderBasicInfo.getServiceGoodsId(), false, false, false).getData();
+        log.info("serviceBasicInfo: {}", serviceBasicInfo);
 
         // request.setXxx(val)设置所需参数，具体参数可见Request定义
         BigDecimal finalPriceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, balanceFirst);
@@ -92,7 +92,9 @@ public class WxpayService {
     }
 
     public String topUpWallet(Long topUpOrderId) {
+        log.info("WxpayService#topUpWallet, topUpOrderId: {}", topUpOrderId);
         TopUpOrder topUpOrder = topUpOrderAccess.retrieveById(topUpOrderId);
+        log.info("topUpOrder: {}", topUpOrder);
         if (topUpOrder == null) {
             throw new TutorHeroesException("充值订单不存在");
         } else if (!topUpOrder.getStatus().equals(TopUpOrderStatusEnum.WAIT_PAY.getValue())) {
@@ -103,7 +105,9 @@ public class WxpayService {
     }
 
     public String moreDemandPayment(Long demandId) {
+        log.info("WxpayService#moreDemandPayment, demandId: {}", demandId);
         Demand demand = demandFeignClient.getDemand(demandId).getData();
+        log.info("demand: {}", demand);
         if (demand == null) {
             throw new TutorHeroesException("充值订单不存在");
         } else if (!demand.getStatus().equals(DemandStatusEnum.WAIT_PAY.getValue())) {
@@ -116,12 +120,14 @@ public class WxpayService {
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
     public Transaction queryOrder(String outTradeNo) {
+        log.info("WxpayService#queryOrder, outTradeNo: {}", outTradeNo);
         QueryOrderByOutTradeNoRequest queryRequest = new QueryOrderByOutTradeNoRequest();
         queryRequest.setMchid(wxPayClientConfig.getMerchantId());
         queryRequest.setOutTradeNo(outTradeNo);
 
         try {
             Transaction transaction = wxpayClient.queryOrderByOutTradeNo(queryRequest);
+            log.info("transaction: {}", transaction);
             if (Transaction.TradeStateEnum.SUCCESS.equals(transaction.getTradeState())) {
                 if (outTradeNo.startsWith(MagicValue.TOP_UP_ORDER_PREFIX)) {
                     long topUpOrderId = Long.parseLong(outTradeNo.replace(MagicValue.TOP_UP_ORDER_PREFIX, ""));
@@ -144,6 +150,7 @@ public class WxpayService {
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
     public String tradeNotify(HttpServletRequest request) {
+        log.info("WxpayService#tradeNotify, request: {}", request);
         String wechatPayCertificateSerialNumber = request.getHeader("Wechatpay-Serial");
         String timestamp = request.getHeader("Wechatpay-Timestamp");
         String nonce = request.getHeader("Wechatpay-Nonce");
@@ -166,6 +173,7 @@ public class WxpayService {
 
         // 以支付通知回调为例，验签、解密并转换成 Transaction
         Transaction transaction = parser.parse(requestParam, Transaction.class);
+        log.info("transaction: {}", transaction);
         if (transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS)) {
             String outTradeNo = transaction.getOutTradeNo();
             if (outTradeNo.startsWith(MagicValue.TOP_UP_ORDER_PREFIX)) {
@@ -266,6 +274,7 @@ public class WxpayService {
         DateTime parse = DateUtil.parse(transaction.getSuccessTime());
         wxPayment.setSuccessTime(parse.getTime() / 1000);
         wxPaymentAccess.create(wxPayment);
+        log.info("插入 wxPayment: {}", wxPayment);
         return wxPayment;
     }
 

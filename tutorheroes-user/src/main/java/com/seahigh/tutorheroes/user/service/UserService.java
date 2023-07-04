@@ -95,7 +95,6 @@ public class UserService {
         user.setStatus(AuthAccountStatusEnum.DISABLE.value());
 
         userAccess.updateUserById(user);
-
     }
 
     public void unfreezeUser(Long userId) {
@@ -217,6 +216,7 @@ public class UserService {
         if (userInvitationLog1 != null && Objects.equals(userInvitationLog1.getInviterId(), inviteeId)) {
             throw new TutorHeroesException("不能互相邀请，尝试邀请别的小伙伴吧～");
         }
+        log.info("UserService#userInvited, inviterId: {}, inviteeId: {}", inviterId, inviteeId);
 
         UserInvitationLog userInvitationLog = new UserInvitationLog();
         userInvitationLog.setId(inviteeId);

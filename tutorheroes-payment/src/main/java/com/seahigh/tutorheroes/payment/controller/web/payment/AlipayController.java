@@ -23,7 +23,6 @@ public class AlipayController {
 
     @GetMapping(value="/tradePagePay")
     public ServerResponseEntity<String> tradePagePay(@RequestParam Long orderId, @RequestParam Boolean balanceFirst) {
-        log.info("tradePagePay orderId: {}", orderId);
         // alipay 返回一个 form 表单的 html 字符串
         String formStr = alipayService.tradePagePay(orderId, balanceFirst);
         // 前端会提交这个 form 表单，跳转到支付宝支付页面

@@ -26,10 +26,10 @@ public class TopUpOrderAccess {
         return topUpOrderMapper.selectById(topUpOrderId);
     }
 
-    public Boolean updateTopUpOrderStatus(Long topUpOrderId, TopUpOrderStatusEnum topUpOrderStatusEnum) {
+    public void updateTopUpOrderStatus(Long topUpOrderId, TopUpOrderStatusEnum topUpOrderStatusEnum) {
         TopUpOrder topUpOrder = new TopUpOrder();
         topUpOrder.setId(topUpOrderId);
         topUpOrder.setStatus(topUpOrderStatusEnum.getValue());
-        return topUpOrderMapper.updateById(topUpOrder) > 0;
+        topUpOrderMapper.updateById(topUpOrder);
     }
 }

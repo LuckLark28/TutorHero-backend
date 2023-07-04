@@ -257,7 +257,12 @@ public class WalletAccountService {
                 // TODO 报警
                 throw new RuntimeException("更新余额失败");
             }
-            _newWalletPayment(orderId, amount, PaymentTypeEnum.REFUND_TO_WALLET, userId);
+            Payment payment = new Payment();
+            payment.setOrderId(orderId);
+            payment.setTotalAmount(amount);
+            payment.setUserId(userId);
+            payment.setPaymentType(PaymentTypeEnum.REFUND_TO_WALLET.getValue());
+            paymentAccess.create(payment);
         } else {
             throw new TutorHeroesException("退款的人太多啦，请晚点再试一下～");
         }

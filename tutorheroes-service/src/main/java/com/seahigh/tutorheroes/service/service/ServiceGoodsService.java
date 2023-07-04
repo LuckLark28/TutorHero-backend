@@ -82,7 +82,7 @@ public class ServiceGoodsService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long saveNewServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
-        log.info("新增服务商品: 外部传参: {}", serviceGoodsDTO);
+        log.info("ServiceGoodsService#saveNewServiceGoods, serviceGoodsDTO: {}", serviceGoodsDTO);
         // 1. 新建服务商品的基本信息
         ServiceGoods serviceGoods = _mapDTOToServiceGoods(serviceGoodsDTO);
         log.info("新增服务商品的基本信息: {}", serviceGoods);
@@ -92,9 +92,11 @@ public class ServiceGoodsService {
         // 这个 for 循环，最多执行3次，所以在 for 循环里面请求数据库了
         serviceGoodsDTO.getPricePackage().forEach((key, value) -> {
             ServicePricePackage servicePricePackage = _mapDTOToServicePricePackage(value, key, serviceGoods.getId());
+            log.info("新增服务商品的 price package: {}", servicePricePackage);
             Long pricePackageId = servicePricePackageAccess.insert(servicePricePackage);
 
             // 3. 保存不同业务的 price package 的 extra fields
+            log.info("新增服务商品的 price package 的 extra fields: {}", value);
             List<PricePackageField> pricePackageFields = _mapServicePricePackageDTOToPricePackageFields(value, serviceGoods.getBusinessType(), pricePackageId);
             pricePackageFieldAccess.insertBatch(pricePackageFields);
         });
@@ -110,8 +112,8 @@ public class ServiceGoodsService {
 
     @Transactional(rollbackFor = Exception.class)
     public void updateServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
+        log.info("ServiceGoodsService#updateServiceGoods, serviceGoodsDTO: {}", serviceGoodsDTO);
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(serviceGoodsDTO.getId());
-        log.info("修改 ServiceGoods 表 开始");
         log.info("数据库里的 serviceGoods: {}", serviceGoods);
         if (!Objects.equals(serviceGoods.getTutorId(), AuthUserContext.get().getId()) && !Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.WEB.value())) {
             log.info("用户没有权限修改他人的信息，正常返回");
@@ -544,6 +546,7 @@ public class ServiceGoodsService {
         List<ServicePricePackage> newAddedPricePackages = new ArrayList<>();
         log.info("修改 price package 开始");
         if (storedServicePricePackages.size() == passedInPricePackages.size()) {
+            log.info("修改 price package: 价格包数量相同");
             for (ServicePricePackage storedServicePricePackage : storedServicePricePackages) {
                 String pricePackageType = PricePackageTypeConstant.getNameByValue(storedServicePricePackage.getType());
                 ServicePricePackageDTO passedInPricePackageDTO = passedInPricePackages.get(pricePackageType);
@@ -557,6 +560,7 @@ public class ServiceGoodsService {
                 }
             }
         } else {
+            log.info("修改 price package: 价格包数量不同");
             // 有可能也修改了 basic 的 package
             String pricePackageType = PricePackageTypeConstant.getNameByValue(PricePackageTypeConstant.BASIC);
             ServicePricePackageDTO passedInBasicPackageDTO = passedInPricePackages.get(pricePackageType);
