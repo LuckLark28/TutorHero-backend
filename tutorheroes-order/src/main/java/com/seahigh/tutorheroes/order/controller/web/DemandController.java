@@ -69,7 +69,6 @@ public class DemandController {
         DemandQueryDTO demandQueryDTO = new DemandQueryDTO();
         demandQueryDTO.setUserId(AuthUserContext.get().getId());
         return ServerResponseEntity.success(demandService.getDemandsInPage(pageDTO, demandQueryDTO, status));
-//        demandService.getSelfPublishedDemandInPage(pageDTO, AuthUserContext.get().getId(), status);
     }
 
     @PutMapping("/publish")

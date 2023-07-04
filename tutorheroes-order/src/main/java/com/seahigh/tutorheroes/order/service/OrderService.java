@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.order.service;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
+import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
@@ -241,7 +242,7 @@ public class OrderService {
         Integer status = order.getStatus();
         if (!OrderStatusEnum.IN_PROGRESS.getValue().equals(status) && !OrderStatusEnum.DELIVERED.getValue().equals(status) && !OrderStatusEnum.REVISION.getValue().equals(status)) {
             throw new TutorHeroesException("订单状态异常, 无法取消！");
-        } else if (!order.getTutorId().equals(AuthUserContext.get().getId())) {
+        } else if (!order.getTutorId().equals(AuthUserContext.get().getId()) && !SystemTypeEnum.PLATFORM.value().equals(AuthUserContext.get().getSysType())) {
             throw new TutorHeroesException("您无权取消该订单！");
         }
 

@@ -31,12 +31,12 @@ public class WalletPayController {
     @Resource
     private WalletAccountService walletAccountService;
 
-    @PostMapping("pay")
+    @PostMapping("/pay")
     public ServerResponseEntity<String> walletBalancePay(@RequestParam Long orderId) {
         return ServerResponseEntity.success(walletAccountService.balancePay(orderId));
     }
 
-    @PostMapping("demand-pay")
+    @PostMapping("/demand-pay")
     public ServerResponseEntity<String> walletBalancePayDemand(@RequestParam Long demandId) {
         return ServerResponseEntity.success(walletAccountService.balancePayDemand(demandId));
     }

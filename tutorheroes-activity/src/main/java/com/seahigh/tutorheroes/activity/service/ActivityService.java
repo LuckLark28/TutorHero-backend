@@ -62,7 +62,12 @@ public class ActivityService {
     }
 
     public List<ActivityVO> getActivityList(Long orderId) {
+
+
         List<Activity> activities = activityAccess.retrieveActivityListByOrderId(orderId);
+        if (activities.isEmpty()) {
+            return Collections.emptyList();
+        }
 
         List<ActivityVO> activityVOList = new ArrayList<>();
         for (Activity activity : activities) {

@@ -43,7 +43,8 @@
             <groupId>com.seahigh.tutorheroes</groupId>
             <artifactId>tutorheroes-remote-business</artifactId>
             <version>${project.version}</version>
-        </dependency><!--注册中心客户端-->
+        </dependency>
+        <!--注册中心客户端-->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
