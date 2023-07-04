@@ -1,4 +1,4 @@
-CREATE TABLE tutorheroes_order.`demand` (
+CREATE TABLE if not exists tutorheroes_order.`demand` (
     `id` bigint unsigned NOT NULL COMMENT '自增id',
     `time_created` bigint unsigned NOT NULL COMMENT '创建时间',
     `time_updated` bigint unsigned NOT NULL DEFAULT 0 COMMENT '更新时间',
@@ -20,7 +20,7 @@ CREATE TABLE tutorheroes_order.`demand` (
 create index demand_user_id on tutorheroes_order.demand(user_id, time_deleted);
 create index demand_course_category_id on tutorheroes_order.demand(course_category_id, status, time_deleted);
 
-alter table tutorheroes_order.`order` modify bid_id bigint unsigned not null default 0 comment '需求竞价的id';
+alter table tutorheroes_order.`order` drop bid_id;
 alter table tutorheroes_order.`order` add column discount_amount decimal(8,2) unsigned not null default 0 comment '优惠金额';
 
 alter table tutorheroes_order.custom_offer add column demand_id bigint unsigned not null default 0 comment '需求id';

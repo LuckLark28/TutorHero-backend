@@ -15,5 +15,3 @@ create table if not exists tutorheroes_business.chat_message (
     primary key (id),
     unique key (msg_uid)
 ) engine = InnoDB default charset = utf8mb4 collate = utf8mb4_unicode_ci comment '聊天消息表';
-
-alter table tutorheroes_business.chat_message add column read_status tinyint unsigned not null default 0 comment '已读状态' ;
