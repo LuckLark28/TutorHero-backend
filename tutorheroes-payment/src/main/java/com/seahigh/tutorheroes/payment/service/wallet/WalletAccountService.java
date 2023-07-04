@@ -68,21 +68,21 @@ public class WalletAccountService {
     @GlobalTransactional
     public String balancePay(Long orderId) {
         if (lock.tryLock(500, TimeUnit.MILLISECONDS)) {
-            // 拿到订单信息
-            OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
-            if (orderBasicInfo == null) {
-                throw new TutorHeroesException("订单不存在");
-            } else if (!orderBasicInfo.getCustomerId().equals(AuthUserContext.get().getId())) {
-                throw new TutorHeroesException("订单异常！");
-            }
-
-            BigDecimal price = new BigDecimal(orderBasicInfo.getPrice());
-            BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
-            BigDecimal discountAmount = new BigDecimal(orderBasicInfo.getDiscountAmount());
-            BigDecimal priceToPay = price.add(serviceFee).subtract(discountAmount);
-
-            _checkWalletAccount(priceToPay);
             try {
+                // 拿到订单信息
+                OrderBasicInfoVO orderBasicInfo = orderFeignClient.getOrderBasicInfo(orderId).getData();
+                if (orderBasicInfo == null) {
+                    throw new TutorHeroesException("订单不存在");
+                } else if (!orderBasicInfo.getCustomerId().equals(AuthUserContext.get().getId())) {
+                    throw new TutorHeroesException("订单异常！");
+                }
+
+                BigDecimal price = new BigDecimal(orderBasicInfo.getPrice());
+                BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
+                BigDecimal discountAmount = new BigDecimal(orderBasicInfo.getDiscountAmount());
+                BigDecimal priceToPay = price.add(serviceFee).subtract(discountAmount);
+
+                _checkWalletAccount(priceToPay);
                 // 1. 修改钱包余额
                 if (!_updateBalance(priceToPay, AuthUserContext.get().getId(), BalanceOperationEnum.SUBTRACT)) {
                     // TODO 报警
@@ -158,24 +158,28 @@ public class WalletAccountService {
     @SneakyThrows
     public void addTutorIncomeToWalletCoolingOff(Long orderId, BigDecimal amount, Long userId) {
         if (lock.tryLock(1000, TimeUnit.MILLISECONDS)) {
-            // 查找有没有相关的支付记录
-            List<Payment> payments = paymentAccess.retrievePayment(orderId, PaymentTypeEnum.BILL_TO_WALLET);
-            if (payments.size() > 0) {
-                for (Payment payment : payments) {
-                    if (payment.getTotalAmount().compareTo(amount) == 0) {
-                        throw new TutorHeroesException("已经支付过了");
+            try {
+                // 查找有没有相关的支付记录
+                List<Payment> payments = paymentAccess.retrievePayment(orderId, PaymentTypeEnum.BILL_TO_WALLET);
+                if (payments.size() > 0) {
+                    for (Payment payment : payments) {
+                        if (payment.getTotalAmount().compareTo(amount) == 0) {
+                            throw new TutorHeroesException("已经支付过了");
+                        }
                     }
                 }
+
+                if (!_updateCoolingOffWallet(amount, userId, BalanceOperationEnum.ADD)) {
+                    throw new RuntimeException("更新余额失败");
+                }
+
+                Payment payment = _newWalletPayment(orderId, amount, PaymentTypeEnum.BILL_TO_WALLET, userId);
+
+                // 14 天以后再转到余额
+                RedisUtil.addZSet(TaskEnum.AFTER_COOLING.getKey(), payment.toString(), TimeUtils.now() + 14 * 24 * 60 * 60);
+            } finally {
+                lock.unlock();
             }
-
-            if (!_updateCoolingOffWallet(amount, userId, BalanceOperationEnum.ADD)) {
-                throw new RuntimeException("更新余额失败");
-            }
-
-            Payment payment = _newWalletPayment(orderId, amount, PaymentTypeEnum.BILL_TO_WALLET, userId);
-
-            // 14 天以后再转到余额
-            RedisUtil.addZSet(TaskEnum.AFTER_COOLING.getKey(), payment.toString(), TimeUtils.now() + 14 * 24 * 60 * 60);
 
         } else {
             throw new TutorHeroesException("付款的人太多啦，请再试一下～");
@@ -186,23 +190,27 @@ public class WalletAccountService {
     @SneakyThrows
     public void addBalanceAfterCooling(Long paymentId) {
         if (lock.tryLock(1000, TimeUnit.MILLISECONDS)) {
-            // 查找有没有相关的支付记录
-            Payment payment = paymentAccess.retrieveById(paymentId);
+            try {
+                // 查找有没有相关的支付记录
+                Payment payment = paymentAccess.retrieveById(paymentId);
 
-            if (payment.getReceiptAmount().compareTo(BigDecimal.ZERO) > 0) {
-                throw new TutorHeroesException("已经支付过了");
+                if (payment.getReceiptAmount().compareTo(BigDecimal.ZERO) > 0) {
+                    throw new TutorHeroesException("已经支付过了");
+                }
+
+                if (!_updateCoolingOffWallet(payment.getTotalAmount(), payment.getUserId(), BalanceOperationEnum.SUBTRACT)) {
+                    throw new RuntimeException("更新冷静期余额失败");
+                }
+
+                if (!_updateBalance(payment.getTotalAmount(), payment.getUserId(), BalanceOperationEnum.ADD)) {
+                    throw new RuntimeException("更新余额失败");
+                }
+
+                payment.setReceiptAmount(payment.getTotalAmount());
+                paymentAccess.updatePayment(payment);
+            } finally {
+                lock.unlock();
             }
-
-            if (!_updateCoolingOffWallet(payment.getTotalAmount(), payment.getUserId(), BalanceOperationEnum.SUBTRACT)) {
-                throw new RuntimeException("更新冷静期余额失败");
-            }
-
-            if (!_updateBalance(payment.getTotalAmount(), payment.getUserId(), BalanceOperationEnum.ADD)) {
-                throw new RuntimeException("更新余额失败");
-            }
-
-            payment.setReceiptAmount(payment.getTotalAmount());
-            paymentAccess.updatePayment(payment);
 
         } else {
             throw new TutorHeroesException("付款的人太多啦，请再试一下～");
@@ -214,14 +222,18 @@ public class WalletAccountService {
     public String withdrawBalance(BigDecimal amount, Long userId) {
 
         if (lock.tryLock(500, TimeUnit.MILLISECONDS)) {
-            _checkBalanceEnough(amount, userId);
+            try {
+                _checkBalanceEnough(amount, userId);
 
-            if (!_updateBalance(amount, userId, BalanceOperationEnum.SUBTRACT)) {
-                // TODO 报警
-                throw new RuntimeException("更新余额失败");
+                if (!_updateBalance(amount, userId, BalanceOperationEnum.SUBTRACT)) {
+                    // TODO 报警
+                    throw new RuntimeException("更新余额失败");
+                }
+
+                _newWalletPayment(null, amount, PaymentTypeEnum.WITHDRAW, userId);
+            } finally {
+                lock.unlock();
             }
-
-            _newWalletPayment(null, amount, PaymentTypeEnum.WITHDRAW, userId);
         } else {
             throw new TutorHeroesException("提现的人太多啦，请再试一下～");
         }
@@ -233,13 +245,17 @@ public class WalletAccountService {
     @SneakyThrows
     public void spendOnOrder(Long orderId, BigDecimal amount, Long userId) {
         if (lock.tryLock(500, TimeUnit.MILLISECONDS)) {
-            _checkBalanceEnough(amount, userId);
+            try {
+                _checkBalanceEnough(amount, userId);
 
-            if (!_updateBalance(amount, userId, BalanceOperationEnum.SUBTRACT)) {
-                // TODO 报警
-                throw new RuntimeException("更新余额失败");
+                if (!_updateBalance(amount, userId, BalanceOperationEnum.SUBTRACT)) {
+                    // TODO 报警
+                    throw new RuntimeException("更新余额失败");
+                }
+                _newWalletPayment(orderId, amount, PaymentTypeEnum.NEW_ORDER, userId);
+            } finally {
+                lock.unlock();
             }
-            _newWalletPayment(orderId, amount, PaymentTypeEnum.NEW_ORDER, userId);
         } else {
             throw new TutorHeroesException("付款的人太多啦，请再试一下～");
         }
@@ -248,21 +264,25 @@ public class WalletAccountService {
     @SneakyThrows
     public void addOrderRefund(Long orderId, BigDecimal amount, Long userId) {
         if (lock.tryLock(500, TimeUnit.MILLISECONDS)) {
-            List<Payment> payments = paymentAccess.retrievePayment(orderId, PaymentTypeEnum.REFUND_TO_WALLET);
-            if (payments.size() > 0) {
-                throw new TutorHeroesException("已经退款过了");
-            }
+            try {
+                List<Payment> payments = paymentAccess.retrievePayment(orderId, PaymentTypeEnum.REFUND_TO_WALLET);
+                if (payments.size() > 0) {
+                    throw new TutorHeroesException("已经退款过了");
+                }
 
-            if (!_updateBalance(amount, userId, BalanceOperationEnum.ADD)) {
-                // TODO 报警
-                throw new RuntimeException("更新余额失败");
+                if (!_updateBalance(amount, userId, BalanceOperationEnum.ADD)) {
+                    // TODO 报警
+                    throw new RuntimeException("更新余额失败");
+                }
+                Payment payment = new Payment();
+                payment.setOrderId(orderId);
+                payment.setTotalAmount(amount);
+                payment.setUserId(userId);
+                payment.setPaymentType(PaymentTypeEnum.REFUND_TO_WALLET.getValue());
+                paymentAccess.create(payment);
+            } finally {
+                lock.unlock();
             }
-            Payment payment = new Payment();
-            payment.setOrderId(orderId);
-            payment.setTotalAmount(amount);
-            payment.setUserId(userId);
-            payment.setPaymentType(PaymentTypeEnum.REFUND_TO_WALLET.getValue());
-            paymentAccess.create(payment);
         } else {
             throw new TutorHeroesException("退款的人太多啦，请晚点再试一下～");
         }
