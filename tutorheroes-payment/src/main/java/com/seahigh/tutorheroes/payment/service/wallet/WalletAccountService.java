@@ -59,6 +59,10 @@ public class WalletAccountService {
 
     private final ReentrantLock lock = new ReentrantLock();
 
+    public void createWalletAccount(Long userId) {
+        walletAccountAccess.create(userId);
+    }
+
     @SneakyThrows
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
@@ -152,7 +156,7 @@ public class WalletAccountService {
 
     @Transactional(rollbackFor = Exception.class)
     @SneakyThrows
-    public String addTutorIncomeToWalletCoolingOff(Long orderId, BigDecimal amount, Long userId) {
+    public void addTutorIncomeToWalletCoolingOff(Long orderId, BigDecimal amount, Long userId) {
         if (lock.tryLock(1000, TimeUnit.MILLISECONDS)) {
             // 查找有没有相关的支付记录
             List<Payment> payments = paymentAccess.retrievePayment(orderId, PaymentTypeEnum.BILL_TO_WALLET);
@@ -176,8 +180,6 @@ public class WalletAccountService {
         } else {
             throw new TutorHeroesException("付款的人太多啦，请再试一下～");
         }
-
-        return "OK";
     }
 
     @Transactional
@@ -244,7 +246,7 @@ public class WalletAccountService {
     }
 
     @SneakyThrows
-    public String addOrderRefund(Long orderId, BigDecimal amount, Long userId) {
+    public void addOrderRefund(Long orderId, BigDecimal amount, Long userId) {
         if (lock.tryLock(500, TimeUnit.MILLISECONDS)) {
             List<Payment> payments = paymentAccess.retrievePayment(orderId, PaymentTypeEnum.REFUND_TO_WALLET);
             if (payments.size() > 0) {
@@ -259,7 +261,6 @@ public class WalletAccountService {
         } else {
             throw new TutorHeroesException("退款的人太多啦，请晚点再试一下～");
         }
-        return "OK";
     }
 
     public WalletAccountVO getBalance(Long userId) {

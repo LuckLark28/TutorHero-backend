@@ -122,13 +122,14 @@ public class AlipayService {
         }
 
         // 2. 验证该通知数据中的 total_amount 是否确实为该订单的实际金额（即商户订单创建时的金额）
-        BigDecimal totalAmount = new BigDecimal(paramsMap.get("total_amount"));
-        BigDecimal orderPrice = new BigDecimal(orderBasicInfo.getPrice());
-        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
-        if (orderPrice.add(serviceFee).compareTo(totalAmount) != 0) {
-            log.error("支付宝支付成功异步回调验签失败, 回调传进来的: {}, 数据库里的是: {}", totalAmount, orderPrice.add(serviceFee));
-            return res;
-        }
+//        BigDecimal totalAmount = new BigDecimal(paramsMap.get("total_amount"));
+//        BigDecimal orderPrice = new BigDecimal(orderBasicInfo.getPrice());
+//        BigDecimal serviceFee = new BigDecimal(orderBasicInfo.getServiceFee());
+//        BigDecimal finalPriceToPay = paymentUtil.getFinalPriceToPay(orderBasicInfo, false);
+//        if (orderPrice.add(serviceFee).subtract().compareTo(totalAmount) != 0) {
+//            log.error("支付宝支付成功异步回调验签失败, 回调传进来的: {}, 数据库里的是: {}", totalAmount, orderPrice.add(serviceFee));
+//            return res;
+//        }
 
         return _newPayment(orderBasicInfo, paramsMap);
     }

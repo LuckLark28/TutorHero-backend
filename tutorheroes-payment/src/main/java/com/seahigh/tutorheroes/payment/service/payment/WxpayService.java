@@ -122,7 +122,7 @@ public class WxpayService {
 
         try {
             Transaction transaction = wxpayClient.queryOrderByOutTradeNo(queryRequest);
-            if (transaction.getTradeState().equals(Transaction.TradeStateEnum.SUCCESS)) {
+            if (Transaction.TradeStateEnum.SUCCESS.equals(transaction.getTradeState())) {
                 if (outTradeNo.startsWith(MagicValue.TOP_UP_ORDER_PREFIX)) {
                     long topUpOrderId = Long.parseLong(outTradeNo.replace(MagicValue.TOP_UP_ORDER_PREFIX, ""));
                     _newTopUpPayment(topUpOrderId, transaction);

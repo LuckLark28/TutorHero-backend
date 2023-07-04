@@ -10,6 +10,7 @@ import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
 import com.seahigh.tutorheroes.remote.business.DTO.SmsDTO;
 import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.business.feign.SMSFeignClient;
+import com.seahigh.tutorheroes.remote.payment.feign.WalletFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.security.VO.TokenInfoVO;
 import com.seahigh.tutorheroes.security.bo.TokenInfoBO;
@@ -21,6 +22,7 @@ import com.seahigh.tutorheroes.user.access.user.UserAccess;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.security.TokenManager;
 import com.seahigh.tutorheroes.user.model.user.User;
+import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +50,8 @@ public class LoginService {
     private EmailFeignClient emailFeignClient;
     @Resource
     private SMSFeignClient smsFeignClient;
+    @Resource
+    private WalletFeignClient walletFeignClient;
 
     public ServerResponseEntity<String> sendEmailVerificationCode(String email) {
         if (VERIFICATION_EXPIRE_TIME - RedisUtil.getExpire(OauthCacheNames.VERIFICATION_CODE + email) < 60) {
@@ -81,7 +85,7 @@ public class LoginService {
         return ServerResponseEntity.success("验证码发送成功");
     }
 
-    @Transactional
+    @GlobalTransactional
     public ServerResponseEntity<TokenInfoVO> login(AuthenticationDTO authenticationDTO) {
         if ("debug@debug.com".equals(authenticationDTO.getEmail())) {
             // 调试模式
@@ -162,6 +166,7 @@ public class LoginService {
         newUser.setNickname(String.format("TutorHero_%s", EnglishNameGenerator.generate()));
         User user = userAccess.createUser(newUser);
         notificationSettingAccess.insertNotificationSetting(user.getId());
+        walletFeignClient.createWalletAccount(user.getId());
         return user;
     }
 }

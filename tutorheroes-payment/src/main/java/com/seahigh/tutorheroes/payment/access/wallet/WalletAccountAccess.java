@@ -24,4 +24,10 @@ public class WalletAccountAccess {
         return walletAccountMapper.selectById(userId);
 
     }
+
+    public void create(Long userId) {
+        WalletAccount walletAccount = new WalletAccount();
+        walletAccount.setId(userId);
+        walletAccountMapper.insert(walletAccount);
+    }
 }

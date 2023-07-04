@@ -1,6 +1,6 @@
 package com.seahigh.tutorheroes.payment.controller.feign;
 
-import com.seahigh.tutorheroes.payment.VO.wallet.WalletAccountVO;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.payment.service.wallet.WalletAccountService;
 import com.seahigh.tutorheroes.remote.payment.feign.WalletFeignClient;
 import lombok.extern.slf4j.Slf4j;
@@ -16,19 +16,20 @@ public class WalletFeignController implements WalletFeignClient {
     private WalletAccountService walletAccountService;
 
     @Override
-    public String addTutorIncomeToWalletCoolingOff(Long orderId, BigDecimal amount, Long userId) {
-        return walletAccountService.addTutorIncomeToWalletCoolingOff(orderId, amount, userId);
+    public ServerResponseEntity<Void> addTutorIncomeToWalletCoolingOff(Long orderId, BigDecimal amount, Long userId) {
+        walletAccountService.addTutorIncomeToWalletCoolingOff(orderId, amount, userId);
+        return ServerResponseEntity.success();
     }
 
     @Override
-    public String addOrderRefund(Long orderId, BigDecimal amount, Long userId) {
-        return walletAccountService.addOrderRefund(orderId, amount, userId);
+    public ServerResponseEntity<Void> addOrderRefund(Long orderId, BigDecimal amount, Long userId) {
+        walletAccountService.addOrderRefund(orderId, amount, userId);
+        return ServerResponseEntity.success();
     }
 
     @Override
-    public BigDecimal getWalletBalance(Long userId) {
-        WalletAccountVO balance = walletAccountService.getBalance(userId);
-        log.info("getWalletBalance: {}", balance);
-        return balance.getBalance();
+    public ServerResponseEntity<Void> createWalletAccount(Long userId) {
+        walletAccountService.createWalletAccount(userId);
+        return ServerResponseEntity.success();
     }
 }

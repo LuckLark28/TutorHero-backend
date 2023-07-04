@@ -40,9 +40,4 @@ public class WxpayController {
     public String tradeNotify(HttpServletRequest request) {
         return wxpayService.tradeNotify(request);
     }
-
-    @GetMapping("/queryOrder")
-    public ServerResponseEntity<Transaction> queryOrder(@RequestParam Long orderId) {
-        return ServerResponseEntity.success(wxpayService.queryOrder(String.valueOf(orderId)));
-    }
 }

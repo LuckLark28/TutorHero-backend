@@ -136,7 +136,7 @@ public class CustomOfferService {
         CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(customOfferId);
         if (customOffer == null) {
             return null;
-        } else if ((!customOffer.getTargetUserId().equals(AuthUserContext.get().getId()) || !customOffer.getTutorId().equals(AuthUserContext.get().getId())) && !AuthUserContext.get().getSysType().equals(SystemTypeEnum.PLATFORM.value())) {
+        } else if (!customOffer.getTargetUserId().equals(AuthUserContext.get().getId()) && !customOffer.getTutorId().equals(AuthUserContext.get().getId()) && !AuthUserContext.get().getSysType().equals(SystemTypeEnum.PLATFORM.value())) {
             throw new TutorHeroesException("你没有权限");
         }
         CustomOfferVO customOfferVO = BeanUtil.copyProperties(customOffer, CustomOfferVO.class);

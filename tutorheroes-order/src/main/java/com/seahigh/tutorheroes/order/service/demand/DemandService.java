@@ -63,7 +63,7 @@ public class DemandService {
         demandAccess.insertDemand(demand);
 
         // 需求的失效时间为 7 天
-        if (demand.getStatus().equals(DemandStatusEnum.WAIT_BIDDING.getValue())) {
+        if (!DemandStatusEnum.WAIT_PAY.getValue().equals(demand.getStatus())) {
             RedisUtil.addZSet(TaskEnum.DEMAND_TIMEOUT.getKey(), demand.getId().toString(), TimeUtils.now() + 86400 * 7);
             // 减少一次发布的机会
             RedisUtil.set(cacheKey, demandLimit - 1, DateUtil.endOfDay(new Date()).getTime());

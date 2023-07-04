@@ -1,10 +1,8 @@
 package com.seahigh.tutorheroes.payment.controller.web.payment;
 
-import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.payment.constant.wallet.MagicValue;
 import com.seahigh.tutorheroes.payment.service.payment.AlipayService;
-import com.seahigh.tutorheroes.security.AuthUserContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,10 +52,5 @@ public class AlipayController {
         } else {
             return alipayService.tradeNotify(paramsMap);
         }
-    }
-
-    @GetMapping(value="queryOrder")
-    public AlipayTradeQueryResponse queryOrder(@RequestParam Long orderId) {
-        return alipayService.queryOrder(String.valueOf(orderId));
     }
 }

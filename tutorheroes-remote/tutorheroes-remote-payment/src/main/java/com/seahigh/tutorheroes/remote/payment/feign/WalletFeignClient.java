@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.remote.payment.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,11 +18,11 @@ import static com.seahigh.tutorheroes.common.feign.FeignInsideAuthConfig.FEIGN_I
 @FeignClient(value = "tutorheroes-payment",contextId = "wallet")
 public interface WalletFeignClient {
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/add-tutor-income")
-    String addTutorIncomeToWalletCoolingOff(@RequestParam("orderId") Long orderId, @RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);
+    ServerResponseEntity<Void> addTutorIncomeToWalletCoolingOff(@RequestParam("orderId") Long orderId, @RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);
 
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/add-order-refund")
-    String addOrderRefund(@RequestParam("orderId") Long orderId, @RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);
+    ServerResponseEntity<Void> addOrderRefund(@RequestParam("orderId") Long orderId, @RequestParam("amount") BigDecimal amount, @RequestParam("userId") Long userId);
 
-    @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/balance")
-    BigDecimal getWalletBalance(@RequestParam("userId") Long userId);
+    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/create-account")
+    ServerResponseEntity<Void> createWalletAccount(@RequestParam("userId") Long userId);
 }

@@ -46,7 +46,7 @@ public class Handler {
     private DemandFeignClient demandFeignClient;
 
     // 写一个 crontab 表达式 每 30 秒执行一次
-    @Scheduled(cron = "0/5 * * * * ?")
+    @Scheduled(cron = "0/10 * * * * ?")
     public void TaskHandler() {
         // TODO 可以做成异步的
         aliPayCheck();
