@@ -1,17 +1,14 @@
 package com.seahigh.tutorheroes.business.task;
 
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.cloud.commons.lang.StringUtils;
 import com.seahigh.tutorheroes.business.service.EmailService;
 import com.seahigh.tutorheroes.business.util.LoadResouceFile;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
-import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.ognl.IntHashMap;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
