@@ -38,7 +38,7 @@ public class CrontabTask {
     }
 
     private void sendChatNotification() {
-        Set<Object> zSet = RedisUtil.popZSet(TaskEnum.CHAT_NOTIFICATION.getKey(), 0L, System.currentTimeMillis());
+        Set<Object> zSet = RedisUtil.popZSet(TaskEnum.CHAT_NOTIFICATION.getKey(), 0L, TimeUtils.now());
         log.info("chatNotification zSet: {}", zSet);
         Map<String, ArrayList<String>> map = new HashMap<>();
         if (!zSet.isEmpty()) {
