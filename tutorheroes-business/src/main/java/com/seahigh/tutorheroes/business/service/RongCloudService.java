@@ -1,7 +1,6 @@
 package com.seahigh.tutorheroes.business.service;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -17,16 +16,23 @@ import com.seahigh.tutorheroes.business.model.ChatMessage;
 import com.seahigh.tutorheroes.business.model.UserChat;
 import com.seahigh.tutorheroes.business.task.TaskEnum;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
+import io.rong.RongCloud;
+import io.rong.models.message.ExpansionModel;
+import io.rong.models.response.ResponseResult;
+import io.seata.core.context.RootContext;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.lionsoul.ip2region.xdb.Searcher;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -45,6 +51,8 @@ public class RongCloudService {
     private Searcher ip2RegionSearcher;
     @Resource
     private ChatMessageAccess chatMessageAccess;
+    @Resource
+    private RongCloud rongCloud;
 
     public ServerResponseEntity<UserChatVO> createUserChat(Long userId) {
         UserChat userChat = new UserChat();
@@ -137,5 +145,32 @@ public class RongCloudService {
             chatMessageVOList.add(chatMessageVO);
         }
         return chatMessageVOList;
+    }
+
+    @SneakyThrows
+    public void updateCustomOfferExtension(Long customOfferId, Long userId, Long targetUserId, Integer status) {
+        log.info(RootContext.getXID());
+        log.info("更新自定义订单 {} 扩展信息", customOfferId);
+        List<ChatMessage> chatMessages = chatMessageAccess.retrieveChatMessages(userId, targetUserId, ChatMessageObjectNames.CUSTOM_OFFER);
+        for (ChatMessage chatMessage : chatMessages) {
+            JSONObject content = JSONObject.parseObject(chatMessage.getContent());
+            if (content.getLong("id").equals(customOfferId)) {
+                ExpansionModel msg = new ExpansionModel();
+                msg.setMsgUID(chatMessage.getMsgUid());
+
+                msg.setUserId(String.valueOf(userId));
+                msg.setTargetId(String.valueOf(targetUserId));
+                msg.setConversationType(1);
+                HashMap<String, String> kv = new HashMap<>();
+                kv.put("orderStatus", String.valueOf(status));
+                msg.setExtraKeyVal(kv);
+
+                ResponseResult result = rongCloud.expansion.set(msg);
+
+                log.info(result.toString());
+                return;
+            }
+        }
+        throw new TutorHeroesException("找不到对应offer的消息: " + customOfferId);
     }
 }

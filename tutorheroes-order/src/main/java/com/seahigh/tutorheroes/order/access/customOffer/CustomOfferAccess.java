@@ -7,6 +7,8 @@ import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperF
 import com.seahigh.tutorheroes.order.access.mapper.CustomOfferMapper;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
+import com.seahigh.tutorheroes.remote.business.feign.RongCloudFeignClient;
+import io.seata.spring.annotation.GlobalTransactional;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
@@ -22,6 +24,8 @@ public class CustomOfferAccess {
 
     @Resource
     private CustomOfferMapper customOfferMapper;
+    @Resource
+    private RongCloudFeignClient rongCloudFeignClient;
 
     private final BaseQueryWrapperFactory<CustomOffer> queryWrapperFactory = new BaseQueryWrapperFactory<>();
 

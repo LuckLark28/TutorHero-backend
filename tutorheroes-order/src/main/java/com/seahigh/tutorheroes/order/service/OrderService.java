@@ -19,6 +19,7 @@ import com.seahigh.tutorheroes.order.constant.OrderSourceEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
+import com.seahigh.tutorheroes.remote.business.feign.RongCloudFeignClient;
 import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
@@ -59,6 +60,8 @@ public class OrderService {
     private WalletFeignClient walletFeignClient;
     @Resource
     private DemandAccess demandAccess;
+    @Resource
+    private RongCloudFeignClient rongCloudFeignClient;
 
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
@@ -125,33 +128,40 @@ public class OrderService {
             throw new TutorHeroesException("订单不存在");
         }
         orderAccess.updateOrderStatus(orderId, OrderStatusEnum.IN_PROGRESS.getValue());
-        // 更新报价状态, 同时删除 offer 的定时任务
-        if (order.getOfferId() != null) {
-            CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(order.getOfferId());
-            if (customOffer.getDemandId() != null) {
+        CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(order.getOfferId());
+        if (!customOffer.getDemandId().equals(0L)) {
+            List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferByDemandId(customOffer.getDemandId());
+            List<Long> offerIdsToBeDeclined = customOffers.stream().map(CustomOffer::getId).filter(id -> !Objects.equals(id, order.getOfferId())).collect(Collectors.toList());
+            if (!offerIdsToBeDeclined.isEmpty()) {
                 // 修改这个需求的所有其他报价为已拒绝
-                List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferByDemandId(customOffer.getDemandId());
-                List<Long> offerIdsToBeDeclined = customOffers.stream().map(CustomOffer::getId).filter(id -> !Objects.equals(id, order.getOfferId())).collect(Collectors.toList());
-                if (!offerIdsToBeDeclined.isEmpty()) {
-                    // 修改这个需求的所有其他报价为已拒绝
-                    customOfferAccess.updateCustomOfferStatus(offerIdsToBeDeclined, CustomOfferStatusEnum.DECLINED.getValue());
-                    // 修改这些报价的订单(如果有)为超时失败
-                    List<Order> orders = orderAccess.retrieveOrderByOfferId(offerIdsToBeDeclined);
-                    if (!orders.isEmpty()) {
-                        List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
-                        orderAccess.updateOrderStatus(orderIds, OrderStatusEnum.TIMEOUT.getValue());
-                    }
+                customOfferAccess.updateCustomOfferStatus(offerIdsToBeDeclined, CustomOfferStatusEnum.DECLINED.getValue());
+                // 修改这些报价的订单(如果有)为超时失败
+                List<Order> orders = orderAccess.retrieveOrderByOfferId(offerIdsToBeDeclined);
+                if (!orders.isEmpty()) {
+                    List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
+                    orderAccess.updateOrderStatus(orderIds, OrderStatusEnum.TIMEOUT.getValue());
                 }
-
-                // 修改 demand 的情况
-                Demand demand = new Demand();
-                demand.setId(customOffer.getDemandId());
-                demand.setStatus(DemandStatusEnum.BID_ACCEPTED.getValue());
-                demandAccess.updateDemandById(demand);
             }
-            customOfferAccess.updateCustomOfferStatus(order.getOfferId(), CustomOfferStatusEnum.ACCEPTED.getValue());
-            RedisUtil.removeZSet(TaskEnum.OFFER_TIMEOUT.getKey(), order.getOfferId().toString());
 
+            // 修改 demand 的情况
+            Demand demand = new Demand();
+            demand.setId(customOffer.getDemandId());
+            demand.setStatus(DemandStatusEnum.BID_ACCEPTED.getValue());
+            demandAccess.updateDemandById(demand);
+        }
+        // 更新报价状态, 同时删除 offer 的定时任务
+        _updateCustomOfferStatus(order.getOfferId(), CustomOfferStatusEnum.ACCEPTED);
+        RedisUtil.removeZSet(TaskEnum.OFFER_TIMEOUT.getKey(), order.getOfferId().toString());
+    }
+
+    public void _updateCustomOfferStatus(Long offerId, CustomOfferStatusEnum customOfferStatusEnum) {
+        CustomOffer customOffer = customOfferAccess.retrieveCustomerOffer(offerId);
+        if (customOffer.getStatus().equals(CustomOfferStatusEnum.ACCEPTED.getValue())) {
+            return;
+        }
+        customOfferAccess.updateCustomOfferStatus(offerId, customOfferStatusEnum.getValue());
+        if (customOffer.getDemandId().equals(0L)) {
+            rongCloudFeignClient.updateCustomOfferExtension(offerId, customOffer.getTutorId(), customOffer.getTargetUserId(), customOfferStatusEnum.getValue());
         }
     }
 
