@@ -86,6 +86,11 @@ public class TutorController {
         return ServerResponseEntity.success("OK");
     }
 
+    @GetMapping("/invite-count")
+    public ServerResponseEntity<Integer> getInviteCount() {
+        return ServerResponseEntity.success(tutorService.getInviteCount(AuthUserContext.get().getId()));
+    }
+
     @GetMapping("/tutor-abilities")
     public ServerResponseEntity<List<CourseCategoryVO>> getTutorAbilities() {
         return ServerResponseEntity.success(tutorService.getCourseCategory(AuthUserContext.get().getId()));

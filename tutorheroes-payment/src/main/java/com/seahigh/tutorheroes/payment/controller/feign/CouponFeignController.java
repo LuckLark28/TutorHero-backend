@@ -1,8 +1,6 @@
 package com.seahigh.tutorheroes.payment.controller.feign;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
-import com.seahigh.tutorheroes.common.utils.TimeUtils;
-import com.seahigh.tutorheroes.payment.constant.coupon.CouponTypeEnum;
 import com.seahigh.tutorheroes.payment.service.coupon.CouponService;
 import com.seahigh.tutorheroes.remote.payment.DTO.coupon.CouponUserMapDTO;
 import com.seahigh.tutorheroes.remote.payment.DTO.coupon.UseCouponDTO;
@@ -42,17 +40,6 @@ public class CouponFeignController implements CouponFeignClient {
     @Override
     public ServerResponseEntity<String> giveCouponToUser(CouponUserMapDTO couponUserDTO) {
         couponService.giveCouponToUser(couponUserDTO);
-        return ServerResponseEntity.success("OK");
-    }
-
-    @Override
-    public ServerResponseEntity<String> giveInviteCouponToUser(Long userId) {
-        CouponUserMapDTO couponUserMapDTO = new CouponUserMapDTO();
-        couponUserMapDTO.setUserId(userId);
-        couponUserMapDTO.setCouponId(1673652814233530370L);
-        couponUserMapDTO.setCouponType(CouponTypeEnum.DISCOUNT.getValue());
-        couponUserMapDTO.setTimeExpired(TimeUtils.now() + 30 * 86400);
-        couponService.giveCouponToUser(couponUserMapDTO);
         return ServerResponseEntity.success("OK");
     }
 }

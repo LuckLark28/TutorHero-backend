@@ -28,7 +28,4 @@ public interface CouponFeignClient {
 
     @PostMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/coupon")
     ServerResponseEntity<String> giveCouponToUser(@RequestBody CouponUserMapDTO couponUserDTO);
-
-    @PostMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/invite-coupon")
-    ServerResponseEntity<String> giveInviteCouponToUser(@RequestParam("userId") Long userId);
 }

@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.payment.constant.coupon;
+package com.seahigh.tutorheroes.remote.payment.constant;
 
 /**
  * @author wangyonggang

@@ -8,6 +8,8 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.remote.payment.DTO.coupon.CouponUserMapDTO;
+import com.seahigh.tutorheroes.remote.payment.constant.CouponTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.feign.CouponFeignClient;
 import com.seahigh.tutorheroes.remote.user.DTO.UserQueryDTO;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
@@ -219,8 +221,14 @@ public class UserService {
         userInvitationLog.setInviterId(inviterId);
         userInvitationLogAccess.create(userInvitationLog);
 
-        couponFeignClient.giveInviteCouponToUser(inviterId);
-        couponFeignClient.giveInviteCouponToUser(inviteeId);
+        CouponUserMapDTO couponUserMapDTO = new CouponUserMapDTO();
+        couponUserMapDTO.setCouponId(1673652814233530370L);
+        couponUserMapDTO.setCouponType(CouponTypeEnum.DISCOUNT.getValue());
+        couponUserMapDTO.setUserId(inviterId);
+        couponUserMapDTO.setTimeExpired(TimeUtils.now() + 30 * 86400);
+        couponFeignClient.giveCouponToUser(couponUserMapDTO);
+        couponUserMapDTO.setUserId(inviteeId);
+        couponFeignClient.giveCouponToUser(couponUserMapDTO);
     }
 
     public Integer getInviteCount(Long userId) {

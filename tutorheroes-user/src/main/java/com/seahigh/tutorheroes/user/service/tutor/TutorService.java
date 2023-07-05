@@ -3,17 +3,15 @@ package com.seahigh.tutorheroes.user.service.tutor;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
-import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
+import com.seahigh.tutorheroes.remote.payment.DTO.coupon.CouponUserMapDTO;
+import com.seahigh.tutorheroes.remote.payment.constant.CouponTypeEnum;
+import com.seahigh.tutorheroes.remote.payment.feign.CouponFeignClient;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
-import com.seahigh.tutorheroes.remote.university.VO.UniversityBasicInfoVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
-import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
-import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
-import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.user.DTO.tutor.TutorDTO;
-import com.seahigh.tutorheroes.user.VO.tutor.TutorVO;
 import com.seahigh.tutorheroes.user.access.tutor.*;
 import com.seahigh.tutorheroes.user.access.user.UserAccess;
 import com.seahigh.tutorheroes.user.model.tutor.Tutor;
@@ -21,7 +19,6 @@ import com.seahigh.tutorheroes.user.model.tutor.TutorAbilityMap;
 import com.seahigh.tutorheroes.user.model.tutor.TutorEducation;
 import com.seahigh.tutorheroes.user.model.user.TutorInvitationLog;
 import com.seahigh.tutorheroes.user.model.user.User;
-import com.seahigh.tutorheroes.user.utils.TutorBeanUtils;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -50,15 +47,13 @@ public class TutorService {
     @Resource
     private CourseCategoryFeignClient courseCategoryFeignClient;
     @Resource
-    private TutorBeanUtils tutorBeanUtils;
-    @Resource
     private TutorStatisticsAccess tutorStatisticsAccess;
     @Resource
     private TutorInvitationLogAccess tutorInvitationLogAccess;
     @Resource
-    private UniversityFeignClient universityFeignClient;
-    @Resource
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
+    @Resource
+    private CouponFeignClient couponFeignClient;
 
     /**
      * 成为导师第一步，完善个人的 profile
@@ -212,6 +207,18 @@ public class TutorService {
         tutorInvitationLogToSave.setInviterId(inviterId);
         tutorInvitationLogAccess.create(tutorInvitationLogToSave);
 
+        CouponUserMapDTO couponUserMapDTO = new CouponUserMapDTO();
+        couponUserMapDTO.setCouponId(1676571372676534274L);
+        couponUserMapDTO.setCouponType(CouponTypeEnum.TUTOR_BONUS.getValue());
+        couponUserMapDTO.setUserId(inviterId);
+        couponUserMapDTO.setTimeExpired(TimeUtils.now() +  + 30 * 86400);
+        couponFeignClient.giveCouponToUser(couponUserMapDTO);
+        couponUserMapDTO.setUserId(inviteeId);
+        couponFeignClient.giveCouponToUser(couponUserMapDTO);
+    }
+
+    public Integer getInviteCount(Long userId) {
+        return tutorInvitationLogAccess.countInviteeByInviterId(userId);
     }
 
     public List<Long> getTutorAbilityIds(Long tutorId) {
