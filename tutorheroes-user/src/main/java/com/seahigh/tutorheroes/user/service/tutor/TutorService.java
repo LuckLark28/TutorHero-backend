@@ -191,8 +191,10 @@ public class TutorService {
         return tutor.getName();
     }
 
-    public void getInvited(Long inviterId) {
-        Long inviteeId = AuthUserContext.get().getId();
+    public void getInvited(Long inviterId, Long inviteeId) {
+        if (inviteeId < inviterId) {
+            throw new TutorHeroesException("邀请失败，该用户注册比你早～");
+        }
 
         Tutor inviter = tutorAccess.retrieveTutorById(inviterId);
         log.info("TutorService # getInvited inviter: {}", inviter);
@@ -203,11 +205,6 @@ public class TutorService {
         TutorInvitationLog tutorInvitationLog = tutorInvitationLogAccess.retrieveById(inviteeId);
         if (tutorInvitationLog != null) {
             throw new TutorHeroesException("你已经被邀请过了，快去邀请别人吧～");
-        }
-
-        TutorInvitationLog userInvitationLog1 = tutorInvitationLogAccess.retrieveById(inviterId);
-        if (userInvitationLog1 != null && Objects.equals(userInvitationLog1.getInviterId(), inviteeId)) {
-            throw new TutorHeroesException("不能互相邀请，尝试邀请别的小伙伴吧～");
         }
 
         TutorInvitationLog tutorInvitationLogToSave = new TutorInvitationLog();

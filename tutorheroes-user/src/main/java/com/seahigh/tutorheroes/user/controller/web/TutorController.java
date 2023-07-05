@@ -82,7 +82,7 @@ public class TutorController {
         if (inviterId == inviteeId) {
             throw new TutorHeroesException("不能邀请自己");
         }
-        tutorService.getInvited(inviterId);
+        tutorService.getInvited(inviterId, inviteeId);
         return ServerResponseEntity.success("OK");
     }
 
