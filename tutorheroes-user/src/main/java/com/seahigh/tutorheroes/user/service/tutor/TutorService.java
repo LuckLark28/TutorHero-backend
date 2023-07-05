@@ -65,7 +65,7 @@ public class TutorService {
      *
      * @param tutorDTO, 传参没有 name, name 会在第二步中拿到
      */
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void saveProfile(TutorDTO tutorDTO) {
         log.info("TutorService#saveProfile, tutorDTO: {}", tutorDTO);
         Tutor tutor = new Tutor();
@@ -124,7 +124,7 @@ public class TutorService {
     /**
      * 成为 导师 第三步，完成tutor的注册
      */
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void becomeTutorFinish() {
         Long userId = AuthUserContext.get().getId();
         User user = userAccess.retrieveUserById(userId);

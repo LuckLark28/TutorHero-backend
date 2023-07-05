@@ -186,7 +186,7 @@ public class WalletAccountService {
         }
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     @SneakyThrows
     public void addBalanceAfterCooling(Long paymentId) {
         if (lock.tryLock(1000, TimeUnit.MILLISECONDS)) {

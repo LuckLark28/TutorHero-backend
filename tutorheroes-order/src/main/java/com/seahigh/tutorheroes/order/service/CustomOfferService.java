@@ -61,7 +61,7 @@ public class CustomOfferService {
     @Resource
     private DemandAccess demandAccess;
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public CustomOfferVO create(CustomOfferDTO customOfferDTO) {
         log.info("CustomOfferService.create: 入参 {}", customOfferDTO);
         // 新建 CustomerOffer 记录
@@ -84,6 +84,7 @@ public class CustomOfferService {
         customOfferVO.setExtraFields(collect);
 
         if (customOffer.getDemandId() == null) {
+            log.info("聊天室报价单: {}, 新增定时任务", customOfferVO);
             // 如果是自定义报价，需要添加延时任务，24小时以后，如果订单没有成交，则自动失效
             RedisUtil.addZSet(TaskEnum.OFFER_TIMEOUT.getKey(), customOffer.getId().toString(), TimeUtils.now() + 60 * 60 * 24);
         }
@@ -189,7 +190,7 @@ public class CustomOfferService {
         return customOfferBeanUtil.mapModelToCustomOfferVO(customOffers, customOfferExtraFields, null);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void offerTimeout(Long offerId) {
         Order order = orderAccess.retrieveOrderByOfferId(offerId);
         orderService.updateOrderStatus(order.getId(), OrderStatusEnum.TIMEOUT);

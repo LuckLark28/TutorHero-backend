@@ -195,7 +195,7 @@ public class UserService {
         notificationSettingAccess.updateNotificationSetting(notificationSetting);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void userInvited(Long inviterId, Long inviteeId) {
 
         if (inviteeId < inviterId) {
