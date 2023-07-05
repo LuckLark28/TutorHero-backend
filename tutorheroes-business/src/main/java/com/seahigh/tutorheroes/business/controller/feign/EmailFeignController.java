@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.business.controller.feign;
 
+import cn.hutool.core.util.StrUtil;
 import com.seahigh.tutorheroes.business.service.EmailService;
 import com.seahigh.tutorheroes.business.util.LoadResouceFile;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
@@ -49,8 +50,8 @@ public class EmailFeignController implements EmailFeignClient {
         emailDTO.setEmailTo(emailTo);
 
         String emailHtml = LoadResouceFile.loadResourceFileToString("newDelivery.html");
-        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", tutorId, nickname));
-        emailHtml = emailHtml.replace("{orderId}", String.valueOf(orderId));
+        emailHtml = emailHtml.replace("{nickname}", StrUtil.format("<a href=\"https://www.tutorhero.top/chatroom?with={}\">{}</a>", tutorId, nickname));
+        emailHtml = emailHtml.replace("{orderId}", StrUtil.format("<a href=\"https://www.tutorhero.top/order-detail/{}\">#{}</a>", orderId, orderId));
         emailDTO.setContent(emailHtml);
         emailDTO.setSubject("您的订单有新的交付");
 
@@ -73,8 +74,8 @@ public class EmailFeignController implements EmailFeignClient {
         emailDTO.setEmailTo(emailTo);
 
         String emailHtml = LoadResouceFile.loadResourceFileToString("newBid.html");
-        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", customerId, nickname));
-        emailHtml = emailHtml.replace("{demandId}", String.format("<a href=\"https://www.tutorhero.top/demands?id=\">#%s</a>", demandId));
+        emailHtml = emailHtml.replace("{nickname}", StrUtil.format("<a href=\"https://www.tutorhero.top/chatroom?with={}\">{}</a>", customerId, nickname));
+        emailHtml = emailHtml.replace("{demandId}", StrUtil.format("<a href=\"https://www.tutorhero.top/demands/{}\">#{}</a>", demandId, demandId));
         emailHtml = emailHtml.replace("{money}", money);
         emailDTO.setContent(emailHtml);
         emailDTO.setSubject("恭喜您收到一个新的竞价信息～");
@@ -98,8 +99,8 @@ public class EmailFeignController implements EmailFeignClient {
         emailDTO.setEmailTo(emailTo);
 
         String emailHtml = LoadResouceFile.loadResourceFileToString("orderPaid.html");
-        emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", customerId, nickname));
-        emailHtml = emailHtml.replace("{orderId}", String.format("<a href=\"https://www.tutorhero.top/tutor/orders\">#%s</a>", orderId));
+        emailHtml = emailHtml.replace("{nickname}", StrUtil.format("<a href=\"https://www.tutorhero.top/chatroom?with={}\">{}</a>", customerId, nickname));
+        emailHtml = emailHtml.replace("{orderId}", StrUtil.format("<a href=\"https://www.tutorhero.top/order-detail/{}\">#{}</a>", orderId, orderId));
         emailHtml = emailHtml.replace("{money}", money);
         emailDTO.setContent(emailHtml);
         emailDTO.setSubject("恭喜您成交一个新订单～");
