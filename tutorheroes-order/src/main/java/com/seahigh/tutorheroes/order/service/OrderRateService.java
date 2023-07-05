@@ -89,6 +89,7 @@ public class OrderRateService {
      */
     @GlobalTransactional
     public OrderRateVO createOrderRate(OrderRateDTO orderRateDTO, Boolean isDefault) {
+        log.info("createOrderRate, orderRateDTO: {}", orderRateDTO);
         Long orderId = orderRateDTO.getOrderId();
         List<OrderRate> orderRates = orderRateAccess.retrieveOrderRatesByOrderId(orderId);
         OrderRate orderRate;
@@ -119,6 +120,7 @@ public class OrderRateService {
             orderAccess.updateOrderStatus(orderRateDTO.getOrderId(), OrderStatusEnum.FINISHED.getValue());
         }
 
+        log.info("saved orderRate: {}", savedOrderRate);
         Order order = orderAccess.retrieveOrder(orderRateDTO.getOrderId());
 
         // 修改服务评分统计
@@ -128,7 +130,7 @@ public class OrderRateService {
         serviceRateStatisticsDTO.setBreakdown1Star(breakdownScore.get(0));
         serviceRateStatisticsDTO.setBreakdown2Star(breakdownScore.get(1));
         serviceRateStatisticsDTO.setBreakdown3Star(breakdownScore.get(2));
-        serviceRateStatisticsDTO.setIsSecond(orderRate.getId() != null);
+        serviceRateStatisticsDTO.setIsSecond(orderRate.getRateType().equals(RateTypeEnum.SECOND.getValue()));
         serviceGoodsFeignClient.updateServiceStatistics(serviceRateStatisticsDTO);
         return _mapOrderRateToVO(savedOrderRate);
     }
