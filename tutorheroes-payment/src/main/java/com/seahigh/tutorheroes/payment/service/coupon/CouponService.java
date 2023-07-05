@@ -12,18 +12,25 @@ import com.seahigh.tutorheroes.payment.access.coupon.CouponUserMapAccess;
 import com.seahigh.tutorheroes.payment.access.coupon.DiscountCouponAccess;
 import com.seahigh.tutorheroes.payment.access.coupon.ExemptCouponAccess;
 import com.seahigh.tutorheroes.payment.access.coupon.TutorBonusCouponAccess;
+import com.seahigh.tutorheroes.payment.access.payment.PaymentAccess;
 import com.seahigh.tutorheroes.payment.constant.coupon.CouponTypeEnum;
 import com.seahigh.tutorheroes.payment.constant.coupon.ExemptCouponType;
 import com.seahigh.tutorheroes.payment.constant.coupon.UserCouponStatusEnum;
+import com.seahigh.tutorheroes.payment.constant.wallet.BalanceOperationEnum;
 import com.seahigh.tutorheroes.payment.model.coupon.CouponUserMap;
 import com.seahigh.tutorheroes.payment.model.coupon.DiscountCoupon;
 import com.seahigh.tutorheroes.payment.model.coupon.ExemptCoupon;
 import com.seahigh.tutorheroes.payment.model.coupon.TutorBonusCoupon;
 import com.seahigh.tutorheroes.payment.util.CouponBeanUtil;
+import com.seahigh.tutorheroes.payment.util.WalletUtil;
+import com.seahigh.tutorheroes.remote.order.VO.OrderBasicInfoVO;
+import com.seahigh.tutorheroes.remote.order.feign.OrderFeignClient;
+import com.seahigh.tutorheroes.remote.order.util.PriceCalculator;
 import com.seahigh.tutorheroes.remote.payment.DTO.coupon.CouponUserMapDTO;
 import com.seahigh.tutorheroes.remote.payment.DTO.coupon.UseCouponDTO;
 import com.seahigh.tutorheroes.remote.payment.VO.CouponUserVO;
 import com.seahigh.tutorheroes.remote.payment.model.Coupon;
+import com.seahigh.tutorheroes.remote.payment.model.Payment;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +58,13 @@ public class CouponService {
     @Resource
     private CouponUserMapAccess couponUserMapAccess;
     @Resource
+    private PaymentAccess paymentAccess;
+    @Resource
+    private WalletUtil walletUtil;
+    @Resource
     private CouponBeanUtil couponBeanUtil;
+    @Resource
+    private OrderFeignClient orderFeignClient;
 
     public void create(CouponDTO couponDTO) {
         log.info(couponDTO.toString());
@@ -84,7 +97,7 @@ public class CouponService {
     }
 
     public Boolean updateCoupon(CouponDTO couponDTO) {
-        Boolean updated = false;
+        Boolean updated;
         if (CouponTypeEnum.DISCOUNT.getValue().equals(couponDTO.getCouponType())) {
             DiscountCoupon discountCoupon = BeanUtil.copyProperties(couponDTO, DiscountCoupon.class);
             updated = discountCouponAccess.update(discountCoupon);
@@ -100,10 +113,9 @@ public class CouponService {
         return updated;
     }
 
-    public String giveCouponToUser(CouponUserMapDTO couponUserDTO) {
+    public void giveCouponToUser(CouponUserMapDTO couponUserDTO) {
         CouponUserMap couponUserMap = BeanUtil.copyProperties(couponUserDTO, CouponUserMap.class);
         couponUserMapAccess.create(couponUserMap);
-        return "OK";
     }
 
     public List<CouponUserVO> getCouponsByUser(Long userId, UserCouponStatusEnum userCouponStatusEnum, List<Integer> couponType) {
@@ -130,8 +142,7 @@ public class CouponService {
 
         List<CouponUserVO> couponUserVOList = new ArrayList<>();
         for (CouponUserMap couponUserMap : couponUserMaps) {
-            CouponUserVO couponUserVO = BeanUtil.copyProperties(couponUserMap, CouponUserVO.class);
-            couponUserVO.setCoupon(couponIdMap.get(couponUserMap.getCouponId()));
+            CouponUserVO couponUserVO = couponBeanUtil.mapModelToCouponUserVO(couponUserMap, couponIdMap.get(couponUserMap.getCouponId()));
             couponUserVOList.add(couponUserVO);
         }
         return couponUserVOList;
@@ -141,15 +152,14 @@ public class CouponService {
     /**
      * 在生成订单时，如果要使用券，则会调用该接口，但是此券的 time_used 仍然为 0
      * @param useCouponDTO orderId, userCouponId
-     * @return OK if success
      */
     @Transactional(rollbackFor = Exception.class)
-    public String preUseCoupon(UseCouponDTO useCouponDTO) {
+    public void preUseCoupon(UseCouponDTO useCouponDTO) {
         CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponByOrderId(useCouponDTO.getOrderId());
         // 一个订单只能使用一个券
         if (couponUserMap != null) {
             if (Objects.equals(couponUserMap.getOrderId(), useCouponDTO.getOrderId())) {
-                return "OK";
+                return;
             } else {
                 couponUserMap.setOrderId(0L);
                 couponUserMapAccess.updateUserCoupon(couponUserMap);
@@ -159,29 +169,61 @@ public class CouponService {
         couponUserMap = new CouponUserMap();
         couponUserMap.setId(useCouponDTO.getUserCouponId());
         couponUserMap.setOrderId(useCouponDTO.getOrderId());
-        if (!couponUserMapAccess.updateUserCoupon(couponUserMap)) {
-            throw new TutorHeroesException("使用失败!");
-        }
-        return "OK";
+        couponUserMapAccess.updateUserCoupon(couponUserMap);
     }
 
-    public String useCoupon(Long orderId) {
+    public void useCoupon(Long orderId) {
         CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponByOrderId(orderId);
         couponUserMap.setTimeUsed(TimeUtils.now());
-        if (!couponUserMapAccess.updateUserCoupon(couponUserMap)) {
-            throw new TutorHeroesException("使用失败");
-        }
-        return "OK";
+        couponUserMapAccess.updateUserCoupon(couponUserMap);
     }
 
-    public CouponUserVO getCouponUserMap(Long couponUserMapId) {
+    @Transactional(rollbackFor = Exception.class)
+    public void tutorUseBonusCoupon(Long couponUserMapId, Long paymentId) {
+        log.info("tutorUseBonusCoupon couponUserMapId: {}, paymentId: {}", couponUserMapId, paymentId);
+        Payment payment = paymentAccess.retrieveById(paymentId);
+        log.info("数据库 payment: {}", payment);
+        if (payment == null) {
+            throw new TutorHeroesException("该笔订单收款不存在！");
+        } else if (TimeUtils.now() - payment.getTimeCreated() > 86400) {
+            throw new TutorHeroesException("该笔订单收款已超过24小时，无法使用该券！");
+        }
+
+        OrderBasicInfoVO orderBasicInfoVO = orderFeignClient.getOrderBasicInfo(payment.getOrderId()).getData();
+        BigDecimal orderPrice = new BigDecimal(orderBasicInfoVO.getPrice());
+        if (PriceCalculator.calculateTutorIncome(orderPrice).compareTo(payment.getTotalAmount()) != 0) {
+            throw new TutorHeroesException("该笔订单已经使用过券！");
+        }
+
         CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponUserMap(couponUserMapId);
-        return couponBeanUtil._mapModelToCouponUserVO(couponUserMap);
-    }
-//
-    public Coupon getCouponByCouponUserMapId(Long couponUserMapId) {
-        CouponUserMap couponUserMap = couponUserMapAccess.retrieveCouponUserMap(couponUserMapId);
-        return couponBeanUtil._mapCouponUserMapToCoupon(couponUserMap);
+        log.info("数据库 couponUserMap: {}", couponUserMap);
+        if (couponUserMap == null) {
+            throw new TutorHeroesException("该券不存在！");
+        } else if (couponUserMap.getTimeExpired() < TimeUtils.now()) {
+            throw new TutorHeroesException("该券已过期！");
+        } else if (couponUserMap.getOrderId() != 0L || couponUserMap.getTimeUsed() != 0L) {
+            throw new TutorHeroesException("该券已被使用！");
+        }
+        // 这里的 setOrderId 用的是 paymentId, 可能命名会有歧义，但是需要这么做，因为 tutor 的这个券是跟着订单收款走，而不是订单
+        couponUserMap.setOrderId(payment.getId());
+        couponUserMap.setTimeUsed(TimeUtils.now());
+        couponUserMapAccess.updateUserCoupon(couponUserMap);
+
+        // 更新 payment 的 totalAmount
+        TutorBonusCoupon tutorBonusCoupon = tutorBonusCouponAccess.retrieveTutorBonusCoupon(couponUserMap.getCouponId());
+        BigDecimal maxAmount = BigDecimal.valueOf(tutorBonusCoupon.getMaximumAmount());
+        Integer rate = tutorBonusCoupon.getRate();
+        log.info("数据库 tutorBonusCoupon: {}", tutorBonusCoupon);
+        BigDecimal bonus = orderPrice.multiply(BigDecimal.valueOf(rate)).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        if (maxAmount.compareTo(bonus) < 0) {
+            bonus = maxAmount;
+        }
+        log.info("bonus: {}", bonus);
+        payment.setTotalAmount(payment.getTotalAmount().add(bonus));
+        paymentAccess.updatePayment(payment);
+
+        // 更新 wallet coolingOff 的金额
+        walletUtil.updateCoolingOffWallet(bonus, payment.getUserId(), BalanceOperationEnum.ADD);
     }
 
     //. 只考虑客户订单成交付款时，计算优惠抵扣的金额
@@ -207,10 +249,9 @@ public class CouponService {
                     return serviceFee;
                 }
                 throw new TutorHeroesException("暂不支持该类型的券");
-            case TUTOR_BONUS:
+            default:
                 throw new TutorHeroesException("暂不支持该类型的券");
         }
-        return null;
     }
 
     public PageVO<Coupon> getCouponPage(PageDTO pageDTO, CouponQueryDTO couponQueryDTO) {
@@ -260,15 +301,16 @@ public class CouponService {
         return Long.toString(couponUserMap.getId(), 36);
     }
 
-    public String exchangeCouponUserMap(long couponUserMapId, Long userId) {
+    public void redeemCouponUserMap(long couponUserMapId, Long userId) {
+        CouponUserMap savedCouponUserMap = couponUserMapAccess.retrieveCouponUserMap(couponUserMapId);
+        if (savedCouponUserMap.getUserId() != 0L) {
+            throw new TutorHeroesException("该券已被领取");
+        }
+
         CouponUserMap couponUserMap = new CouponUserMap();
         couponUserMap.setId(couponUserMapId);
         couponUserMap.setUserId(userId);
         couponUserMap.setTimeExpired(TimeUtils.now() + 86400 * 30);
-        if (couponUserMapAccess.updateUserCoupon(couponUserMap)) {
-            return "OK";
-        } else {
-            throw new TutorHeroesException("兑换失败");
-        }
+        couponUserMapAccess.updateUserCoupon(couponUserMap);
     }
 }

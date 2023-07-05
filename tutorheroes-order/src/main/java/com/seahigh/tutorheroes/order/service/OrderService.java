@@ -23,6 +23,7 @@ import com.seahigh.tutorheroes.remote.business.feign.RongCloudFeignClient;
 import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
+import com.seahigh.tutorheroes.remote.order.util.PriceCalculator;
 import com.seahigh.tutorheroes.remote.payment.DTO.coupon.UseCouponDTO;
 import com.seahigh.tutorheroes.remote.payment.feign.CouponFeignClient;
 import com.seahigh.tutorheroes.remote.payment.feign.WalletFeignClient;
@@ -36,7 +37,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -83,11 +83,11 @@ public class OrderService {
         // 这个价格是用户和 tutor 成交的价格
         orderToSave.setPrice(customOffer.getPrice());
         // 这个是服务费
-        BigDecimal serviceFee = _calculateServiceFee(customOffer.getPrice());
+        BigDecimal serviceFee = PriceCalculator.calculateServiceFee(customOffer.getPrice());
         orderToSave.setServiceFee(serviceFee);
         // 这个价格是使用券产生优惠的价格
         if (createOrderDTO.getCouponUserMapId() != null) {
-            BigDecimal discount = couponFeignClient.getDiscountAmount(customOffer.getPrice(), serviceFee, createOrderDTO.getCouponUserMapId());
+            BigDecimal discount = couponFeignClient.getDiscountAmount(customOffer.getPrice(), serviceFee, createOrderDTO.getCouponUserMapId()).getData();
             orderToSave.setDiscountAmount(discount);
         }
         // 获取对应的服务商品信息，进而拿到 tutorId
@@ -204,7 +204,7 @@ public class OrderService {
         RedisUtil.addZSet(TaskEnum.AUTO_RATE.getKey(), orderId.toString(), TimeUtils.now() + 86400 * 14);
 
         // 把款打到 tutor 的冷静期余额
-        walletFeignClient.addTutorIncomeToWalletCoolingOff(orderId, _calculateTutorIncome(order.getPrice()), order.getTutorId());
+        walletFeignClient.addTutorIncomeToWalletCoolingOff(orderId, PriceCalculator.calculateTutorIncome(order.getPrice()), order.getTutorId());
     }
 
     public List<Order> getOrdersWithAsTutor(Long customerId) {
@@ -223,7 +223,7 @@ public class OrderService {
         List<Order> orders = orderAccess.retrieveProgressOrdersByTutorId(tutorId);
         BigDecimal totalIncome = new BigDecimal(0);
         for (Order order : orders) {
-            totalIncome = totalIncome.add(_calculateTutorIncome(order.getPrice()));
+            totalIncome = totalIncome.add(PriceCalculator.calculateTutorIncome(order.getPrice()));
         }
         return totalIncome;
     }
@@ -262,13 +262,5 @@ public class OrderService {
         walletFeignClient.addOrderRefund(orderId, priceToRefund, order.getCustomerId());
     }
 
-    private BigDecimal _calculateServiceFee(BigDecimal price) {
-        // 5% 的服务费
-        return price.multiply(new BigDecimal(5)).divide(new BigDecimal(100), RoundingMode.HALF_UP);
-    }
 
-    private BigDecimal _calculateTutorIncome(BigDecimal price) {
-        // 抽取 20% 手续费
-        return price.multiply(new BigDecimal(80)).divide(new BigDecimal(100), RoundingMode.HALF_UP);
-    }
 }

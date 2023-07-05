@@ -29,4 +29,6 @@ public class CouponUserVO extends BaseVO {
      * 使用时对应订单的 id
      */
     private Long orderId;
+
+    private String couponType;
 }

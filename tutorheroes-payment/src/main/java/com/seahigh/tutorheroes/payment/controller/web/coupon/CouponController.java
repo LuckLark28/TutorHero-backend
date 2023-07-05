@@ -29,6 +29,13 @@ public class CouponController {
     @PostMapping("/coupon-code")
     public ServerResponseEntity<String> generateCouponCode(@RequestParam String couponCode) {
         long couponUserMapId = Long.parseLong(couponCode, 0, couponCode.length(), 36);
-        return ServerResponseEntity.success(couponService.exchangeCouponUserMap(couponUserMapId, AuthUserContext.get().getId()));
+        couponService.redeemCouponUserMap(couponUserMapId, AuthUserContext.get().getId());
+        return ServerResponseEntity.success("OK");
+    }
+
+    @PostMapping("/tutor-use-coupon")
+    public ServerResponseEntity<String> tutorUseBonusCoupon(@RequestParam Long couponUserMapId, @RequestParam Long paymentId) {
+        couponService.tutorUseBonusCoupon(couponUserMapId, paymentId);
+        return ServerResponseEntity.success("OK");
     }
 }

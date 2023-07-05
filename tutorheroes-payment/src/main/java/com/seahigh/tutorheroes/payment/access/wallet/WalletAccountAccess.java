@@ -16,8 +16,8 @@ public class WalletAccountAccess {
     @Resource
     private WalletAccountMapper walletAccountMapper;
 
-    public Boolean updateWalletAccount(WalletAccount walletAccount) {
-        return walletAccountMapper.updateById(walletAccount) > 0;
+    public void updateWalletAccount(WalletAccount walletAccount) {
+        walletAccountMapper.updateById(walletAccount);
     }
 
     public WalletAccount retrieveWalletAccount(Long userId) {

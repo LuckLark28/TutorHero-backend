@@ -29,6 +29,7 @@ public class CouponBeanUtil {
 
     public CouponUserVO mapModelToCouponUserVO(CouponUserMap couponUserMap, Coupon coupon) {
         CouponUserVO couponUserVO = BeanUtil.copyProperties(couponUserMap, CouponUserVO.class);
+        couponUserVO.setCouponType(CouponTypeEnum.getByValue(couponUserMap.getCouponType()).getName());
         couponUserVO.setCoupon(coupon);
         return couponUserVO;
     }

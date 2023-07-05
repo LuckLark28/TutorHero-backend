@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.payment.controller.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.payment.constant.coupon.CouponTypeEnum;
 import com.seahigh.tutorheroes.payment.service.coupon.CouponService;
@@ -22,33 +23,36 @@ public class CouponFeignController implements CouponFeignClient {
     private CouponService couponService;
 
     @Override
-    public String preUseCoupon(UseCouponDTO useCouponDTO) {
-        return couponService.preUseCoupon(useCouponDTO);
+    public ServerResponseEntity<String> preUseCoupon(UseCouponDTO useCouponDTO) {
+        couponService.preUseCoupon(useCouponDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     @Override
-    public String useCoupon(Long orderId) {
-        return couponService.useCoupon(orderId);
+    public ServerResponseEntity<String> useCoupon(Long orderId) {
+        couponService.useCoupon(orderId);
+        return ServerResponseEntity.success("OK");
     }
 
     @Override
-    public BigDecimal getDiscountAmount(BigDecimal price, BigDecimal serviceFee, Long couponUserMapId) {
-        return couponService.getOrderCouponDiscount(price, serviceFee, couponUserMapId);
+    public ServerResponseEntity<BigDecimal> getDiscountAmount(BigDecimal price, BigDecimal serviceFee, Long couponUserMapId) {
+        return ServerResponseEntity.success(couponService.getOrderCouponDiscount(price, serviceFee, couponUserMapId));
     }
 
     @Override
-    public String giveCouponToUser(CouponUserMapDTO couponUserDTO) {
-        return couponService.giveCouponToUser(couponUserDTO);
+    public ServerResponseEntity<String> giveCouponToUser(CouponUserMapDTO couponUserDTO) {
+        couponService.giveCouponToUser(couponUserDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     @Override
-    public String giveInviteCouponToUser(Long userId) {
+    public ServerResponseEntity<String> giveInviteCouponToUser(Long userId) {
         CouponUserMapDTO couponUserMapDTO = new CouponUserMapDTO();
         couponUserMapDTO.setUserId(userId);
         couponUserMapDTO.setCouponId(1673652814233530370L);
         couponUserMapDTO.setCouponType(CouponTypeEnum.DISCOUNT.getValue());
         couponUserMapDTO.setTimeExpired(TimeUtils.now() + 30 * 86400);
         couponService.giveCouponToUser(couponUserMapDTO);
-        return "OK";
+        return ServerResponseEntity.success("OK");
     }
 }

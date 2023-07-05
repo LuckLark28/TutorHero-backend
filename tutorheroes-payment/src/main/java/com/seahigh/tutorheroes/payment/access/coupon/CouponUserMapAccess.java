@@ -39,8 +39,8 @@ public class CouponUserMapAccess {
         return couponUserMapMapper.selectList(queryWrapper);
     }
 
-    public Boolean updateUserCoupon(CouponUserMap couponUserMap) {
-        return couponUserMapMapper.updateById(couponUserMap) > 0;
+    public void updateUserCoupon(CouponUserMap couponUserMap) {
+        couponUserMapMapper.updateById(couponUserMap);
     }
 
     public CouponUserMap retrieveCouponByOrderId(Long orderId) {

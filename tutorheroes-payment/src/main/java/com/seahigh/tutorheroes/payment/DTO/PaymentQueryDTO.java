@@ -15,5 +15,5 @@ public class PaymentQueryDTO {
 
     private Long userId;
 
-    private String paymentType;
+    private Integer paymentType;
 }
