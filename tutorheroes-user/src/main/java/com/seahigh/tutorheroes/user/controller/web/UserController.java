@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.user.controller.web;
 
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -110,7 +111,12 @@ public class UserController {
 
     @PutMapping("/invite")
     public ServerResponseEntity<String> invite(@RequestParam String invitationCode) {
-        userService.userInvited(invitationCode);
+        long inviterId = Long.parseLong(invitationCode, 0, invitationCode.length(), 36);
+        Long inviteeId = AuthUserContext.get().getId();
+        if (inviterId == inviteeId) {
+            throw new TutorHeroesException("不能邀请自己");
+        }
+        userService.userInvited(inviterId, inviteeId);
         return ServerResponseEntity.success("OK");
     }
 

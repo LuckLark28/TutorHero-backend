@@ -196,12 +196,12 @@ public class UserService {
     }
 
     @Transactional
-    public void userInvited(String invitationCode) {
-        long inviterId = Long.parseLong(invitationCode, 0, invitationCode.length(), 36);
-        Long inviteeId = AuthUserContext.get().getId();
-        if (inviterId == inviteeId) {
-            throw new TutorHeroesException("不能邀请自己");
+    public void userInvited(Long inviterId, Long inviteeId) {
+
+        if (inviteeId < inviterId) {
+            throw new TutorHeroesException("邀请失败，该用户注册比你早～");
         }
+
         User inviter = userAccess.retrieveUserById(inviterId);
         if (inviter == null) {
             throw new TutorHeroesException("邀请码无效");
@@ -212,10 +212,6 @@ public class UserService {
             throw new TutorHeroesException("你已经被邀请过了，快去邀请别人吧～");
         }
 
-        UserInvitationLog userInvitationLog1 = userInvitationLogAccess.retrieveById(inviterId);
-        if (userInvitationLog1 != null && Objects.equals(userInvitationLog1.getInviterId(), inviteeId)) {
-            throw new TutorHeroesException("不能互相邀请，尝试邀请别的小伙伴吧～");
-        }
         log.info("UserService#userInvited, inviterId: {}, inviteeId: {}", inviterId, inviteeId);
 
         UserInvitationLog userInvitationLog = new UserInvitationLog();
