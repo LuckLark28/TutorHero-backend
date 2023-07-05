@@ -134,7 +134,7 @@ public class OrderService {
             List<Long> offerIdsToBeDeclined = customOffers.stream().map(CustomOffer::getId).filter(id -> !Objects.equals(id, order.getOfferId())).collect(Collectors.toList());
             if (!offerIdsToBeDeclined.isEmpty()) {
                 // 修改这个需求的所有其他报价为已拒绝
-                customOfferAccess.updateCustomOfferStatus(offerIdsToBeDeclined, CustomOfferStatusEnum.DECLINED.getValue());
+                customOfferAccess.updateCustomOfferStatus(offerIdsToBeDeclined, CustomOfferStatusEnum.DECLINED);
                 // 修改这些报价的订单(如果有)为超时失败
                 List<Order> orders = orderAccess.retrieveOrderByOfferId(offerIdsToBeDeclined);
                 if (!orders.isEmpty()) {
@@ -159,7 +159,7 @@ public class OrderService {
         if (customOffer.getStatus().equals(CustomOfferStatusEnum.ACCEPTED.getValue())) {
             return;
         }
-        customOfferAccess.updateCustomOfferStatus(offerId, customOfferStatusEnum.getValue());
+        customOfferAccess.updateCustomOfferStatus(offerId, customOfferStatusEnum);
         if (customOffer.getDemandId().equals(0L)) {
             rongCloudFeignClient.updateCustomOfferExtension(offerId, customOffer.getTutorId(), customOffer.getTargetUserId(), customOfferStatusEnum.getValue());
         }

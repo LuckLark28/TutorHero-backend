@@ -22,6 +22,7 @@ import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.order.util.DemandBeanUtil;
 import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
+import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.security.AuthUserContext;
@@ -120,12 +121,14 @@ public class DemandService {
         // 需求所有的报价失效
         List<CustomOffer> customOffers = customOfferAccess.retrieveCustomerOfferByDemandId(demandId);
         List<Long> offerIds = customOffers.stream().map(CustomOffer::getId).collect(Collectors.toList());
-        customOfferAccess.updateCustomOfferStatus(offerIds, CustomOfferStatusEnum.TIMEOUT.getValue());
-        // 所有报价产生的订单失效
-        List<Order> orders = orderAccess.retrieveOrderByOfferId(offerIds);
-        if (!orders.isEmpty()) {
-            List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
-            orderAccess.updateOrderStatus(orderIds, CustomOfferStatusEnum.TIMEOUT.getValue());
+        if (!offerIds.isEmpty()) {
+            customOfferAccess.updateCustomOfferStatus(offerIds, CustomOfferStatusEnum.TIMEOUT);
+            // 所有报价产生的订单失效
+            List<Order> orders = orderAccess.retrieveOrderByOfferId(offerIds);
+            if (!orders.isEmpty()) {
+                List<Long> orderIds = orders.stream().map(Order::getId).collect(Collectors.toList());
+                orderAccess.updateOrderStatus(orderIds, OrderStatusEnum.TIMEOUT.getValue());
+            }
         }
     }
 

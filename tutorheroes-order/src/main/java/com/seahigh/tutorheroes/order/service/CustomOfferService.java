@@ -192,9 +192,11 @@ public class CustomOfferService {
 
     @Transactional(rollbackFor = Exception.class)
     public void offerTimeout(Long offerId) {
+        customOfferAccess.updateCustomOfferStatus(offerId, CustomOfferStatusEnum.TIMEOUT);
         Order order = orderAccess.retrieveOrderByOfferId(offerId);
-        orderService.updateOrderStatus(order.getId(), OrderStatusEnum.TIMEOUT);
-        customOfferAccess.updateCustomOfferStatus(offerId, CustomOfferStatusEnum.TIMEOUT.getValue());
+        if (order != null) {
+            orderService.updateOrderStatus(order.getId(), OrderStatusEnum.TIMEOUT);
+        }
     }
 
     public PageVO<CustomOfferVO> getCustomOfferByTutor(PageDTO pageDTO, Long tutorId, Integer status) {

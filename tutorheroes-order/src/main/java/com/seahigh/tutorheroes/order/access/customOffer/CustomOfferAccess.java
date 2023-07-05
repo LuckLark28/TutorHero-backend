@@ -59,18 +59,18 @@ public class CustomOfferAccess {
         return customOfferMapper.selectBatchIds(customOfferIds);
     }
 
-    public void updateCustomOfferStatus(Long offerId, Integer status) {
+    public void updateCustomOfferStatus(Long offerId, CustomOfferStatusEnum status) {
         CustomOffer customOffer = new CustomOffer();
         customOffer.setId(offerId);
-        customOffer.setStatus(status);
+        customOffer.setStatus(status.getValue());
         customOfferMapper.updateById(customOffer);
     }
 
-    public void updateCustomOfferStatus(List<Long> offerIds, Integer status) {
+    public void updateCustomOfferStatus(List<Long> offerIds, CustomOfferStatusEnum status) {
         QueryWrapper<CustomOffer> queryWrapper = queryWrapperFactory.getQueryWrapper();
         queryWrapper.in("id", offerIds);
         CustomOffer customOffer = new CustomOffer();
-        customOffer.setStatus(status);
+        customOffer.setStatus(status.getValue());
         customOfferMapper.update(customOffer, queryWrapper);
     }
 
