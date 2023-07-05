@@ -115,8 +115,6 @@ public class CustomOfferService {
         List<CustomOfferExtraFieldsDTO> extraFieldsDTOS = customOfferDTO.getExtraFields();
         List<CustomOfferExtraField> customOfferExtraFields = BeanUtil.copyToList(extraFieldsDTOS, CustomOfferExtraField.class);
         for (CustomOfferExtraField customOfferExtraField : customOfferExtraFields) {
-            log.info("修改 CustomOfferService extra fields: {}: {} -> {}", customOfferExtraField.getFieldKey(), fieldValueMap.get(customOfferExtraField.getFieldKey()), customOfferExtraField.getFieldValue());
-
             String fieldValue = fieldValueMap.get(customOfferExtraField.getFieldKey());
             if (!Objects.equals(fieldValue, customOfferExtraField.getFieldValue())) {
                 log.info("CustomOfferService.update: 字段 {} 更新", customOfferExtraField.getFieldKey());
