@@ -69,6 +69,7 @@ public class UserAccess {
         Page<User> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
 
         QueryWrapper<User> userQueryWrapper = pageUtil.retrievePage(pageDTO, userQueryDTO);
+        userQueryWrapper.orderByDesc("id");
 
         return userMapper.selectPage(page, userQueryWrapper);
     }
