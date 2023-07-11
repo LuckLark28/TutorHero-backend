@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.business.config;
 import com.aliyun.auth.credentials.Credential;
 import com.aliyun.auth.credentials.provider.StaticCredentialProvider;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Data
 @Configuration
+@Slf4j
 public class AliyunNotificationConfig {
 
     @Value("${aliyun.accessKeyId}")

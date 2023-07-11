@@ -3,7 +3,9 @@ package com.seahigh.tutorheroes.business.service;
 import com.aliyun.sdk.service.dm20151123.AsyncClient;
 import com.aliyun.sdk.service.dm20151123.models.SingleSendMailRequest;
 import com.seahigh.tutorheroes.business.config.AliyunNotificationConfig;
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -14,6 +16,7 @@ import javax.annotation.Resource;
  * @description
  */
 @Service
+@Slf4j
 public class EmailService {
     @Resource
     private AliyunNotificationConfig emailServerConfig;
@@ -36,7 +39,15 @@ public class EmailService {
                 .build();
 
         // Asynchronously get the return value of the API request
-        client.singleSendMail(singleSendMailRequest);
+        client.singleSendMail(singleSendMailRequest).thenAccept(singleSendMailResponse -> {
+            // API request succeeded
+            log.info("Email sent successfully");
+        }).exceptionally(e -> {
+            // API request failed
+            log.error("Email sent failed");
+            log.error(e.getMessage());
+            throw new TutorHeroesException("邮件发送失败");
+        });
         return "OK";
     }
 }

@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.service.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -268,17 +269,17 @@ public class ServiceGoodsService {
 
     public List<ServiceGoodsBasicInfoVO> getHomeRecommendServiceGoods(Integer businessType) {
         log.info("查询首页推荐商品, businessType: {}", businessType);
-        List<ServiceGoods> bestServiceGoods = serviceGoodsAccess.retrieveServiceGoodsByStatisticsDesc(businessType, 6);
+        List<ServiceGoods> bestServiceGoods = serviceGoodsAccess.retrieveServiceGoodsByStatisticsDesc(businessType, 40);
         List<Long> bestServiceGoodsIds = bestServiceGoods.stream().map(ServiceGoods::getId).collect(Collectors.toList());
-        List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveZeroServiceGoodsStatistics(businessType, 100);
-        if (serviceRateStatistics.size() > 0) {
-            List<Long> zeroServiceGoodsIds = serviceRateStatistics.stream().map(ServiceRateStatistics::getId).filter(id -> !bestServiceGoodsIds.contains(id)).collect(Collectors.toList());
-            if (zeroServiceGoodsIds.size() > 0) {
-                bestServiceGoods.addAll(serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(List.of(RandomUtil.randomEle(zeroServiceGoodsIds), RandomUtil.randomEle(zeroServiceGoodsIds))));
-            }
-        }
+//        List<ServiceRateStatistics> serviceRateStatistics = serviceRateStatisticsAccess.retrieveZeroServiceGoodsStatistics(businessType, 100);
+//        if (serviceRateStatistics.size() > 0) {
+//            List<Long> zeroServiceGoodsIds = serviceRateStatistics.stream().map(ServiceRateStatistics::getId).filter(id -> !bestServiceGoodsIds.contains(id)).collect(Collectors.toList());
+//            if (zeroServiceGoodsIds.size() > 0) {
+//                bestServiceGoods.addAll(serviceGoodsAccess.retrieveOnSaleServiceGoodsByIds(List.of(RandomUtil.randomEle(zeroServiceGoodsIds), RandomUtil.randomEle(zeroServiceGoodsIds))));
+//            }
+//        }
 
-        return _mapServiceGoodsToServiceGoodsBasicInfoVO(bestServiceGoods, true, true, true);
+        return _mapServiceGoodsToServiceGoodsBasicInfoVO(RandomUtil.randomEleList(bestServiceGoods, 8), true, true, true);
     }
 
     public PageVO<ServiceGoodsBasicInfoVO> getServiceGoodsPages(PageDTO pageDTO, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
