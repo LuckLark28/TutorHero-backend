@@ -2,8 +2,8 @@ package com.seahigh.tutorheroes.service.access.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seahigh.tutorheroes.service.DTO.ServiceGoodsDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
+import com.seahigh.tutorheroes.service.model.PricePackageField;
 import com.seahigh.tutorheroes.service.model.ServiceGoods;
 import org.apache.ibatis.annotations.Param;
 
@@ -24,4 +24,6 @@ public interface ServiceGoodsMapper extends BaseMapper<ServiceGoods> {
     Page<ServiceGoods> iSelectPage(@Param("page") Page<ServiceGoods> page, @Param("query") ServiceGoodsQueryDTO serviceGoodsQueryDTO);
 
     List<ServiceGoods> selectBestSellingServiceGoods(@Param("businessType") Integer businessType, @Param("limit") Integer limit);
+
+    int insertBatchSomeColumn(@Param("list") List<ServiceGoods> batchList);
 }

@@ -1,8 +1,10 @@
 package com.seahigh.tutorheroes.service.model;
 
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 /**
  * @author wangyonggang
@@ -11,6 +13,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
+@Builder
 public class ServiceRateStatistics extends BaseModel {
     // id 是 serviceGoods id
 

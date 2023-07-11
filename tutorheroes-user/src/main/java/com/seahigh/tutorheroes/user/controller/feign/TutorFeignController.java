@@ -71,4 +71,9 @@ public class TutorFeignController implements TutorFeignClient {
     public ServerResponseEntity<List<Long>> getTutorAbilities(Long tutorId) {
         return ServerResponseEntity.success(tutorService.getTutorAbilityIds(tutorId));
     }
+
+    @Override
+    public ServerResponseEntity<List<TutorEducationVO>> getTutorEducations(Long tutorId) {
+        return tutorEducationService.getTutorEducation(tutorId, false);
+    }
 }

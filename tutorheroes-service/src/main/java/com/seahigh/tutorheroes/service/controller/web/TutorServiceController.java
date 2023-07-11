@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.service.controller.web;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.security.AuthUserContext;
+import com.seahigh.tutorheroes.service.DTO.ServiceGoodsAutoGenerationDTO;
 import com.seahigh.tutorheroes.service.DTO.ServiceGoodsDTO;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,12 @@ public class TutorServiceController {
             serviceGoodsService.updateServiceGoods(serviceGoodsDTO);
         }
         return ServerResponseEntity.success(serviceGoodsId);
+    }
+
+    @PostMapping("/auto-generate")
+    public ServerResponseEntity<String> autoGenerateService(@Valid @RequestBody List<ServiceGoodsAutoGenerationDTO> serviceGoodsAutoGenerationDTO) {
+        serviceGoodsService.autoGenerateService(AuthUserContext.get().getId(), serviceGoodsAutoGenerationDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     /**

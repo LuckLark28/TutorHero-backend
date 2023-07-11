@@ -24,7 +24,7 @@ public class PricePackageFieldAccess {
     private final BaseQueryWrapperFactory<PricePackageField> queryFactory = new BaseQueryWrapperFactory<>();
 
     public void insertBatch(List<PricePackageField> pricePackageFields) {
-        pricePackageFields.forEach(e -> pricePackageFieldMapper.insert(e));
+        pricePackageFieldMapper.insertBatchSomeColumn(pricePackageFields);
     }
 
     public List<PricePackageField> retrievePricePackageFieldsByPricePackageIds(List<Long> pricePackageIds) {

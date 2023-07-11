@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 @ToString(callSuper =true)
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class ServicePricePackage extends BaseModel {
     private Long serviceGoodsId;
 

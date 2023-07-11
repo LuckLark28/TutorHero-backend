@@ -69,7 +69,7 @@ public class UnAuthController {
     public ServerResponseEntity<TutorVO> getTutorProfile(@RequestParam(required = false) Long tutorId) {
         Tutor tutor = tutorService.getTutor(tutorId);
         if (tutor == null) {
-            return ServerResponseEntity.success();
+            throw new RuntimeException("tutor 不存在");
         }
         User user = userService.getUserByUserId(tutorId);
         TutorVO tutorVO = tutorBeanUtils.mapModelToTutorVO(tutor, user);

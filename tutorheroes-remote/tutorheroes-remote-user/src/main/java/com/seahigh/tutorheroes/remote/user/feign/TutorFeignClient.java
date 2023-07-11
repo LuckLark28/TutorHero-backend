@@ -2,6 +2,7 @@ package com.seahigh.tutorheroes.remote.user.feign;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
+import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -26,5 +27,8 @@ public interface TutorFeignClient {
 
     @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/tutor/abilities")
     ServerResponseEntity<List<Long>> getTutorAbilities(@RequestParam("tutorId") Long tutorId);
+
+    @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/tutor/educations")
+    ServerResponseEntity<List<TutorEducationVO>> getTutorEducations(@RequestParam("tutorId") Long tutorId);
 
 }

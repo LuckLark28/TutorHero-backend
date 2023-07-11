@@ -18,7 +18,8 @@ public class MetaObjectHandlerConfig implements MetaObjectHandler {
     public void insertFill(MetaObject metaObject) {
         Long now = TimeUtils.now();
         setFieldValByName("timeCreated", now, metaObject);
-        setFieldValByName("timeUpdated", now, metaObject);
+        setFieldValByName("timeUpdated", 0L, metaObject);
+        setFieldValByName("timeDeleted", 0L, metaObject);
     }
 
     /**

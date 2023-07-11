@@ -3,7 +3,6 @@ package com.seahigh.tutorheroes.user.model.tutor;
 import com.seahigh.tutorheroes.common.database.model.BaseModel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.ToString;
 
 @Data
 @EqualsAndHashCode(callSuper = true)

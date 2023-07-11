@@ -5,7 +5,6 @@ import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
-import com.seahigh.tutorheroes.remote.university.feign.UniversityFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
 import com.seahigh.tutorheroes.service.DTO.ApplicationExtraFieldsDTO;
@@ -14,7 +13,7 @@ import com.seahigh.tutorheroes.service.DTO.ServicePricePackageDTO;
 import com.seahigh.tutorheroes.service.VO.ApplicationServicePricePackageVO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
 import com.seahigh.tutorheroes.service.VO.ServicePricePackageVO;
-import com.seahigh.tutorheroes.service.constant.PricePackageTypeConstant;
+import com.seahigh.tutorheroes.service.constant.PricePackageConstant;
 import com.seahigh.tutorheroes.service.model.ServicePricePackage;
 import io.netty.util.internal.ThreadLocalRandom;
 import org.junit.jupiter.api.*;
@@ -87,7 +86,7 @@ class ServiceGoodsServiceTest {
 
         Map<String, ServicePricePackageDTO> pricePackageDTOMap = new HashMap<>();
         for (int i = 1; i < 4; i++) {
-            ServicePricePackage pricePackage = new ServicePricePackage(null, PRICE_PACKAGE_TYPE[i-1] +" detail", i, BASIC_PRICE.multiply(BigDecimal.valueOf(i)), PricePackageTypeConstant.getValueByName(PRICE_PACKAGE_TYPE[i-1]));
+            ServicePricePackage pricePackage = new ServicePricePackage(null, PRICE_PACKAGE_TYPE[i-1] +" detail", i, BASIC_PRICE.multiply(BigDecimal.valueOf(i)), PricePackageConstant.getValueByName(PRICE_PACKAGE_TYPE[i-1]));
             ServicePricePackageDTO basicPackageDTO = BeanUtil.copyProperties(pricePackage, ServicePricePackageDTO.class);
             Random random = ThreadLocalRandom.current();
             randomCountries = random.ints(0, COUNTRY.size()).distinct().limit(3).mapToObj(COUNTRY::get).collect(Collectors.toList());
@@ -137,7 +136,7 @@ class ServiceGoodsServiceTest {
             assertEquals(PRICE_PACKAGE_TYPE[i - 1], servicePricePackageVO.getName());
             assertEquals(PRICE_PACKAGE_TYPE[i - 1] + " detail", servicePricePackageVO.getDetail());
             assertEquals(BASIC_PRICE.multiply(BigDecimal.valueOf(i)), BigDecimal.valueOf(Double.parseDouble(servicePricePackageVO.getPrice())));
-            assertEquals(PricePackageTypeConstant.getValueByName(PRICE_PACKAGE_TYPE[i - 1]), servicePricePackageVO.getType());
+            assertEquals(PricePackageConstant.getValueByName(PRICE_PACKAGE_TYPE[i - 1]), servicePricePackageVO.getType());
 
             for (String s : servicePricePackageVO.getCountry()) {
                 assertTrue(randomCountries.contains(s));

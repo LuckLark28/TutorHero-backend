@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperFactory;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.service.access.mapper.ServicePricePackageMapper;
-import com.seahigh.tutorheroes.service.constant.PricePackageTypeConstant;
+import com.seahigh.tutorheroes.service.constant.PricePackageConstant;
 import com.seahigh.tutorheroes.service.model.ServicePricePackage;
 import org.springframework.stereotype.Repository;
 
@@ -31,6 +31,10 @@ public class ServicePricePackageAccess {
         return servicePricePackage.getId();
     }
 
+    public void batchInsert(List<ServicePricePackage> servicePricePackageList) {
+        servicePricePackageMapper.insertBatchSomeColumn(servicePricePackageList);
+    }
+
     public List<ServicePricePackage> retrievePricePackagesByServiceGoodsId(Long serviceGoodsId) {
         QueryWrapper<ServicePricePackage> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.eq("service_goods_id", serviceGoodsId);
@@ -43,7 +47,7 @@ public class ServicePricePackageAccess {
         }
         QueryWrapper<ServicePricePackage> queryWrapper = queryFactory.getQueryWrapper();
         queryWrapper.in("service_goods_id", serviceGoodsIds);
-        queryWrapper.eq("type", PricePackageTypeConstant.BASIC);
+        queryWrapper.eq("type", PricePackageConstant.BASIC);
         return servicePricePackageMapper.selectList(queryWrapper);
     }
 

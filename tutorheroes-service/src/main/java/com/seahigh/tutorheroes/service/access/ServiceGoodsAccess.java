@@ -38,6 +38,10 @@ public class ServiceGoodsAccess {
         serviceGoodsMapper.insert(serviceGoods);
     }
 
+    public void batchInsert(List<ServiceGoods> serviceGoodsList) {
+        serviceGoodsMapper.insertBatchSomeColumn(serviceGoodsList);
+    }
+
     public ServiceGoods retrieveServiceGoodsById(Long id) {
         return serviceGoodsMapper.selectById(id);
     }

@@ -2,6 +2,7 @@ package com.seahigh.tutorheroes.service.service;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -9,6 +10,7 @@ import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.common.utils.CompareUtils;
+import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.business.DTO.ServiceGoodsNotificationDTO;
 import com.seahigh.tutorheroes.remote.business.feign.WechatRobotClient;
 import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
@@ -18,6 +20,7 @@ import com.seahigh.tutorheroes.remote.service.constant.BusinessTypeConstant;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
+import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.service.DTO.*;
@@ -26,7 +29,8 @@ import com.seahigh.tutorheroes.service.access.PricePackageFieldAccess;
 import com.seahigh.tutorheroes.service.access.ServiceGoodsAccess;
 import com.seahigh.tutorheroes.service.access.ServicePricePackageAccess;
 import com.seahigh.tutorheroes.service.access.ServiceRateStatisticsAccess;
-import com.seahigh.tutorheroes.service.constant.PricePackageTypeConstant;
+import com.seahigh.tutorheroes.service.constant.DefaultServiceGoodsConstant;
+import com.seahigh.tutorheroes.service.constant.PricePackageConstant;
 import com.seahigh.tutorheroes.service.constant.ServiceGoodsStatusConstant;
 import com.seahigh.tutorheroes.service.model.PricePackageField;
 import com.seahigh.tutorheroes.service.model.ServiceGoods;
@@ -102,10 +106,10 @@ public class ServiceGoodsService {
         });
 
         // 3. 新建商品的数据统计
-        ServiceRateStatistics serviceRateStatistics = new ServiceRateStatistics();
+        ServiceRateStatistics serviceRateStatistics = ServiceRateStatistics.builder()
+                .tutorId(AuthUserContext.get().getId())
+                .businessType(serviceGoods.getBusinessType()).build();
         serviceRateStatistics.setId(serviceGoods.getId());
-        serviceRateStatistics.setTutorId(AuthUserContext.get().getId());
-        serviceRateStatistics.setBusinessType(serviceGoods.getBusinessType());
         serviceRateStatisticsAccess.createNew(serviceRateStatistics);
         return serviceGoods.getId();
     }
@@ -371,7 +375,7 @@ public class ServiceGoodsService {
      */
     private ServicePricePackage _mapDTOToServicePricePackage(ServicePricePackageDTO value, String type, Long serviceGoodsId) {
         ServicePricePackage servicePricePackage = BeanUtil.copyProperties(value, ServicePricePackage.class);
-        servicePricePackage.setType(PricePackageTypeConstant.getValueByName(type));
+        servicePricePackage.setType(PricePackageConstant.getValueByName(type));
         servicePricePackage.setServiceGoodsId(serviceGoodsId);
         return servicePricePackage;
     }
@@ -523,15 +527,15 @@ public class ServiceGoodsService {
                 BeanUtil.copyProperties(e, applicationServicePricePackageVO);
                 applicationServicePricePackageVO.setCountry(pricePackageFieldsMap.get(e.getId()).get("country").split(","));
                 applicationServicePricePackageVO.setDegree(pricePackageFieldsMap.get(e.getId()).get("degree").split(","));
-                pricePackages.put(PricePackageTypeConstant.getNameByValue(e.getType()), applicationServicePricePackageVO);
+                pricePackages.put(PricePackageConstant.getNameByValue(e.getType()), applicationServicePricePackageVO);
             } else if (BusinessTypeConstant.TUTORIAL.equals(businessType)) {
                 TutorialServicePricePackageVO tutorialServicePricePackageVO = BeanUtil.mapToBean(pricePackageFieldsMap.get(e.getId()), TutorialServicePricePackageVO.class, true, null);
                 BeanUtil.copyProperties(e, tutorialServicePricePackageVO);
-                pricePackages.put(PricePackageTypeConstant.getNameByValue(e.getType()), tutorialServicePricePackageVO);
+                pricePackages.put(PricePackageConstant.getNameByValue(e.getType()), tutorialServicePricePackageVO);
             } else if (BusinessTypeConstant.HOMEWORK.equals(businessType)) {
                 HomeworkServicePricePackageVO homeworkServicePricePackageVO = BeanUtil.mapToBean(pricePackageFieldsMap.get(e.getId()), HomeworkServicePricePackageVO.class, true, null);
                 BeanUtil.copyProperties(e, homeworkServicePricePackageVO);
-                pricePackages.put(PricePackageTypeConstant.getNameByValue(e.getType()), homeworkServicePricePackageVO);
+                pricePackages.put(PricePackageConstant.getNameByValue(e.getType()), homeworkServicePricePackageVO);
             }
         });
         return pricePackages;
@@ -548,7 +552,7 @@ public class ServiceGoodsService {
         if (storedServicePricePackages.size() == passedInPricePackages.size()) {
             log.info("修改 price package: 价格包数量相同");
             for (ServicePricePackage storedServicePricePackage : storedServicePricePackages) {
-                String pricePackageType = PricePackageTypeConstant.getNameByValue(storedServicePricePackage.getType());
+                String pricePackageType = PricePackageConstant.getNameByValue(storedServicePricePackage.getType());
                 ServicePricePackageDTO passedInPricePackageDTO = passedInPricePackages.get(pricePackageType);
                 ServicePricePackage passedInPricePackage = _mapDTOToServicePricePackage(passedInPricePackageDTO, pricePackageType, storedServicePricePackage.getServiceGoodsId());
                 log.info("数据库里的 pricePackage: {}", storedServicePricePackage);
@@ -562,20 +566,20 @@ public class ServiceGoodsService {
         } else {
             log.info("修改 price package: 价格包数量不同");
             // 有可能也修改了 basic 的 package
-            String pricePackageType = PricePackageTypeConstant.getNameByValue(PricePackageTypeConstant.BASIC);
+            String pricePackageType = PricePackageConstant.getNameByValue(PricePackageConstant.BASIC);
             ServicePricePackageDTO passedInBasicPackageDTO = passedInPricePackages.get(pricePackageType);
             ServicePricePackage passedInBasicPackage = _mapDTOToServicePricePackage(passedInBasicPackageDTO, pricePackageType, serviceGoodsDTO.getId());
-            ServicePricePackage storedBasicPackage = storedServicePricePackages.stream().filter(servicePricePackage -> Objects.equals(servicePricePackage.getType(), PricePackageTypeConstant.BASIC)).collect(Collectors.toList()).get(0);
+            ServicePricePackage storedBasicPackage = storedServicePricePackages.stream().filter(servicePricePackage -> Objects.equals(servicePricePackage.getType(), PricePackageConstant.BASIC)).collect(Collectors.toList()).get(0);
             if (CompareUtils.checkFieldsEqual(storedBasicPackage, passedInBasicPackage, servicePricePackageModifiableFields).size() > 0) {
                 changedPricePackages.add(passedInBasicPackage);
             }
             if (storedServicePricePackages.size() > passedInPricePackages.size()) {
-                List<ServicePricePackage> storedPackage = storedServicePricePackages.stream().filter(servicePricePackage -> !Objects.equals(servicePricePackage.getType(), PricePackageTypeConstant.BASIC)).collect(Collectors.toList());
+                List<ServicePricePackage> storedPackage = storedServicePricePackages.stream().filter(servicePricePackage -> !Objects.equals(servicePricePackage.getType(), PricePackageConstant.BASIC)).collect(Collectors.toList());
                 deletedPricePackages.addAll(storedPackage);
             } else {
-                ServicePricePackageDTO standardPackage = passedInPricePackages.get(PricePackageTypeConstant.getNameByValue(PricePackageTypeConstant.STANDARD));
+                ServicePricePackageDTO standardPackage = passedInPricePackages.get(PricePackageConstant.getNameByValue(PricePackageConstant.STANDARD));
                 newAddedPricePackages.add(BeanUtil.copyProperties(standardPackage, ServicePricePackage.class));
-                ServicePricePackageDTO premiumPackage = passedInPricePackages.get(PricePackageTypeConstant.getNameByValue(PricePackageTypeConstant.PREMIUM));
+                ServicePricePackageDTO premiumPackage = passedInPricePackages.get(PricePackageConstant.getNameByValue(PricePackageConstant.PREMIUM));
                 newAddedPricePackages.add(BeanUtil.copyProperties(premiumPackage, ServicePricePackage.class));
             }
         }
@@ -658,7 +662,7 @@ public class ServiceGoodsService {
             // 新增 pricePackage 的 extra fields
             List<PricePackageField> newPricePackageFields = new ArrayList<>();
             for (ServicePricePackage newAddedPricePackage : newAddedPricePackages) {
-                ServicePricePackageDTO servicePricePackageDTO = serviceGoodsDTO.getPricePackage().get(PricePackageTypeConstant.getNameByValue(newAddedPricePackage.getType()));
+                ServicePricePackageDTO servicePricePackageDTO = serviceGoodsDTO.getPricePackage().get(PricePackageConstant.getNameByValue(newAddedPricePackage.getType()));
                 List<PricePackageField> pricePackageFieldList = _mapServicePricePackageDTOToPricePackageFields(servicePricePackageDTO, newAddedPricePackage.getType(), newAddedPricePackage.getId());
                 newPricePackageFields.addAll(pricePackageFieldList);
             }
@@ -707,4 +711,130 @@ public class ServiceGoodsService {
         return serviceRateVOList;
     }
 
+    @Transactional
+    public void autoGenerateService(Long tutorId, List<ServiceGoodsAutoGenerationDTO> serviceGoodsAutoGenerationDTOList) {
+
+        List<Long> courseCategoryIds = serviceGoodsAutoGenerationDTOList.stream().map(ServiceGoodsAutoGenerationDTO::getCourseCategoryId).collect(Collectors.toList());
+        List<CourseCategoryVO> courseCategoryVOList = courseCategoryFeignClient.getCourseCategoriesByIds(courseCategoryIds).getData();
+        Map<Long, String> courseCategoryIdChineseMap = courseCategoryVOList.stream().collect(Collectors.toMap(CourseCategoryVO::getId, CourseCategoryVO::getChineseName));
+
+        List<TutorEducationVO> tutorEducationVOList = tutorFeignClient.getTutorEducations(tutorId).getData();
+        StringBuilder educationInfo = new StringBuilder("我"); // 我
+        for (TutorEducationVO tutorEducationVO : tutorEducationVOList) {
+            educationInfo
+                    .append(tutorEducationVO.getDegree()); // 本科
+            if (Long.parseLong(tutorEducationVO.getEndTime()) < TimeUtils.now()) {
+                educationInfo.append("毕业于"); // 毕业于
+            } else {
+                educationInfo.append("目前就读于"); // 就读于
+            }
+            educationInfo.append(tutorEducationVO.getUniversityBasicInfo().getChineseName()) // 曼彻斯特大学
+                    .append(tutorEducationVO.getMajor()).append("专业"); // 计算机专业
+        }
+        educationInfo.append("，学历信息真实性可以看官方认证。");
+
+        List<ServiceGoods> toSave = new ArrayList<>();
+
+        for (ServiceGoodsAutoGenerationDTO serviceGoodsAutoGenerationDTO : serviceGoodsAutoGenerationDTOList) {
+            Integer businessType = serviceGoodsAutoGenerationDTO.getBusinessType();
+            Long courseCategoryId = serviceGoodsAutoGenerationDTO.getCourseCategoryId();
+            String description;
+            if (businessType.equals(BusinessTypeConstant.APPLICATION)) {
+                description = StrUtil.format(DefaultServiceGoodsConstant.APPLICATION_TEMPLATE, educationInfo);
+            } else if (businessType.equals(BusinessTypeConstant.TUTORIAL)) {
+                description = StrUtil.format(DefaultServiceGoodsConstant.TUTORIAL_TEMPLATE, educationInfo);
+            } else if (businessType.equals(BusinessTypeConstant.HOMEWORK)) {
+                description = StrUtil.format(DefaultServiceGoodsConstant.HOMEWORK_TEMPLATE, educationInfo);
+            } else {
+                throw new TutorHeroesException("不支持的业务类型");
+            }
+            ServiceGoods serviceGoods = ServiceGoods.builder()
+                    .tutorId(tutorId)
+                    .title(StrUtil.format("我擅长{}相关方向的{}", courseCategoryIdChineseMap.get(courseCategoryId), BusinessTypeConstant.getNameByValue(businessType)))
+                    .description(description)
+                    .courseCategoryId(courseCategoryId)
+                    .images(serviceGoodsAutoGenerationDTO.getImagePath())
+                    .video("")
+                    .searchTags(courseCategoryIdChineseMap.get(courseCategoryId))
+                    .businessType(businessType)
+                    .status(ServiceGoodsStatusConstant.ON_SALE).build();
+            toSave.add(serviceGoods);
+        }
+
+        serviceGoodsAccess.batchInsert(toSave);
+
+        List<ServicePricePackage> servicePricePackageList = new ArrayList<>();
+        List<PricePackageField> pricePackageFields = new ArrayList<>();
+        List<ServiceRateStatistics> serviceRateStatisticsList = new ArrayList<>();
+        for (ServiceGoods serviceGoods : toSave) {
+            // 2. 新建 price package
+            Integer businessType = serviceGoods.getBusinessType();
+            ServicePricePackage.ServicePricePackageBuilder builder = ServicePricePackage.builder()
+                    .serviceGoodsId(serviceGoods.getId())
+                    .detail("基础套餐，尝个鲜吧！")
+                    .deliveryTime(PricePackageConstant.DEFAULT_DELIVERY_TIME)
+                    .type(PricePackageConstant.BASIC);
+            if (serviceGoods.getBusinessType().equals(BusinessTypeConstant.APPLICATION)) {
+                builder.price(PricePackageConstant.APPLICATION_DEFAULT_PRICE);
+            } else if (serviceGoods.getBusinessType().equals(BusinessTypeConstant.TUTORIAL)) {
+                builder.price(PricePackageConstant.TUTORIAL_DEFAULT_PRICE);
+            } else if (serviceGoods.getBusinessType().equals(BusinessTypeConstant.HOMEWORK)) {
+                builder.price(PricePackageConstant.HOMEWORK_DEFAULT_PRICE);
+            }
+            servicePricePackageList.add(builder.build());
+
+            ServiceRateStatistics serviceRateStatistics = ServiceRateStatistics.builder()
+                    .totalRateCount(0L)
+                    .oneStarCount(0L)
+                    .twoStarCount(0L)
+                    .threeStarCount(0L)
+                    .fourStarCount(0L)
+                    .fiveStarCount(0L)
+                    .breakdown1Total(0L)
+                    .breakdown2Total(0L)
+                    .breakdown3Total(0L)
+                    .tutorId(AuthUserContext.get().getId())
+                    .businessType(businessType)
+                    .build();
+            serviceRateStatistics.setId(serviceGoods.getId());
+            serviceRateStatisticsList.add(serviceRateStatistics);
+        }
+        servicePricePackageAccess.batchInsert(servicePricePackageList);
+        serviceRateStatisticsAccess.batchCreateNew(serviceRateStatisticsList);
+
+        for (int i = 0; i < toSave.size(); i++) {
+            Integer businessType = toSave.get(i).getBusinessType();
+            Map<String, Object> extraFieldsMap = new HashMap<>();
+            if (BusinessTypeConstant.APPLICATION.equals(businessType)) {
+                extraFieldsMap.put("personalStatementCount", "1");
+                extraFieldsMap.put("includingDraft", true);
+                extraFieldsMap.put("revisionTimes", "3");
+                extraFieldsMap.put("country", "英国,澳洲");
+                extraFieldsMap.put("degree", "本科,硕士");
+            } else if (BusinessTypeConstant.TUTORIAL.equals(businessType)) {
+                extraFieldsMap.put("lessonCount", "5");
+                extraFieldsMap.put("includingPlayback", true);
+                extraFieldsMap.put("isFreeAnswer", true);
+                extraFieldsMap.put("isCustomize", true);
+                extraFieldsMap.put("isExplainQuestion", true);
+            } else if (BusinessTypeConstant.HOMEWORK.equals(businessType)) {
+                extraFieldsMap.put("homeworkCount", "1");
+                extraFieldsMap.put("includingOriginal", true);
+                extraFieldsMap.put("includingTutorial", true);
+                extraFieldsMap.put("revisionTimes", "3");
+            } else {
+                throw new TutorHeroesException("不支持的业务类型");
+            }
+            // 这里的 extraFieldsMap 是一个 map，key 是字段名，value 是字段值
+            for (Map.Entry<String, Object> entry : extraFieldsMap.entrySet()) {
+                PricePackageField pricePackageField = new PricePackageField();
+                pricePackageField.setPricePackageId(servicePricePackageList.get(i).getId());
+                pricePackageField.setFieldCode(entry.getKey());
+                pricePackageField.setFieldValue(entry.getValue().toString());
+                pricePackageFields.add(pricePackageField);
+            }
+        }
+
+        pricePackageFieldAccess.insertBatch(pricePackageFields);
+    }
 }
