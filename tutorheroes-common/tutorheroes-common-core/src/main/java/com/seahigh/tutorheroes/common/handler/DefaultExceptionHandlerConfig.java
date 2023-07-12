@@ -8,6 +8,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ResponseEnum;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.common.utils.ProfileUtils;
 import io.seata.core.context.RootContext;
 import io.seata.core.exception.TransactionException;
 import io.seata.tm.api.GlobalTransactionContext;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import javax.annotation.Resource;
 import java.util.*;
 
 /**
@@ -88,7 +90,9 @@ public class DefaultExceptionHandlerConfig {
 			GlobalTransactionContext.reload(RootContext.getXID()).rollback();
 		}
 
-		_alertWebhook(e);
+		if (ProfileUtils.getActiveProfile().equals("prod")) {
+			_alertWebhook(e);
+		}
 
 		return ResponseEntity.status(HttpStatus.OK).body(ServerResponseEntity.fail(ResponseEnum.EXCEPTION));
 	}
