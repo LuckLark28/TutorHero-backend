@@ -1,6 +1,10 @@
 package com.seahigh.tutorheroes.common.handler;
 
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpResponse;
+import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ResponseEnum;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
@@ -19,8 +23,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 /**
  * 自定义错误处理器，除了授权只要请求服务器成功，就返回200，错误根据错误码前端进行处理
@@ -30,6 +33,8 @@ import java.util.List;
 public class DefaultExceptionHandlerConfig {
 
 	private static final Logger logger = LoggerFactory.getLogger(DefaultExceptionHandlerConfig.class);
+
+	private static final String ALERT_ROBOT = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=2916a2e2-4889-40b1-b68a-5282d4236568";
 
 	@ExceptionHandler({ MethodArgumentNotValidException.class, BindException.class })
 	public ResponseEntity<ServerResponseEntity<List<String>>> methodArgumentNotValidExceptionHandler(Exception e) {
@@ -82,6 +87,29 @@ public class DefaultExceptionHandlerConfig {
 		if (StrUtil.isNotBlank(RootContext.getXID())) {
 			GlobalTransactionContext.reload(RootContext.getXID()).rollback();
 		}
+
+		_alertWebhook(e);
+
 		return ResponseEntity.status(HttpStatus.OK).body(ServerResponseEntity.fail(ResponseEnum.EXCEPTION));
+	}
+
+	private void _alertWebhook(Exception e) {
+		JSONObject content = new JSONObject();
+		content.put("content", e.toString() + "\n  " + ArrayUtil.join(e.getStackTrace(), "\n  "));
+
+		JSONObject requestBody = new JSONObject();
+		requestBody.put("msgtype", "text");
+		requestBody.put("text", content);
+		logger.info("requestBody: {}", requestBody.toJSONString());
+
+		Map<String, String> requestHeader = new HashMap<>();
+		requestHeader.put("Content-Type", "application/json;");
+
+		try (HttpResponse execute = HttpUtil.createPost(ALERT_ROBOT)
+				.body(requestBody.toJSONString())
+				.addHeaders(requestHeader)
+				.execute()) {
+			logger.info("向群发送消息成功！resp: {}", execute.body());
+		}
 	}
 }
