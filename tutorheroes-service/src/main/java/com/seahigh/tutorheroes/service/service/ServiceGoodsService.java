@@ -520,6 +520,7 @@ public class ServiceGoodsService {
         List<Long> pricePackageIds = servicePricePackages.stream().map(ServicePricePackage::getId).collect(Collectors.toList());
         List<PricePackageField> pricePackageFields = pricePackageFieldAccess.retrievePricePackageFieldsByPricePackageIds(pricePackageIds);
         Map<Long, Map<String, String>> pricePackageFieldsMap = pricePackageFields.stream().collect(Collectors.groupingBy(PricePackageField::getPricePackageId, Collectors.toMap(PricePackageField::getFieldCode, PricePackageField::getFieldValue)));
+        log.info("pricePackageFieldsMap: {}", pricePackageFieldsMap);
 
         Map<String, ServicePricePackageVO> pricePackages = new HashMap<>();
         servicePricePackages.forEach(e -> {
@@ -579,9 +580,15 @@ public class ServiceGoodsService {
                 deletedPricePackages.addAll(storedPackage);
             } else {
                 ServicePricePackageDTO standardPackage = passedInPricePackages.get(PricePackageConstant.getNameByValue(PricePackageConstant.STANDARD));
-                newAddedPricePackages.add(BeanUtil.copyProperties(standardPackage, ServicePricePackage.class));
+                ServicePricePackage standard = BeanUtil.copyProperties(standardPackage, ServicePricePackage.class);
+                standard.setServiceGoodsId(serviceGoodsDTO.getId());
+                standard.setType(PricePackageConstant.STANDARD);
+                newAddedPricePackages.add(standard);
                 ServicePricePackageDTO premiumPackage = passedInPricePackages.get(PricePackageConstant.getNameByValue(PricePackageConstant.PREMIUM));
-                newAddedPricePackages.add(BeanUtil.copyProperties(premiumPackage, ServicePricePackage.class));
+                ServicePricePackage premium = BeanUtil.copyProperties(premiumPackage, ServicePricePackage.class);
+                premium.setServiceGoodsId(serviceGoodsDTO.getId());
+                premium.setType(PricePackageConstant.PREMIUM);
+                newAddedPricePackages.add(premium);
             }
         }
 
@@ -618,6 +625,8 @@ public class ServiceGoodsService {
             hasChanged = true;
         }
 
+        Integer businessType = BusinessTypeConstant.getValueByName(serviceGoodsDTO.getBusinessType());
+
         // 修改 pricePackage 的 extra fields
         List<Long> pricePackageIds = new ArrayList<>();
         serviceGoodsDTO.getPricePackage().forEach((k, v) -> pricePackageIds.add(v.getId()));
@@ -626,31 +635,34 @@ public class ServiceGoodsService {
         Map<Long, Map<String, String>> storedChangedPricePackageFieldsMap = storedChangedPricePackageFields.stream().collect(Collectors.groupingBy(PricePackageField::getPricePackageId, Collectors.toMap(PricePackageField::getFieldCode, PricePackageField::getFieldValue)));
         List<PricePackageField> changedPricePackageFields = new ArrayList<>();
         serviceGoodsDTO.getPricePackage().forEach((k, v) -> {
-            Map<String, String> storedPackageExtraFields = storedChangedPricePackageFieldsMap.get(v.getId());
-            ServicePricePackageDTO storedPricePackageDTO = BeanUtil.mapToBean(storedPackageExtraFields, ServicePricePackageDTO.class, true, null);
-            List<String> differentFields = new ArrayList<>();
-            log.info("数据库里的 pricePackage 的 extra fields: {}", storedPricePackageDTO);
-            log.info("前端传进来的 extra fields: {}", v);
-            if (Objects.equals(BusinessTypeConstant.getValueByName(serviceGoodsDTO.getBusinessType()), (BusinessTypeConstant.APPLICATION))) {
-                differentFields = CompareUtils.checkFieldsEqual(storedPricePackageDTO, v, applicationServicePriceExtraFields);
-            } else if (Objects.equals(BusinessTypeConstant.getValueByName(serviceGoodsDTO.getBusinessType()), (BusinessTypeConstant.TUTORIAL))) {
-                differentFields = CompareUtils.checkFieldsEqual(storedPricePackageDTO, v, tutorialServicePriceExtraFields);
-            } else if (Objects.equals(BusinessTypeConstant.getValueByName(serviceGoodsDTO.getBusinessType()), (BusinessTypeConstant.HOMEWORK))) {
-                differentFields = CompareUtils.checkFieldsEqual(storedPricePackageDTO, v, homeworkServicePriceExtraFields);
-            }
-            if (differentFields.size() > 0) {
-                changedPricePackageFields.addAll(differentFields.stream().map(e -> {
-                    PricePackageField pricePackageField = new PricePackageField();
-                    pricePackageField.setPricePackageId(v.getId());
-                    pricePackageField.setFieldCode(e);
-                    Object property = BeanUtil.getProperty(v, e);
-                    if (property instanceof String[]) {
-                        pricePackageField.setFieldValue(String.join(",", (String[]) property));
-                    } else {
-                        pricePackageField.setFieldValue(property.toString());
-                    }
-                    return pricePackageField;
-                }).collect(Collectors.toList()));
+            // 这一段只处理修改的逻辑，新增的逻辑不处理
+            if (v.getId() != null) {
+                Map<String, String> storedPackageExtraFields = storedChangedPricePackageFieldsMap.get(v.getId());
+                ServicePricePackageDTO storedPricePackageDTO = BeanUtil.mapToBean(storedPackageExtraFields, ServicePricePackageDTO.class, true, null);
+                List<String> differentFields = new ArrayList<>();
+                log.info("数据库里的 pricePackage 的 extra fields: {}", storedPricePackageDTO);
+                log.info("前端传进来的 extra fields: {}", v);
+                if (Objects.equals(BusinessTypeConstant.getValueByName(serviceGoodsDTO.getBusinessType()), (BusinessTypeConstant.APPLICATION))) {
+                    differentFields = CompareUtils.checkFieldsEqual(storedPricePackageDTO, v, applicationServicePriceExtraFields);
+                } else if (Objects.equals(BusinessTypeConstant.getValueByName(serviceGoodsDTO.getBusinessType()), (BusinessTypeConstant.TUTORIAL))) {
+                    differentFields = CompareUtils.checkFieldsEqual(storedPricePackageDTO, v, tutorialServicePriceExtraFields);
+                } else if (Objects.equals(BusinessTypeConstant.getValueByName(serviceGoodsDTO.getBusinessType()), (BusinessTypeConstant.HOMEWORK))) {
+                    differentFields = CompareUtils.checkFieldsEqual(storedPricePackageDTO, v, homeworkServicePriceExtraFields);
+                }
+                if (differentFields.size() > 0) {
+                    changedPricePackageFields.addAll(differentFields.stream().map(e -> {
+                        PricePackageField pricePackageField = new PricePackageField();
+                        pricePackageField.setPricePackageId(v.getId());
+                        pricePackageField.setFieldCode(e);
+                        Object property = BeanUtil.getProperty(v, e);
+                        if (property instanceof String[]) {
+                            pricePackageField.setFieldValue(String.join(",", (String[]) property));
+                        } else {
+                            pricePackageField.setFieldValue(property.toString());
+                        }
+                        return pricePackageField;
+                    }).collect(Collectors.toList()));
+                }
             }
         });
         if (!changedPricePackageFields.isEmpty()) {
@@ -664,7 +676,7 @@ public class ServiceGoodsService {
             List<PricePackageField> newPricePackageFields = new ArrayList<>();
             for (ServicePricePackage newAddedPricePackage : newAddedPricePackages) {
                 ServicePricePackageDTO servicePricePackageDTO = serviceGoodsDTO.getPricePackage().get(PricePackageConstant.getNameByValue(newAddedPricePackage.getType()));
-                List<PricePackageField> pricePackageFieldList = _mapServicePricePackageDTOToPricePackageFields(servicePricePackageDTO, newAddedPricePackage.getType(), newAddedPricePackage.getId());
+                List<PricePackageField> pricePackageFieldList = _mapServicePricePackageDTOToPricePackageFields(servicePricePackageDTO, businessType, newAddedPricePackage.getId());
                 newPricePackageFields.addAll(pricePackageFieldList);
             }
             log.info("需要新增的 pricePackage 的 extra fields: {}", newPricePackageFields);
