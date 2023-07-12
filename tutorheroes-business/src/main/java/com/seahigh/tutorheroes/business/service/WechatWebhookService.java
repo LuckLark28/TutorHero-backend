@@ -31,7 +31,7 @@ public class WechatWebhookService {
                 serviceGoodsNotificationDTO.getId(),
                 serviceGoodsNotificationDTO.getSearchTags(),
                 serviceGoodsNotificationDTO.getBusinessType()));
-        article.put("url", "https://www.baidu.com");
+        article.put("url", "https://crm.tutorhero.top/business/service");
         article.put("picurl", serviceGoodsNotificationDTO.getImageUrl());
 
 

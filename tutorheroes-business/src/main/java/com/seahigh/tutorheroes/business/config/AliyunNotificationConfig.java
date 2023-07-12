@@ -27,6 +27,9 @@ public class AliyunNotificationConfig {
     @Value("${aliyun.email.accountName}")
     private String accountName;
 
+    @Value("${aliyun.sms.verifyTemplate}")
+    private String verifyCodeSmsTemplate;
+
     private Integer addressType = 1;
 
     private String fromAlias = "TutorHero";
