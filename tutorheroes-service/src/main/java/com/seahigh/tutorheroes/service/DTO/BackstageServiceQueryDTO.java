@@ -21,4 +21,6 @@ public class BackstageServiceQueryDTO {
         private String searchTags;
 
         private Integer status;
+
+        private Long tutorId;
 }

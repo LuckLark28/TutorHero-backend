@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.user.controller.web;
 
+import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
@@ -69,7 +70,7 @@ public class UnAuthController {
     public ServerResponseEntity<TutorVO> getTutorProfile(@RequestParam(required = false) Long tutorId) {
         Tutor tutor = tutorService.getTutor(tutorId);
         if (tutor == null) {
-            throw new RuntimeException("tutor 不存在");
+            throw new TutorHeroesException("tutor 不存在");
         }
         User user = userService.getUserByUserId(tutorId);
         TutorVO tutorVO = tutorBeanUtils.mapModelToTutorVO(tutor, user);

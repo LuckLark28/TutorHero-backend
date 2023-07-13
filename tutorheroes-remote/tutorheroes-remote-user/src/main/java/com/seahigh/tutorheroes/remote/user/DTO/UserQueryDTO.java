@@ -9,6 +9,17 @@ import lombok.Data;
  */
 @Data
 public class UserQueryDTO {
+
+    /**
+     * 创建时间(开始)
+     */
+    private Long timeCreatedFrom;
+
+    /**
+     * 创建时间(结束)
+     */
+    private Long timeCreateTo;
+
     /**
      * user id
      */
