@@ -88,6 +88,9 @@ public class TutorService {
     @GlobalTransactional
     public void saveTutorNameAndAbilities(TutorDTO tutorDTO) {
         log.info("TutorService#saveTutorNameAndAbilities, tutorDTO: {}", tutorDTO);
+        if (tutorDTO.getName().trim().isEmpty()) {
+            throw new TutorHeroesException("姓名不能为空");
+        }
         Long tutorId = AuthUserContext.get().getId();
         Tutor savedTutor = tutorAccess.retrieveTutorById(tutorId);
         if (!savedTutor.getName().equals(tutorDTO.getName())) {
@@ -96,10 +99,6 @@ public class TutorService {
             tutor.setId(tutorId);
             tutor.setName(tutorDTO.getName());
             tutorAccess.updateTutorById(tutor);
-//            User user = new User();
-//            user.setId(tutorId);
-//            user.setName(tutorDTO.getName());
-//            userAccess.updateUserById(user);
         }
 
         // tutor 的擅长的课程类别的处理
