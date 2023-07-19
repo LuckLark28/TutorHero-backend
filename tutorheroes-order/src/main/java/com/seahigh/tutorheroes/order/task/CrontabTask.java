@@ -5,13 +5,16 @@ import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.order.DTO.OrderRateDTO;
 import com.seahigh.tutorheroes.order.VO.CustomOfferVO;
 import com.seahigh.tutorheroes.order.VO.demand.DemandVO;
+import com.seahigh.tutorheroes.order.access.demand.DemandAccess;
 import com.seahigh.tutorheroes.order.constant.CustomOfferStatusEnum;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.service.CustomOfferService;
 import com.seahigh.tutorheroes.order.service.OrderRateService;
 import com.seahigh.tutorheroes.order.service.OrderService;
 import com.seahigh.tutorheroes.order.service.demand.DemandService;
+import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
+import com.seahigh.tutorheroes.remote.order.model.Demand;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -38,6 +41,8 @@ public class CrontabTask {
     private OrderService orderService;
     @Resource
     private DemandService demandService;
+    @Resource
+    private DemandAccess demandAccess;
 
     @Scheduled(cron = "0 0/10 * * * ?")
     public void task() {
@@ -104,8 +109,8 @@ public class CrontabTask {
         if (!zSet.isEmpty()) {
             for (Object object : zSet) {
                 Long demandId = Long.valueOf((String) object);
-                DemandVO demand = demandService.getDemand(demandId);
-                if (Objects.equals(demand.getStatus(), OrderStatusEnum.PENDING_PAYMENT.getName())) {
+                Demand demand = demandAccess.retrieveDemandById(demandId);
+                if (Objects.equals(demand.getStatus(), DemandStatusEnum.WAIT_BIDDING.getValue())) {
                     demandService.demandTimeout(demandId);
                 }
             }
