@@ -3,6 +3,7 @@ package com.seahigh.tutorheroes.user.service.tutor;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
+import com.seahigh.tutorheroes.common.utils.CompareUtils;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
 import com.seahigh.tutorheroes.remote.payment.DTO.coupon.CouponUserMapDTO;
 import com.seahigh.tutorheroes.remote.payment.constant.CouponTypeEnum;
@@ -63,22 +64,33 @@ public class TutorService {
     @Transactional(rollbackFor = Exception.class)
     public void saveProfile(TutorDTO tutorDTO) {
         log.info("TutorService#saveProfile, tutorDTO: {}", tutorDTO);
+        Long userId = AuthUserContext.get().getId();
         Tutor tutor = new Tutor();
         tutor.setBiography(tutorDTO.getBiography());
         tutor.setLanguages(String.join(",", tutorDTO.getLanguages()));
-        tutor.setId(AuthUserContext.get().getId());
+        tutor.setId(userId);
 
-        Tutor savedTutor = tutorAccess.retrieveTutorById(tutor.getId());
+        Tutor savedTutor = tutorAccess.retrieveTutorById(userId);
         if (savedTutor == null) {
             log.info("TutorService#saveProfile, tutor is null, insert tutor");
             tutorAccess.insertTutor(tutor);
             // 更新 user 的 isTutor 字段
             User user = BeanUtil.copyProperties(tutorDTO, User.class);
-            user.setId(AuthUserContext.get().getId());
+            user.setId(userId);
             userAccess.updateUserById(user);
         } else {
-            log.info("TutorService#saveProfile, tutor is not null, update tutor");
-            tutorAccess.updateTutorById(tutor);
+            List<String> differentFields = CompareUtils.checkFieldsEqual(savedTutor, tutor, "biography", "languages");
+            if (differentFields.size() > 0) {
+                log.info("TutorService#saveProfile, tutor is not null, update tutor");
+                tutorAccess.updateTutorById(tutor);
+            }
+            User savedUser = userAccess.retrieveUserById(userId);
+            if (CompareUtils.checkFieldsEqual(savedUser, tutorDTO, "nickname", "avatar").size() > 0) {
+                log.info("TutorService#saveProfile, tutor is not null, update user");
+                User user = BeanUtil.copyProperties(tutorDTO, User.class);
+                user.setId(userId);
+                userAccess.updateUserById(user);
+            }
         }
     }
 
