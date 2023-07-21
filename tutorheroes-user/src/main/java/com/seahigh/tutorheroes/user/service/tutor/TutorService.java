@@ -71,12 +71,11 @@ public class TutorService {
         tutor.setId(userId);
 
         Tutor savedTutor = tutorAccess.retrieveTutorById(userId);
+        User user = BeanUtil.copyProperties(tutorDTO, User.class);
+        user.setId(userId);
         if (savedTutor == null) {
             log.info("TutorService#saveProfile, tutor is null, insert tutor");
             tutorAccess.insertTutor(tutor);
-            // 更新 user 的 isTutor 字段
-            User user = BeanUtil.copyProperties(tutorDTO, User.class);
-            user.setId(userId);
             userAccess.updateUserById(user);
         } else {
             List<String> differentFields = CompareUtils.checkFieldsEqual(savedTutor, tutor, "biography", "languages");
@@ -85,10 +84,8 @@ public class TutorService {
                 tutorAccess.updateTutorById(tutor);
             }
             User savedUser = userAccess.retrieveUserById(userId);
-            if (CompareUtils.checkFieldsEqual(savedUser, tutorDTO, "nickname", "avatar").size() > 0) {
+            if (CompareUtils.checkFieldsEqual(savedUser, user, "nickname", "avatar").size() > 0) {
                 log.info("TutorService#saveProfile, tutor is not null, update user");
-                User user = BeanUtil.copyProperties(tutorDTO, User.class);
-                user.setId(userId);
                 userAccess.updateUserById(user);
             }
         }
