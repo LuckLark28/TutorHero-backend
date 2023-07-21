@@ -99,6 +99,10 @@ public class TutorService {
             tutor.setId(tutorId);
             tutor.setName(tutorDTO.getName());
             tutorAccess.updateTutorById(tutor);
+            User user = new User();
+            user.setId(tutorId);
+            user.setName(tutorDTO.getName());
+            userAccess.updateUserById(user);
         }
 
         // tutor 的擅长的课程类别的处理
