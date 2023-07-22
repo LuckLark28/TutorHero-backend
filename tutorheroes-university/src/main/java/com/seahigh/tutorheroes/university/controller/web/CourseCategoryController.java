@@ -1,4 +1,4 @@
-package com.seahigh.tutorheroes.university.controller;
+package com.seahigh.tutorheroes.university.controller.web;
 
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
