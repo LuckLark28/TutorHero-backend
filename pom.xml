@@ -6,7 +6,7 @@
 
     <groupId>com.seahigh.tutorheroes</groupId>
     <artifactId>TutorHeroes</artifactId>
-    <version>0.8.0</version>
+    <version>1.0.0</version>
     <modules>
         <module>tutorheroes-payment</module>
         <module>tutorheroes-common</module>

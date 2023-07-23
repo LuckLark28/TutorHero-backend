@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.seahigh.tutorheroes</groupId>
         <artifactId>tutorheroes-remote</artifactId>
-        <version>0.8.0</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>tutorheroes-remote-order</artifactId>
