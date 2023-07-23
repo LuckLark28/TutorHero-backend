@@ -8,7 +8,6 @@ import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.university.DTO.OrderCaseDTO;
 import com.seahigh.tutorheroes.university.DTO.OrderCaseQueryDTO;
 import com.seahigh.tutorheroes.university.VO.OrderCaseVO;
-import com.seahigh.tutorheroes.university.constant.OrderCaseStatusEnum;
 import com.seahigh.tutorheroes.university.service.OrderCaseService;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,10 +41,9 @@ public class OrderCaseController {
         return ServerResponseEntity.success(orderCases);
     }
 
-    @GetMapping("/by-tutorId")
-    public ServerResponseEntity<List<OrderCaseVO>> getVerifiedOrderCasesByTutorId(@RequestParam Long tutorId, @RequestParam String businessType) {
-        Integer businessTypeValue = BusinessTypeConstant.getValueByName(businessType);
-        List<OrderCaseVO> orderCases = orderCaseService.getOrderCasesByTutorId(tutorId, businessTypeValue);
+    @GetMapping("/ua/by-tutorId")
+    public ServerResponseEntity<PageVO<OrderCaseVO>> getVerifiedOrderCasesByTutorId(@Valid PageDTO pageDTO, OrderCaseQueryDTO orderCaseQueryDTO) {
+        PageVO<OrderCaseVO> orderCases = orderCaseService.getOrderCaseInPage(pageDTO, orderCaseQueryDTO);
         return ServerResponseEntity.success(orderCases);
     }
 
