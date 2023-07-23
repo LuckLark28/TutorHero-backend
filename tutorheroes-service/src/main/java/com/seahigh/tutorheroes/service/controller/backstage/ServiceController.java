@@ -4,6 +4,7 @@ import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.service.DTO.BackstageServiceQueryDTO;
+import com.seahigh.tutorheroes.service.DTO.ServiceGoodsDTO;
 import com.seahigh.tutorheroes.service.VO.ServiceGoodsVO;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ import javax.validation.Valid;
  * @description
  */
 @RestController("backstageServiceController")
+@RequestMapping("/backstage")
 @Slf4j
 public class ServiceController {
 
@@ -39,6 +41,15 @@ public class ServiceController {
     @PutMapping("/off-sale")
     public ServerResponseEntity<String> offSale(@RequestParam Long id) {
         serviceGoodsService.offSale(id);
+        return ServerResponseEntity.success("OK");
+    }
+
+    @PutMapping
+    public ServerResponseEntity<String> updateService(@RequestBody ServiceGoodsDTO serviceGoodsDTO) {
+        if (serviceGoodsDTO.getId() == null) {
+            return ServerResponseEntity.showFailMsg("id不能为空");
+        }
+        serviceGoodsService.backstageUpdateServiceGoods(serviceGoodsDTO);
         return ServerResponseEntity.success("OK");
     }
 

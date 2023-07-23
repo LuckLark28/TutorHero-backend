@@ -95,6 +95,10 @@ public class ServiceGoodsAccess {
         serviceGoodsMapper.updateById(serviceGoods);
     }
 
+    public void updateServiceGoodsById(ServiceGoods serviceGoods) {
+        serviceGoodsMapper.updateById(serviceGoods);
+    }
+
     public List<ServiceGoods> retrieveServiceGoodsByCourseCategoryIds(List<Long> courseCategoryIds, Integer businessType) {
         if (courseCategoryIds.isEmpty()) {
             return new ArrayList<>();

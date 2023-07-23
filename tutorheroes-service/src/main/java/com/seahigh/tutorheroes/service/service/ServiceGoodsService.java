@@ -120,7 +120,7 @@ public class ServiceGoodsService {
         log.info("ServiceGoodsService#updateServiceGoods, serviceGoodsDTO: {}", serviceGoodsDTO);
         ServiceGoods serviceGoods = serviceGoodsAccess.retrieveServiceGoodsById(serviceGoodsDTO.getId());
         log.info("数据库里的 serviceGoods: {}", serviceGoods);
-        if (!Objects.equals(serviceGoods.getTutorId(), AuthUserContext.get().getId()) && !Objects.equals(AuthUserContext.get().getSysType(), SystemTypeEnum.WEB.value())) {
+        if (!Objects.equals(serviceGoods.getTutorId(), AuthUserContext.get().getId())) {
             log.info("用户没有权限修改他人的信息，正常返回");
             throw new TutorHeroesException("你没有权限!");
         }
@@ -141,6 +141,15 @@ public class ServiceGoodsService {
         if (serviceGoodsChanged || pricePackageChanged) {
             serviceGoodsAccess.updateServiceGoodsStatus(serviceGoodsDTO.getId(), ServiceGoodsStatusConstant.DRAFT);
         }
+    }
+
+    public void backstageUpdateServiceGoods(ServiceGoodsDTO serviceGoodsDTO) {
+        ServiceGoods serviceGoods = new ServiceGoods();
+        serviceGoods.setId(serviceGoodsDTO.getId());
+        serviceGoods.setTitle(serviceGoodsDTO.getTitle());
+        serviceGoods.setDescription(serviceGoodsDTO.getDescription());
+        serviceGoods.setImages(String.join(",", serviceGoodsDTO.getImages()));
+        serviceGoodsAccess.updateServiceGoodsById(serviceGoods);
     }
 
     /**
