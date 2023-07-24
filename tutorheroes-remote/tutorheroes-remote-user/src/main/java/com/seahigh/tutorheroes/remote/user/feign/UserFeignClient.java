@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.remote.user.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -26,4 +27,7 @@ public interface UserFeignClient {
 
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/email")
     String getUserEmailById(@RequestParam("userIds") Long userId);
+
+    @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/by-nickname")
+    ServerResponseEntity<List<UserPublicVO>> getUserByNickname(@RequestParam("nickname") String nickname);
 }

@@ -24,11 +24,13 @@ public class ServiceGoodsQueryDTO {
 
     private Integer deliveryTime;
 
+    private String tutorNickname;
+
 //    private List<String> tutorCountry;
 
     private String language;
 
-    private Long tutorId;
+    private List<Long> tutorIds;
 
     private String searchTags;
 

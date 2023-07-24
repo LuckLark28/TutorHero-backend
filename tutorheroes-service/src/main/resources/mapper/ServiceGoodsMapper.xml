@@ -17,7 +17,17 @@
         <if test="query.language != null and query.language != ''">
             left join tutorheroes_user.tutor where sg.tutor_id = tutor.id
         </if>
-        where sg.status = 2 and sg.business_type = #{query.businessType} and sg.time_deleted = 0
+        where sg.status = 2 and sg.time_deleted = 0
+        <if test="query.businessType != null">
+            and sg.business_type = #{query.businessType}
+        </if>
+        <if test="query.tutorIds != null">
+            and sg.tutor_id in
+            <foreach collection="query.tutorIds" index="index" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+
         <if test="query.applicationCountry != null">
             and price_package_field.field_code = 'country'
         </if>

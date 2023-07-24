@@ -7,6 +7,7 @@ import com.seahigh.tutorheroes.common.database.mybatis.wrapper.BaseQueryWrapperF
 import com.seahigh.tutorheroes.common.database.util.PageUtil;
 import com.seahigh.tutorheroes.remote.user.DTO.UserQueryDTO;
 import com.seahigh.tutorheroes.user.access.mapper.user.UserMapper;
+import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.user.User;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -72,5 +73,11 @@ public class UserAccess {
         userQueryWrapper.orderByDesc("id");
 
         return userMapper.selectPage(page, userQueryWrapper);
+    }
+
+    public List<User> retrieveUserByNickname(String nickname) {
+        QueryWrapper<User> queryWrapper = userQueryFactory.getQueryWrapper();
+        queryWrapper.like("nickname", nickname);
+        return userMapper.selectList(queryWrapper);
     }
 }

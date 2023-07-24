@@ -23,6 +23,7 @@ import com.seahigh.tutorheroes.user.access.user.UserInvitationLogAccess;
 import com.seahigh.tutorheroes.user.access.user.UserWriteOffLogAccess;
 import com.seahigh.tutorheroes.user.constants.AuthAccountStatusEnum;
 import com.seahigh.tutorheroes.user.constants.GenderEnum;
+import com.seahigh.tutorheroes.user.model.tutor.Tutor;
 import com.seahigh.tutorheroes.user.model.user.NotificationSetting;
 import com.seahigh.tutorheroes.user.model.user.User;
 import com.seahigh.tutorheroes.user.model.user.UserInvitationLog;
@@ -233,5 +234,10 @@ public class UserService {
 
     public Integer getInviteCount(Long userId) {
         return userInvitationLogAccess.countInviteeByInviterId(userId);
+    }
+
+    public List<UserPublicVO> getUserByNickname(String nickname) {
+        List<User> users = userAccess.retrieveUserByNickname(nickname);
+        return userBeanUtil.mapModelToUserPublicVO(users);
     }
 }

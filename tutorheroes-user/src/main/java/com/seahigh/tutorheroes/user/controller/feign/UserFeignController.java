@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.user.controller.feign;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
@@ -43,5 +44,11 @@ public class UserFeignController implements UserFeignClient {
     public String getUserEmailById(Long userId) {
         User userByUserId = userService.getUserByUserId(userId);
         return userByUserId.getEmail();
+    }
+
+    @Override
+    public ServerResponseEntity<List<UserPublicVO>> getUserByNickname(String nickname) {
+        List<UserPublicVO> tutorByNickname = userService.getUserByNickname(nickname);
+        return ServerResponseEntity.success(tutorByNickname);
     }
 }

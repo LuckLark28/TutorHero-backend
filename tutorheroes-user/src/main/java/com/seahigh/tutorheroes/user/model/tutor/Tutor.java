@@ -32,4 +32,6 @@ public class Tutor extends BaseModel {
      */
     private Integer level;
 
+//    private String memo;
+
 }

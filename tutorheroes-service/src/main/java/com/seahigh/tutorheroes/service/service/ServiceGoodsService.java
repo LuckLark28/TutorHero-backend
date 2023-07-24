@@ -1,11 +1,9 @@
 package com.seahigh.tutorheroes.service.service;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
 import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
@@ -22,7 +20,9 @@ import com.seahigh.tutorheroes.remote.university.VO.CourseCategoryVO;
 import com.seahigh.tutorheroes.remote.university.feign.CourseCategoryFeignClient;
 import com.seahigh.tutorheroes.remote.user.VO.TutorBasicInfoVO;
 import com.seahigh.tutorheroes.remote.user.VO.TutorEducationVO;
+import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.TutorFeignClient;
+import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import com.seahigh.tutorheroes.security.AuthUserContext;
 import com.seahigh.tutorheroes.service.DTO.*;
 import com.seahigh.tutorheroes.service.VO.*;
@@ -63,6 +63,8 @@ public class ServiceGoodsService {
     private PricePackageFieldAccess pricePackageFieldAccess;
     @Resource
     private TutorFeignClient tutorFeignClient;
+    @Resource
+    private UserFeignClient userFeignClient;
     @Resource
     private CourseCategoryFeignClient courseCategoryFeignClient;
     @Resource
@@ -292,6 +294,12 @@ public class ServiceGoodsService {
     }
 
     public PageVO<ServiceGoodsBasicInfoVO> getServiceGoodsPages(PageDTO pageDTO, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
+        if (serviceGoodsQueryDTO.getTutorNickname() != null) {
+            List<UserPublicVO> userPublicVOList = userFeignClient.getUserByNickname(serviceGoodsQueryDTO.getTutorNickname()).getData();
+            List<Long> userIds = userPublicVOList.stream().map(UserPublicVO::getId).collect(Collectors.toList());
+            serviceGoodsQueryDTO.setTutorIds(userIds);
+        }
+
         Page<ServiceGoods> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
         Page<ServiceGoods> serviceGoodsPage = serviceGoodsAccess.retrieveServiceGoodsPage(page, serviceGoodsQueryDTO);
         log.info("查询服务商品列表，总数：{}", serviceGoodsPage.getTotal());
