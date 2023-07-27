@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.order.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
@@ -21,6 +22,8 @@ import com.seahigh.tutorheroes.order.model.customeOffer.CustomOfferExtraField;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
 import com.seahigh.tutorheroes.order.util.CustomOfferBeanUtil;
+import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
 import com.seahigh.tutorheroes.remote.order.model.Demand;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
@@ -60,6 +63,8 @@ public class CustomOfferService {
     private ServiceGoodsFeignClient serviceGoodsFeignClient;
     @Resource
     private DemandAccess demandAccess;
+    @Resource
+    private EmailFeignClient emailFeignClient;
 
     @Transactional(rollbackFor = Exception.class)
     public CustomOfferVO create(CustomOfferDTO customOfferDTO) {
@@ -87,6 +92,11 @@ public class CustomOfferService {
             log.info("聊天室报价单: {}, 新增定时任务", customOfferVO);
             // 如果是自定义报价，需要添加延时任务，24小时以后，如果订单没有成交，则自动失效
             RedisUtil.addZSet(TaskEnum.OFFER_TIMEOUT.getKey(), customOffer.getId().toString(), TimeUtils.now() + 60 * 60 * 24);
+        } else {
+            // demand 的报价发邮件通知
+            EmailDTO emailDTO = new EmailDTO();
+            emailDTO.setContent(StrUtil.format("{}-{}-{}-{}", customOffer.getTargetUserId(), customOffer.getTutorId(), customOffer.getDemandId(), customOffer.getPrice()));
+            emailFeignClient.sendNewBidNotification(emailDTO);
         }
 
         return customOfferVO;

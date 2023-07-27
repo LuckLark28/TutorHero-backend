@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.order.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
@@ -19,6 +20,8 @@ import com.seahigh.tutorheroes.order.constant.OrderSourceEnum;
 import com.seahigh.tutorheroes.order.model.customeOffer.CustomOffer;
 import com.seahigh.tutorheroes.order.model.Order;
 import com.seahigh.tutorheroes.order.task.TaskEnum;
+import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.business.feign.RongCloudFeignClient;
 import com.seahigh.tutorheroes.remote.order.constant.DemandStatusEnum;
 import com.seahigh.tutorheroes.remote.order.constant.OrderStatusEnum;
@@ -62,6 +65,8 @@ public class OrderService {
     private DemandAccess demandAccess;
     @Resource
     private RongCloudFeignClient rongCloudFeignClient;
+    @Resource
+    private EmailFeignClient emailFeignClient;
 
     @Transactional(rollbackFor = Exception.class)
     @GlobalTransactional
@@ -92,7 +97,7 @@ public class OrderService {
         }
         // 获取对应的服务商品信息，进而拿到 tutorId
         ServiceGoodsBasicInfoVO serviceGoodsBasicInfoVO = serviceGoodsFeignClient.getServiceBasicInfo(customOffer.getServiceGoodsId(), false, false, false).getData();
-        orderToSave.setTutorId(Long.valueOf(serviceGoodsBasicInfoVO.getTutorId()));
+        orderToSave.setTutorId(serviceGoodsBasicInfoVO.getTutorId());
         log.info("createOrderByOfferId 真实保存对象: {}", orderToSave);
         orderAccess.createOrder(orderToSave);
 
@@ -205,6 +210,11 @@ public class OrderService {
 
         // 把款打到 tutor 的冷静期余额
         walletFeignClient.addTutorIncomeToWalletCoolingOff(orderId, PriceCalculator.calculateTutorIncome(order.getPrice()), order.getTutorId());
+
+        EmailDTO emailDTO = new EmailDTO();
+
+        emailDTO.setContent(StrUtil.format("{}-{}-{}", order.getTutorId(), order.getId(), PriceCalculator.calculateTutorIncome(order.getPrice())));
+        emailFeignClient.sendOrderFinishEmail(emailDTO);
     }
 
     public List<Order> getOrdersWithAsTutor(Long customerId) {
@@ -260,6 +270,10 @@ public class OrderService {
         // 退款到客户的钱包
         BigDecimal priceToRefund = order.getPrice().add(order.getServiceFee()).subtract(order.getDiscountAmount());
         walletFeignClient.addOrderRefund(orderId, priceToRefund, order.getCustomerId());
+        // 发送邮件给客户
+        EmailDTO emailDTO = new EmailDTO();
+        emailDTO.setContent(StrUtil.format("{}-{}-{}", order.getCustomerId(), order.getId(), priceToRefund));
+        emailFeignClient.sendOrderCancelEmail(emailDTO);
     }
 
 

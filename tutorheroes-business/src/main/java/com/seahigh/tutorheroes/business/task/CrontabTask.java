@@ -29,7 +29,7 @@ public class CrontabTask {
     @Resource
     private UserFeignClient userFeignClient;
 
-    @Scheduled(cron = "0 0/30 * * * ?")
+    @Scheduled(cron = "0 0/2 * * * ?")
     public void task() {
         sendChatNotification();
     }
@@ -64,13 +64,13 @@ public class CrontabTask {
                 String emailTo = idUserInfoMap.get(targetId).getEmail();
                 ArrayList<String> contentList = map.get(StrUtil.format("{}:{}", senderId, targetId));
 
-                EmailDTO emailDTO = new EmailDTO();
-                emailDTO.setEmailTo(emailTo);
-                emailDTO.setSubject(nickname + " 给您发来了一则新消息");
                 String join = String.join("", contentList);
                 String emailHtml = LoadResouceFile.loadResourceFileToString("normalMessage.html");
                 emailHtml = emailHtml.replace("{message}", join);
                 emailHtml = emailHtml.replace("{nickname}", String.format("<a href=\"https://www.tutorhero.top/chatroom?with=%s\">%s</a>", senderId, nickname));
+                EmailDTO emailDTO = new EmailDTO();
+                emailDTO.setEmailTo(emailTo);
+                emailDTO.setSubject(nickname + " 给您发来了一则新消息");
                 emailDTO.setContent(emailHtml);
                 emailService.sendSingleEmail(emailDTO);
             }

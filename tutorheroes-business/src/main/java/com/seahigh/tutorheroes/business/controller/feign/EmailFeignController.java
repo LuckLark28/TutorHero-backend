@@ -3,14 +3,18 @@ package com.seahigh.tutorheroes.business.controller.feign;
 import cn.hutool.core.util.StrUtil;
 import com.seahigh.tutorheroes.business.service.EmailService;
 import com.seahigh.tutorheroes.business.util.LoadResouceFile;
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.DTO.emailNotification.DemandInvitationDTO;
 import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
+import com.seahigh.tutorheroes.remote.user.VO.UserDetailVO;
 import com.seahigh.tutorheroes.remote.user.VO.UserPublicVO;
 import com.seahigh.tutorheroes.remote.user.feign.UserFeignClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author wangyonggang
@@ -37,6 +41,35 @@ public class EmailFeignController implements EmailFeignClient {
     }
 
     @Override
+    public ServerResponseEntity<String> sendNewDemandEmail(DemandInvitationDTO newDemandDTO) {
+        log.info("in param: {}", newDemandDTO);
+
+        List<Long> toList = newDemandDTO.getToList();
+        if (toList.size() == 0) {
+            return ServerResponseEntity.success("OK");
+        }
+        List<UserDetailVO> userDetailInfosByIds = userFeignClient.getUserDetailInfosByIds(toList);
+        log.info("userDetailInfosByIds: {}", userDetailInfosByIds);
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("demandInvitation.html");
+        emailHtml = emailHtml.replace("{businessType}", newDemandDTO.getBusinessType());
+        emailHtml = emailHtml.replace("{courseCategoryName}", newDemandDTO.getCourseCategoryName());
+        emailHtml = emailHtml.replace("{demandDetail}", newDemandDTO.getDemandDetail());
+        emailHtml = emailHtml.replace("{demandId}", StrUtil.format("<a href=\"https://www.tutorhero.top/demands/{}\">点击这里</a>", newDemandDTO.getDemandId()));
+
+        for (UserDetailVO userDetailVO : userDetailInfosByIds) {
+            EmailDTO emailDTO = new EmailDTO();
+            emailDTO.setEmailTo(userDetailVO.getEmail());
+            emailDTO.setSubject("新的需求邀请");
+            emailDTO.setContent(emailHtml);
+            sendSingleEmail(emailDTO);
+        }
+
+        return ServerResponseEntity.success("OK");
+    }
+
+
+    @Override
     public String sendOrderDeliveredEmail(EmailDTO emailDTO) {
         String[] split = emailDTO.getContent().split("-");
 
@@ -60,6 +93,7 @@ public class EmailFeignController implements EmailFeignClient {
 
     @Override
     public String sendNewBidNotification(EmailDTO emailDTO) {
+        log.info("in param: {}", emailDTO);
         String[] split = emailDTO.getContent().split("-");
 
         Long customerId = Long.valueOf(split[0]);
@@ -106,6 +140,109 @@ public class EmailFeignController implements EmailFeignClient {
         emailDTO.setSubject("恭喜您成交一个新订单～");
 
         return sendSingleEmail(emailDTO);
+    }
+
+    @Override
+    public ServerResponseEntity<String> sendOrderFinishEmail(EmailDTO emailDTO) {
+        log.info("in param: {}", emailDTO);
+
+        String[] split = emailDTO.getContent().split("-");
+        Long tutorId = Long.valueOf(split[0]);
+        Long orderId = Long.valueOf(split[1]);
+        String money = split[2];
+
+        String emailTo = userFeignClient.getUserEmailById(tutorId);
+        emailDTO.setEmailTo(emailTo);
+        emailDTO.setSubject("客户已确认交付，订单完成～");
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("orderFinish.html");
+        emailHtml = emailHtml.replace("{orderId}", StrUtil.format("<a href=\"https://www.tutorhero.top/order-detail/{}\">#{}</a>", orderId, orderId));
+        emailHtml = emailHtml.replace("{money}", money);
+        emailDTO.setContent(emailHtml);
+
+        sendSingleEmail(emailDTO);
+        return ServerResponseEntity.success("OK");
+    }
+
+    @Override
+    public ServerResponseEntity<String> sendAfterCoolingOffEmail(EmailDTO emailDTO) {
+        log.info("in param: {}", emailDTO);
+
+        String[] split = emailDTO.getContent().split("-");
+        Long tutorId = Long.valueOf(split[0]);
+        String money = split[1];
+
+        String emailTo = userFeignClient.getUserEmailById(tutorId);
+        emailDTO.setEmailTo(emailTo);
+        emailDTO.setSubject("冷静期金额已到账～");
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("afterCoolingOff.html");
+        emailHtml = emailHtml.replace("{money}", money);
+        emailDTO.setContent(emailHtml);
+
+        sendSingleEmail(emailDTO);
+        return ServerResponseEntity.success("OK");
+    }
+
+    @Override
+    public ServerResponseEntity<String> sendWithdrawSuccessEmail(EmailDTO emailDTO) {
+        log.info("in param: {}", emailDTO);
+        String[] split = emailDTO.getContent().split("-");
+        Long tutorId = Long.valueOf(split[0]);
+        String money = split[1];
+
+        String emailTo = userFeignClient.getUserEmailById(tutorId);
+        emailDTO.setEmailTo(emailTo);
+        emailDTO.setSubject("你的提现已到账～");
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("withdrawSuccess.html");
+        emailHtml = emailHtml.replace("{money}", money);
+        emailDTO.setContent(emailHtml);
+
+        sendSingleEmail(emailDTO);
+        return ServerResponseEntity.success("OK");
+    }
+
+    @Override
+    public ServerResponseEntity<String> sendOrderCancelEmail(EmailDTO emailDTO) {
+        log.info("in param: {}", emailDTO);
+
+        String[] split = emailDTO.getContent().split("-");
+        Long userId = Long.valueOf(split[0]);
+        Long orderId = Long.valueOf(split[1]);
+        String money = split[2];
+
+        String emailTo = userFeignClient.getUserEmailById(userId);
+        emailDTO.setEmailTo(emailTo);
+        emailDTO.setSubject("订单取消通知");
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("orderCancel.html");
+        emailHtml = emailHtml.replace("{orderId}", StrUtil.format("<a href=\"https://www.tutorhero.top/order-detail/{}\">#{}</a>", orderId, orderId));
+        emailHtml = emailHtml.replace("{money}", money);
+        emailDTO.setContent(emailHtml);
+
+        sendSingleEmail(emailDTO);
+        return ServerResponseEntity.success("OK");
+    }
+
+    @Override
+    public ServerResponseEntity<String> sendOrderRevisionEmail(EmailDTO emailDTO) {
+        log.info("in param: {}", emailDTO);
+
+        String[] split = emailDTO.getContent().split("-");
+        Long userId = Long.valueOf(split[0]);
+        Long orderId = Long.valueOf(split[1]);
+
+        String emailTo = userFeignClient.getUserEmailById(userId);
+        emailDTO.setEmailTo(emailTo);
+        emailDTO.setSubject("订单修改意见通知");
+
+        String emailHtml = LoadResouceFile.loadResourceFileToString("orderRevision.html");
+        emailHtml = emailHtml.replace("{orderId}", StrUtil.format("<a href=\"https://www.tutorhero.top/order-detail/{}\">#{}</a>", orderId, orderId));
+        emailDTO.setContent(emailHtml);
+
+        sendSingleEmail(emailDTO);
+        return ServerResponseEntity.success("OK");
     }
 
     /**

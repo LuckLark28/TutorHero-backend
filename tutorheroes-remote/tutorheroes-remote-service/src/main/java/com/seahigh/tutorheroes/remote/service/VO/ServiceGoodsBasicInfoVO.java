@@ -15,7 +15,7 @@ public class ServiceGoodsBasicInfoVO {
 
     private String title;
 
-    private String tutorId;
+    private Long tutorId;
 
     /**
      * tutor 的基础信息

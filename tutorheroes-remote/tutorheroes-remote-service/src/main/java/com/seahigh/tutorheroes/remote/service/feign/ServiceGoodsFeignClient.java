@@ -36,4 +36,7 @@ public interface ServiceGoodsFeignClient {
 
     @PutMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/pause-service")
     ServerResponseEntity<String> pauseServiceGoods(@RequestParam(value = "tutorId") Long tutorId, @RequestParam(value = "courseCategoryIds") List<Long> courseCategoryIds);
+
+    @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/service/by-businessType-and-courseCategory")
+    ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByBusinessTypeAndCourseCategory(@RequestParam(value = "businessType") Integer businessType, @RequestParam(value = "courseCategoryId") Long courseCategoryId);
 }

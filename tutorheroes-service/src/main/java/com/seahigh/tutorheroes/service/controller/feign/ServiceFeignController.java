@@ -1,14 +1,18 @@
 package com.seahigh.tutorheroes.service.controller.feign;
 
+import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
+import com.seahigh.tutorheroes.common.database.VO.PageVO;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
 import com.seahigh.tutorheroes.remote.service.DTO.ServiceRateStatisticsDTO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceGoodsBasicInfoVO;
 import com.seahigh.tutorheroes.remote.service.VO.ServiceRateVO;
 import com.seahigh.tutorheroes.remote.service.feign.ServiceGoodsFeignClient;
+import com.seahigh.tutorheroes.service.DTO.ServiceGoodsQueryDTO;
 import com.seahigh.tutorheroes.service.service.ServiceGoodsService;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -46,5 +50,17 @@ public class ServiceFeignController implements ServiceGoodsFeignClient {
     public ServerResponseEntity<String> pauseServiceGoods(Long tutorId, List<Long> courseCategoryIds) {
         serviceGoodsService.offSaleTutorServiceGoods(tutorId, courseCategoryIds);
         return ServerResponseEntity.success("OK");
+    }
+
+    @Override
+    public ServerResponseEntity<List<ServiceGoodsBasicInfoVO>> getServiceGoodsByBusinessTypeAndCourseCategory(Integer businessType, Long courseCategoryId) {
+        PageDTO pageDTO = new PageDTO();
+        pageDTO.setPageNum(1);
+        pageDTO.setPageSize(10);
+        ServiceGoodsQueryDTO serviceGoodsQueryDTO = new ServiceGoodsQueryDTO();
+        serviceGoodsQueryDTO.setBusinessType(businessType);
+        serviceGoodsQueryDTO.setCourseCategoryId(Collections.singletonList(courseCategoryId));
+        PageVO<ServiceGoodsBasicInfoVO> serviceGoodsPages = serviceGoodsService.getServiceGoodsPages(pageDTO, serviceGoodsQueryDTO);
+        return ServerResponseEntity.success(serviceGoodsPages.getList());
     }
 }

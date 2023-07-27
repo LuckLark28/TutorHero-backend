@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.payment.service.payment;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.database.DTO.PageDTO;
@@ -14,6 +15,8 @@ import com.seahigh.tutorheroes.payment.access.wallet.TopUpOrderAccess;
 import com.seahigh.tutorheroes.payment.constant.wallet.TopUpOrderStatusEnum;
 import com.seahigh.tutorheroes.payment.model.wallet.TopUpOrder;
 import com.seahigh.tutorheroes.payment.task.TaskEnum;
+import com.seahigh.tutorheroes.remote.business.DTO.EmailDTO;
+import com.seahigh.tutorheroes.remote.business.feign.EmailFeignClient;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentMethodEnum;
 import com.seahigh.tutorheroes.remote.payment.constant.PaymentTypeEnum;
 import com.seahigh.tutorheroes.remote.payment.model.Payment;
@@ -37,6 +40,8 @@ public class PaymentService {
     private PaymentAccess paymentAccess;
     @Resource
     private TopUpOrderAccess topUpOrderAccess;
+    @Resource
+    private EmailFeignClient emailFeignClient;
 
     public PageVO<PaymentVO> getBillList(PageDTO pageDTO, PaymentQueryDTO paymentQueryDTO) {
         log.info("PaymentService#getBillList, pageDTO: {}, paymentQueryDTO: {}", pageDTO, paymentQueryDTO);
@@ -105,6 +110,8 @@ public class PaymentService {
         payment.setReceiptAmount(payment.getTotalAmount());
         paymentAccess.updatePayment(payment);
 
-        // TODO 邮件提醒
+        EmailDTO emailDTO = new EmailDTO();
+        emailDTO.setContent(StrUtil.format("{}-{}", payment.getUserId(), payment.getTotalAmount()));
+        emailFeignClient.sendWithdrawSuccessEmail(emailDTO);
     }
 }

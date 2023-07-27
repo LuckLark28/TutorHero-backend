@@ -16,6 +16,9 @@ public class WebhookConfig {
     @Value("${webhook.wechat.new-goods}")
     private String newGoodsRobotHook;
 
+    @Value("${webhook.wechat.new-demand}")
+    private String newDemandRobotHook;
+
     @Value("${webhook.enabled}")
     private Boolean enabled;
 //    @Value("${webhook.wechat}")

@@ -26,7 +26,7 @@ public interface UserFeignClient {
     List<UserDetailVO> getUserDetailInfosByIds(@RequestParam("userIds") List<Long> userIds);
 
     @GetMapping(value = FEIGN_INSIDE_URL_PREFIX + "/insider/email")
-    String getUserEmailById(@RequestParam("userIds") Long userId);
+    String getUserEmailById(@RequestParam("userId") Long userId);
 
     @GetMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/by-nickname")
     ServerResponseEntity<List<UserPublicVO>> getUserByNickname(@RequestParam("nickname") String nickname);

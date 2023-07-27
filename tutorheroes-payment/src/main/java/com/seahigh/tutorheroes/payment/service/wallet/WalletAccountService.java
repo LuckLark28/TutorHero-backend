@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.payment.service.wallet;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.utils.TimeUtils;
@@ -189,6 +190,10 @@ public class WalletAccountService {
 
                 payment.setReceiptAmount(payment.getTotalAmount());
                 paymentAccess.updatePayment(payment);
+
+                EmailDTO emailDTO = new EmailDTO();
+                emailDTO.setContent(StrUtil.format("{}-{}", payment.getUserId(), payment.getTotalAmount()));
+                emailFeignClient.sendAfterCoolingOffEmail(emailDTO);
             } finally {
                 lock.unlock();
             }

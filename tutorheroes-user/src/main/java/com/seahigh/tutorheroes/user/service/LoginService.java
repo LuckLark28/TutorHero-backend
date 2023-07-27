@@ -1,6 +1,7 @@
 package com.seahigh.tutorheroes.user.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.RandomUtil;
 import com.seahigh.tutorheroes.common.cache.constant.OauthCacheNames;
 import com.seahigh.tutorheroes.common.cache.util.RedisUtil;
 import com.seahigh.tutorheroes.common.constants.SystemTypeEnum;
@@ -52,6 +53,13 @@ public class LoginService {
     private SMSFeignClient smsFeignClient;
     @Resource
     private WalletFeignClient walletFeignClient;
+
+//    private static final String[] getDefaultAvatars = new String[] {
+//            "https://oss.tutorhero.top/static/defaultAvatar/%E6%B5%B7%E8%B1%9A.svg",
+//            "https://oss.tutorhero.top/static/defaultAvatar/%E7%8B%97.svg",
+//            "https://oss.tutorhero.top/static/defaultAvatar/%E9%B2%A8%E9%B1%BC.svg",
+//            "https://oss.tutorhero.top/static/defaultAvatar/%E9%B8%9F.svg"
+//    };
 
     public ServerResponseEntity<String> sendEmailVerificationCode(String email) {
         if (VERIFICATION_EXPIRE_TIME - RedisUtil.getExpire(OauthCacheNames.VERIFICATION_CODE + email) < 60) {
@@ -164,6 +172,7 @@ public class LoginService {
     public User _createNewUser(User newUser) {
         log.info("创建新用户：{}", newUser);
         newUser.setNickname(String.format("TutorHero_%s", EnglishNameGenerator.generate()));
+//        newUser.setAvatar(RandomUtil.randomEle(getDefaultAvatars));
         User user = userAccess.createUser(newUser);
         notificationSettingAccess.insertNotificationSetting(user.getId());
         walletFeignClient.createWalletAccount(user.getId());

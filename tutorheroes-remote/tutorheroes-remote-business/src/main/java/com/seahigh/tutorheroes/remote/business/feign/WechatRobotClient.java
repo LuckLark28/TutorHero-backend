@@ -1,5 +1,7 @@
 package com.seahigh.tutorheroes.remote.business.feign;
 
+import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
+import com.seahigh.tutorheroes.remote.business.DTO.NewDemandWebhookNotifyDTO;
 import com.seahigh.tutorheroes.remote.business.DTO.ServiceGoodsNotificationDTO;
 import com.seahigh.tutorheroes.remote.business.constant.WechatRobotEnum;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -22,6 +24,9 @@ public interface WechatRobotClient {
 //    String sendWechatNotify(WechatRobotEnum wechatRobotEnum, String content);
 
     @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/new-goods-audit")
-    String sendNewGoodsAuditMessage(@Valid @RequestBody ServiceGoodsNotificationDTO serviceGoodsNotificationDTO);
+    ServerResponseEntity<Void> sendNewGoodsAuditMessage(@Valid @RequestBody ServiceGoodsNotificationDTO serviceGoodsNotificationDTO);
+
+    @PostMapping(FEIGN_INSIDE_URL_PREFIX + "/insider/business/wechat-robot/new-demand")
+    ServerResponseEntity<Void> sendNewDemandMessage(@Valid @RequestBody NewDemandWebhookNotifyDTO newDemandWebhookNotifyDTO);
 
 }

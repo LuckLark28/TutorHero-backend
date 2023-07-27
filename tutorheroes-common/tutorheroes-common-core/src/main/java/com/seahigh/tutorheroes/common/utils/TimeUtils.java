@@ -1,5 +1,6 @@
 package com.seahigh.tutorheroes.common.utils;
 
+import cn.hutool.core.date.DateUtil;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 
 import java.text.ParseException;
@@ -24,5 +25,10 @@ public class TimeUtils {
         }
         Date date = simpleDateFormat.parse(time);
         return date.getTime();
+    }
+
+    public static String tsToStr(Long ts) {
+        Date date = new Date(ts);
+        return DateUtil.format(date, "yyyy-MM-dd HH:mm:ss");
     }
 }

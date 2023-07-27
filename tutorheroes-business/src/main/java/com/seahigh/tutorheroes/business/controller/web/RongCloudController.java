@@ -9,6 +9,7 @@ import com.seahigh.tutorheroes.business.VO.UserChatVO;
 import com.seahigh.tutorheroes.business.config.RongCloudConfig;
 import com.seahigh.tutorheroes.business.constant.ChatMessageObjectNames;
 import com.seahigh.tutorheroes.business.model.ChatMessage;
+import com.seahigh.tutorheroes.business.service.EmailService;
 import com.seahigh.tutorheroes.business.service.RongCloudService;
 import com.seahigh.tutorheroes.common.exception.TutorHeroesException;
 import com.seahigh.tutorheroes.common.response.ServerResponseEntity;
@@ -45,6 +46,8 @@ public class RongCloudController {
     private RongCloud rongCloud;
     @Resource
     private RongCloudConfig rongCloudConfig;
+    @Resource
+    private EmailService emailService;
 
     @SneakyThrows
     @GetMapping("/token")
@@ -124,8 +127,8 @@ public class RongCloudController {
         chatMessage.setChannelType(channelType);
         chatMessage.setMsgUid(msgUID);
         chatMessage.setContent(content);
-
-        return ServerResponseEntity.success(rongCloudService.syncChatMessageFromRongCloud(chatMessage));
+        rongCloudService.syncChatMessageFromRongCloud(chatMessage);
+        return ServerResponseEntity.success("OK");
     }
 
     private String getIpAddrress(HttpServletRequest request) {

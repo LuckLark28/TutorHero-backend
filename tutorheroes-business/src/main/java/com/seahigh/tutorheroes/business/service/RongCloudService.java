@@ -99,18 +99,20 @@ public class RongCloudService {
         return ServerResponseEntity.success(userChatVO);
     }
 
-    public String syncChatMessageFromRongCloud(ChatMessage chatMessage) {
+    public void syncChatMessageFromRongCloud(ChatMessage chatMessage) {
         log.info(chatMessage.toString());
         chatMessageAccess.create(chatMessage);
 
-        // 一小时后，如果消息还是未读，则发送邮件
+        // 10分钟 后，如果消息还是未读，则发送邮件
         if (ChatMessageObjectNames.NORMAL.getName().equals(chatMessage.getObjectName())) {
             JSONObject content = JSONObject.parseObject(chatMessage.getContent());
             String text = content.getString("text");
+            if (StrUtil.isBlank(text)) {
+                return;
+            }
             String value = StrUtil.format("{}-{}-{}", chatMessage.getFromUserId(), chatMessage.getToUserId(), text);
-            RedisUtil.addZSet(TaskEnum.CHAT_NOTIFICATION.getKey(), value, TimeUtils.now() + 3600);
+            RedisUtil.addZSet(TaskEnum.CHAT_NOTIFICATION.getKey(), value, TimeUtils.now() + 600);
         }
-        return "OK";
     }
 
     public void updateMessageReadStatus(String mid) {
