@@ -44,13 +44,7 @@ public class ChatMessageAccess {
     }
 
     public List<ChatMessage> retrieveChatMessages(ChatMessageQueryDTO queryDTO) {
-        QueryWrapper<ChatMessage> queryWrapper = baseQueryWrapperFactory.getQueryWrapper();
-        queryWrapper.or(wq -> wq.eq("to_user_id", queryDTO.getFromUserId()).eq("from_user_id", queryDTO.getToUserId()));
-        queryWrapper.or(wq -> wq.eq("to_user_id", queryDTO.getToUserId()).eq("from_user_id", queryDTO.getFromUserId()));
-        queryWrapper.ge("time_created", queryDTO.getTimeFrom());
-        queryWrapper.le("time_created", queryDTO.getTimeTo());
-
-        return chatMessageMapper.selectList(queryWrapper);
+        return chatMessageMapper.iSelectChatMessage(queryDTO);
     }
 
     public List<ChatMessage> retrieveChatMessages(Long userId, Long targetUserId, ChatMessageObjectNames objectName) {

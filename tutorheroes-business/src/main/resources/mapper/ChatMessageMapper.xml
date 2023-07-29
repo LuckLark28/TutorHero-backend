@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.seahigh.tutorheroes.business.access.mapper.ChatMessageMapper">
+    <select id="iSelectChatMessage" resultType="com.seahigh.tutorheroes.business.model.ChatMessage">
+
+        select
+            id,
+            time_created,
+            time_updated,
+            time_deleted,
+            from_user_id,
+            to_user_id,
+            content,
+            object_name,
+            channel_type,
+           msg_uid,
+               read_status
+        from tutorheroes_business.chat_message
+        where
+            time_deleted = 0
+            and (
+                (from_user_id = #{query.fromUserId} and to_user_id = #{query.toUserId})
+                or (from_user_id = #{query.toUserId} and to_user_id = #{query.fromUserId})
+            )
+            and time_created &gt;= #{query.timeFrom} and time_created &lt;= #{query.timeTo}
+            and object_name = 't:ChatMessage'
+    </select>
+</mapper>
