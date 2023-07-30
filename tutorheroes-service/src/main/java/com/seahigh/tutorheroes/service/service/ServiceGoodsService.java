@@ -296,8 +296,15 @@ public class ServiceGoodsService {
     public PageVO<ServiceGoodsBasicInfoVO> getServiceGoodsPages(PageDTO pageDTO, ServiceGoodsQueryDTO serviceGoodsQueryDTO) {
         if (serviceGoodsQueryDTO.getTutorNickname() != null) {
             List<UserPublicVO> userPublicVOList = userFeignClient.getUserByNickname(serviceGoodsQueryDTO.getTutorNickname()).getData();
-            List<Long> userIds = userPublicVOList.stream().map(UserPublicVO::getId).collect(Collectors.toList());
+            List<Long> userIds = userPublicVOList.stream().filter(UserPublicVO::getIsTutor).map(UserPublicVO::getId).collect(Collectors.toList());
             serviceGoodsQueryDTO.setTutorIds(userIds);
+            if (userIds.isEmpty()) {
+                PageVO<ServiceGoodsBasicInfoVO> pageVO = new PageVO<>();
+                pageVO.setTotal(0L);
+                pageVO.setCurrent(1L);
+                pageVO.setList(Collections.emptyList());
+                return pageVO;
+            }
         }
 
         Page<ServiceGoods> page = new Page<>(pageDTO.getPageNum(), pageDTO.getPageSize());
