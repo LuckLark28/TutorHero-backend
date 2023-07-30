@@ -21,7 +21,7 @@
         <if test="query.businessType != null">
             and sg.business_type = #{query.businessType}
         </if>
-        <if test="query.tutorIds != null">
+        <if test="query.tutorIds != null and query.tutorIds.size() > 0">
             and sg.tutor_id in
             <foreach collection="query.tutorIds" index="index" item="item" open="(" separator="," close=")">
                 #{item}
