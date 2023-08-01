@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.seahigh.tutorheroes.user.access.mapper.UserActionMapper">
+    <select id="iSelectPage" resultType="com.seahigh.tutorheroes.user.VO.UserActionVO">
+        select ua.id, ua.time_created, ua.user_id, ua.path, ua.ip, u.nickname, u.avatar, u.nickname, u.avatar from tutorheroes_user.user_action as ua
+            left join tutorheroes_user.user as u on ua.user_id = u.id
+        where ua.time_deleted = 0
+        <if test="query.nickname != null">
+            and u.nickname like %#{nickname}%
+        </if>
+        <if test="query.userId != null">
+            and ua.user_id = #{query.userId}
+        </if>
+        <if test="query.ip != null">
+            and ua.ip = #{query.ip}
+        </if>
+        <if test="query.timeCreatedFrom != null and query.timeCreatedTo != null">
+            and ua.time_created between #{query.timeCreatedFrom} and #{query.timeCreatedTo}
+        </if>
+        order by ua.time_created desc
+    </select>
+</mapper>
