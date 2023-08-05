@@ -16,7 +16,7 @@ import javax.validation.Valid;
  * @description
  */
 @RestController
-@RequestMapping("/action")
+@RequestMapping("/ua/action")
 public class UserActionController {
     @Resource
     private UserActionService userActionService;
