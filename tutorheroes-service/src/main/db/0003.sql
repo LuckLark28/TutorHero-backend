@@ -1,0 +1,1 @@
+alter table tutorheroes_service.service_goods modify search_tags varchar(255) default '' comment '搜索标签';
